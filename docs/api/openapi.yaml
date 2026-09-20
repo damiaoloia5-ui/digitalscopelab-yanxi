@@ -1,0 +1,61 @@
+# YanXi API · OpenAPI 契约（唯一真源 / API-first）
+# 计划书 31/36 章：先改本文件（评审）→ 生成 TS 类型 → 实现两端。
+# CI 契约校验：scripts/validate-openapi.py（静态） + yanxi-boot
+# OpenApiContractIT（springdoc 导出与本文件路径/方法子集一致性）。
+# Phase 0：仅基础设施端点；业务端点自 Phase 1 起按计划书 36 章演进。
+
+openapi: 3.1.0
+info:
+  title: YanXi API
+  version: 0.1.0
+  description: |
+    研析 YanXi · 考研真题智能训练平台 API。
+
+    约定（计划书 36.1）：
+    - 业务端点统一前缀 `/api/v1`，后台 `/api/v1/admin/**`；
+    - 响应统一 `{code, message, data}`；
+    - 分页 keyset 优先（`?cursor=`）；
+    - 写操作接受 `Idempotency-Key` 头；
+    - 时间均为 ISO8601 UTC。
+servers:
+  - url: http://localhost:8080
+    description: 本地开发
+tags:
+  - name: system
+    description: 系统与健康检查（基础设施端点，非业务面）
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      operationId: getHealthz
+      summary: 服务健康检查
+      responses:
+        '200':
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status, service]
+      properties:
+        status:
+          type: string
+          enum: [UP]
+        service:
+          type: string
+          example: yanxi-api
+    Result:
+      type: object
+      description: 统一响应封装（业务端点自 Phase 1 启用）
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+          description: 0=成功；错误码分段见计划书 36.1（1xxx 通用/2xxx 题库/3xxx 练习/4xxx 批改/5xxx AI）
+        message:
+          type: string
+        data: {}
