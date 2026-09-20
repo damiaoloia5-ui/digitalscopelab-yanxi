@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.yanxi</groupId>
+    <artifactId>yanxi-api</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>yanxi-module-grading</artifactId>
+  <name>YanXi :: Module :: Grading</name>
+  <description>批改引擎：规则批改/填空三级判定/rubric 结果落地（计划书 22 章；Phase 3 起，不直接感知 AI 细节）</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-common</artifactId>
+    </dependency>
+  </dependencies>
+</project>

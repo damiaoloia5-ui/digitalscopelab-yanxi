@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.yanxi</groupId>
+    <artifactId>yanxi-api</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>yanxi-module-ai-bridge</artifactId>
+  <name>YanXi :: Module :: AI Bridge</name>
+  <description>AI 任务投递与结果消费（唯一与 Python AI Worker 交互的模块；计划书 23/33 章；Phase 8 起）</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-common</artifactId>
+    </dependency>
+  </dependencies>
+</project>

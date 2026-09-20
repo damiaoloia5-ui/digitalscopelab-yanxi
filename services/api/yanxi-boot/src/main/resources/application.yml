@@ -1,0 +1,39 @@
+# ============================================================
+# 研析 YanXi · Spring Boot 全局配置（Phase 0）
+# 红线：不写任何默认口令/密钥；连接信息一律环境变量注入
+# （本地开发：scripts/dev-api.sh 自动 source .env）
+# ============================================================
+spring:
+  application:
+    name: yanxi-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  flyway:
+    enabled: true
+    # Phase 0：仅 boot 基线迁移；Phase 1 起各模块自带目录在此合并
+    # （如 classpath:db/migration,classpath:db/migration-taxonomy）
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# MyBatis-Plus（Phase 0 仅依赖就位，无 Mapper；Phase 1 起启用）
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+
+# OpenAPI 契约导出（CI 契约测试消费；Swagger UI 仅开发环境辅助）
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
