@@ -15,8 +15,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
-    "dev:up": "docker compose -f infra/docker/docker-compose.dev.yml up -d",
-    "dev:down": "docker compose -f infra/docker/docker-compose.dev.yml down"
+    "dev:up": "docker compose --env-file .env -f infra/docker/docker-compose.dev.yml up -d",
+    "dev:down": "docker compose --env-file .env -f infra/docker/docker-compose.dev.yml down"
   },
   "devDependencies": {
     "eslint": "10.11.0",

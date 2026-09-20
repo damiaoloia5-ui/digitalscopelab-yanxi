@@ -1251,7 +1251,7 @@ flowchart TB
 | Python | 3.12（uv 托管解释器） | 精确版本由 uv.lock 锁定 |
 | FastAPI / pydantic / uvicorn | 0.141.1 / 2.13.5 / 0.53.0（uv.lock） | |
 | pytest / ruff | 9.x / 0.16.8（uv.lock） | |
-| MySQL / Redis / MinIO 镜像 | 8.4 / 7.4 / latest(TD-001 待锁定) | |
+| MySQL / Redis / MinIO 镜像 | 8.4 / 7.4 / quay.io RELEASE.2025-09-07（P0 已锁定） | |
 
 
 ## 31. Monorepo 结构

@@ -16,7 +16,8 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
     ports:
-      - "3306:3306"
+      # 宿主机 3306/3307 常被本机 MySQL 服务或其他项目容器占用，dev 容器统一映射 13306（见 README）
+      - "13306:3306"
     volumes:
       - yanxi_mysql_data:/var/lib/mysql
     healthcheck:
@@ -39,8 +40,8 @@ services:
       retries: 20
 
   minio:
-    # TECH-DEBT TD-001：暂用 latest，Phase 2（对象存储实质使用）前锁定具体 RELEASE tag
-    image: minio/minio:latest
+    # MinIO 已停止 Docker Hub 分发，改用官方 quay.io 源（ADR-0001 版本基线）
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z.hotfix.7aa24e772
     container_name: yanxi-minio
     command: server /data --console-address ":9001"
     environment:

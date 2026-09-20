@@ -32,8 +32,8 @@ scripts/          doctor / check-all / openapi 校验 / 本地启动
 bash scripts/doctor.sh
 
 # 2) 启动基础设施（MySQL 8.4 / Redis 7.4 / MinIO）
+#    注意：MySQL 映射宿主 13306（3306/3307 常被本机服务或其他项目占用）；Redis 6379；MinIO 9000/9001
 pnpm dev:up
-
 # 3) 一键全量检查（前端 lint/typecheck/test/build + 契约校验 + Java mvn verify + Python ruff/pytest）
 bash scripts/check-all.sh
 ```
