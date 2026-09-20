@@ -41,3 +41,6 @@ tools/
 # logs
 *.log
 logs/
+
+# 本地安全扫描工具目录
+.mimosa/
