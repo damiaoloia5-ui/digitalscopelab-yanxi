@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+coverage
+.next
+out
+dist
+build
+target
+.venv
+tools
+pnpm-lock.yaml
+docs/api
+*.class

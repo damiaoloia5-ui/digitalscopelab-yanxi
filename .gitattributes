@@ -1,0 +1,15 @@
+# 统一 LF（与 .editorconfig / Spotless 约定一致，Windows/Linux/CI 一致行为）
+* text=auto eol=lf
+
+# Windows 批处理脚本保持 CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.jar binary

@@ -1,0 +1,27 @@
+{
+  "name": "yanxi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "研析 YanXi · 考研真题智能训练平台（Monorepo 根；规划见 docs/PROJECT_MASTER_PLAN.md）",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "doctor": "bash scripts/doctor.sh",
+    "check:all": "bash scripts/check-all.sh",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "dev:up": "docker compose -f infra/docker/docker-compose.dev.yml up -d",
+    "dev:down": "docker compose -f infra/docker/docker-compose.dev.yml down"
+  },
+  "devDependencies": {
+    "eslint": "10.11.0",
+    "prettier": "3.9.8",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.0"
+  }
+}
