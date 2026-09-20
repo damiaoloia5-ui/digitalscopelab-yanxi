@@ -1,0 +1,20 @@
+{
+  "name": "@yanxi/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "研析 YanXi 设计令牌（计划书 27.4：多端一致的色板/间距/字号/圆角等）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "5.9.3",
+    "vitest": "5.0.1"
+  }
+}

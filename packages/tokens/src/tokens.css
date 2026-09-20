@@ -1,0 +1,113 @@
+/**
+ * 研析 YanXi · CSS 设计令牌（与 src/index.ts 的 TS 令牌一一对应）
+ * 主题策略（计划书 27.1）：默认跟随系统 prefers-color-scheme；
+ * 手动切换通过 [data-theme="dark"] / [data-theme="light"] 覆盖。
+ */
+:root {
+  --yx-color-bg: #ffffff;
+  --yx-color-bg-subtle: #f8f9fa;
+  --yx-color-bg-elevated: #ffffff;
+  --yx-color-text: #212529;
+  --yx-color-text-muted: #495057;
+  --yx-color-border: #dee2e6;
+  --yx-color-border-strong: #ced4da;
+
+  --yx-color-primary: #4263eb;
+  --yx-color-primary-hover: #3b5bdb;
+  --yx-color-primary-subtle: #edf2ff;
+  --yx-color-on-primary: #ffffff;
+
+  --yx-color-success: #2f9e44;
+  --yx-color-success-subtle: #ebfbee;
+  --yx-color-danger: #f03e3e;
+  --yx-color-danger-subtle: #fff5f5;
+  --yx-color-warning: #e8590c;
+  --yx-color-warning-subtle: #fff4e6;
+  --yx-color-info: #1c7ed6;
+  --yx-color-info-subtle: #e7f5ff;
+
+  --yx-spacing-1: 4px;
+  --yx-spacing-2: 8px;
+  --yx-spacing-3: 12px;
+  --yx-spacing-4: 16px;
+  --yx-spacing-5: 24px;
+  --yx-spacing-6: 32px;
+  --yx-spacing-7: 48px;
+  --yx-spacing-8: 64px;
+  --yx-spacing-9: 96px;
+
+  --yx-font-size-xs: 12px;
+  --yx-font-size-sm: 14px;
+  --yx-font-size-base: 16px;
+  --yx-font-size-lg: 18px;
+  --yx-font-size-xl: 20px;
+  --yx-font-size-xxl: 24px;
+
+  --yx-line-height-ui: 1.6;
+  --yx-line-height-question: 1.75;
+
+  --yx-radius-sm: 6px;
+  --yx-radius-md: 8px;
+  --yx-radius-lg: 10px;
+
+  --yx-z-sticky: 100;
+  --yx-z-drawer: 1000;
+  --yx-z-modal: 1100;
+  --yx-z-toast: 1200;
+
+  --yx-motion-fast: 120ms;
+  --yx-motion-base: 200ms;
+  --yx-motion-slow: 320ms;
+}
+
+/* 跟随系统暗色（未被手动 [data-theme] 覆盖时） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --yx-color-bg: #14161a;
+    --yx-color-bg-subtle: #1b1e24;
+    --yx-color-bg-elevated: #22262d;
+    --yx-color-text: #dfe3e8;
+    --yx-color-text-muted: #9aa1ab;
+    --yx-color-border: #33383f;
+    --yx-color-border-strong: #454b54;
+
+    --yx-color-primary: #748ffc;
+    --yx-color-primary-hover: #91a7ff;
+    --yx-color-primary-subtle: #1d2436;
+    --yx-color-on-primary: #101218;
+
+    --yx-color-success: #51cf66;
+    --yx-color-success-subtle: #12241a;
+    --yx-color-danger: #ff6b6b;
+    --yx-color-danger-subtle: #30171a;
+    --yx-color-warning: #ffa94d;
+    --yx-color-warning-subtle: #301f12;
+    --yx-color-info: #74c0fc;
+    --yx-color-info-subtle: #122431;
+  }
+}
+
+/* 手动切换暗色 */
+[data-theme='dark'] {
+  --yx-color-bg: #14161a;
+  --yx-color-bg-subtle: #1b1e24;
+  --yx-color-bg-elevated: #22262d;
+  --yx-color-text: #dfe3e8;
+  --yx-color-text-muted: #9aa1ab;
+  --yx-color-border: #33383f;
+  --yx-color-border-strong: #454b54;
+
+  --yx-color-primary: #748ffc;
+  --yx-color-primary-hover: #91a7ff;
+  --yx-color-primary-subtle: #1d2436;
+  --yx-color-on-primary: #101218;
+
+  --yx-color-success: #51cf66;
+  --yx-color-success-subtle: #12241a;
+  --yx-color-danger: #ff6b6b;
+  --yx-color-danger-subtle: #30171a;
+  --yx-color-warning: #ffa94d;
+  --yx-color-warning-subtle: #301f12;
+  --yx-color-info: #74c0fc;
+  --yx-color-info-subtle: #122431;
+}
