@@ -5,6 +5,5 @@ package com.yanxi.grading.internal;
  */
 public final class GradingModuleSupport {
 
-    private GradingModuleSupport() {
-    }
+    private GradingModuleSupport() {}
 }

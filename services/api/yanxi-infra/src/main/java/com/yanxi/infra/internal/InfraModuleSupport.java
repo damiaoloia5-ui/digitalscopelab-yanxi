@@ -7,6 +7,5 @@ package com.yanxi.infra.internal;
  */
 public final class InfraModuleSupport {
 
-    private InfraModuleSupport() {
-    }
+    private InfraModuleSupport() {}
 }

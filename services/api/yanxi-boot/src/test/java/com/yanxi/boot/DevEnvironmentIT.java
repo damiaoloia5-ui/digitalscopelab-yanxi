@@ -2,9 +2,6 @@ package com.yanxi.boot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +16,9 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 
 /**
  * Phase 0 开发环境集成测试（与 infra/docker/docker-compose.dev.yml 同版本矩阵）：
@@ -60,8 +60,7 @@ class DevEnvironmentIT {
 
     @Test
     void flywayBaselineMigrationApplied() {
-        Integer applied =
-                jdbcTemplate.queryForObject("SELECT COUNT(*) FROM flyway_schema_history", Integer.class);
+        Integer applied = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM flyway_schema_history", Integer.class);
         assertThat(applied).as("Flyway 基线迁移应已应用").isGreaterThanOrEqualTo(1);
     }
 
@@ -90,11 +89,10 @@ class DevEnvironmentIT {
 
         specPaths.fieldNames().forEachRemaining(path -> {
             assertThat(livePaths.has(path)).as("springdoc 导出缺少契约路径 %s", path).isTrue();
-            specPaths.path(path)
-                    .fieldNames()
-                    .forEachRemaining(method -> assertThat(livePaths.path(path).has(method))
-                            .as("springdoc 导出缺少 %s %s", path, method)
-                            .isTrue());
+            specPaths.path(path).fieldNames().forEachRemaining(method -> assertThat(
+                            livePaths.path(path).has(method))
+                    .as("springdoc 导出缺少 %s %s", path, method)
+                    .isTrue());
         });
     }
 }

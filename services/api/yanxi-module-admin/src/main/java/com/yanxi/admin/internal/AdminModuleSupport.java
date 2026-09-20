@@ -5,6 +5,5 @@ package com.yanxi.admin.internal;
  */
 public final class AdminModuleSupport {
 
-    private AdminModuleSupport() {
-    }
+    private AdminModuleSupport() {}
 }

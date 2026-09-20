@@ -5,6 +5,5 @@ package com.yanxi.aibridge.internal;
  */
 public final class AiBridgeModuleSupport {
 
-    private AiBridgeModuleSupport() {
-    }
+    private AiBridgeModuleSupport() {}
 }

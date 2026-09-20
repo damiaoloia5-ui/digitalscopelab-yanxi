@@ -75,6 +75,15 @@
     </dependencies>
   </dependencyManagement>
 
+  <!-- 全局测试依赖（test scope 不泄漏给消费者；全部模块可写单元测试） -->
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
   <build>
     <pluginManagement>
       <plugins>

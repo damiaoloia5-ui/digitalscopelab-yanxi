@@ -5,6 +5,5 @@ package com.yanxi.practice.internal;
  */
 public final class PracticeModuleSupport {
 
-    private PracticeModuleSupport() {
-    }
+    private PracticeModuleSupport() {}
 }

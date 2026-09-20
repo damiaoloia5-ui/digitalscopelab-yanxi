@@ -5,6 +5,5 @@ package com.yanxi.sync.internal;
  */
 public final class SyncModuleSupport {
 
-    private SyncModuleSupport() {
-    }
+    private SyncModuleSupport() {}
 }

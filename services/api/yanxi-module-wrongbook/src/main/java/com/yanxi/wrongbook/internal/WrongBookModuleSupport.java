@@ -5,6 +5,5 @@ package com.yanxi.wrongbook.internal;
  */
 public final class WrongBookModuleSupport {
 
-    private WrongBookModuleSupport() {
-    }
+    private WrongBookModuleSupport() {}
 }

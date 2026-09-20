@@ -5,6 +5,5 @@ package com.yanxi.notification.internal;
  */
 public final class NotificationModuleSupport {
 
-    private NotificationModuleSupport() {
-    }
+    private NotificationModuleSupport() {}
 }

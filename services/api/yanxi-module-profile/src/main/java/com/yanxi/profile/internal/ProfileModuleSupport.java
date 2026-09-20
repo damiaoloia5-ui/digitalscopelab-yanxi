@@ -5,6 +5,5 @@ package com.yanxi.profile.internal;
  */
 public final class ProfileModuleSupport {
 
-    private ProfileModuleSupport() {
-    }
+    private ProfileModuleSupport() {}
 }

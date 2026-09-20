@@ -6,6 +6,5 @@ package com.yanxi.taxonomy.internal;
  */
 public final class TaxonomyModuleSupport {
 
-    private TaxonomyModuleSupport() {
-    }
+    private TaxonomyModuleSupport() {}
 }

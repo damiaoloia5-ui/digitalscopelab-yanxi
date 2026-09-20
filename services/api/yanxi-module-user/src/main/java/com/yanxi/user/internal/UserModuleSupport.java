@@ -5,6 +5,5 @@ package com.yanxi.user.internal;
  */
 public final class UserModuleSupport {
 
-    private UserModuleSupport() {
-    }
+    private UserModuleSupport() {}
 }

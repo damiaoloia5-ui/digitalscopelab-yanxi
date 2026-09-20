@@ -5,6 +5,5 @@ package com.yanxi.question.internal;
  */
 public final class QuestionModuleSupport {
 
-    private QuestionModuleSupport() {
-    }
+    private QuestionModuleSupport() {}
 }
