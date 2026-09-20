@@ -32,10 +32,12 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- 数据库迁移：Flyway（版本随 Spring Boot BOM） -->
+    <!-- 数据库迁移：Flyway（版本随 Spring Boot BOM）。
+         Spring Boot 4 模块化：自动配置位于 spring-boot-flyway（ADR-0001），
+         仅依赖 flyway-core 不会触发迁移。 -->
     <dependency>
-      <groupId>org.flywaydb</groupId>
-      <artifactId>flyway-core</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-flyway</artifactId>
     </dependency>
     <dependency>
       <groupId>org.flywaydb</groupId>

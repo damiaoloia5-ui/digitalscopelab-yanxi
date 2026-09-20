@@ -2,11 +2,17 @@ package com.yanxi.boot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -24,6 +30,7 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
  * Phase 0 开发环境集成测试（与 infra/docker/docker-compose.dev.yml 同版本矩阵）：
  * MySQL 8.4 + Redis 7.4 + Flyway 迁移 + /healthz + OpenAPI 契约一致性。
  * 无 Docker 环境自动跳过（CI ubuntu runner 强制真实执行）。
+ * 注：Spring Boot 4 移除了 TestRestTemplate 旧坐标，HTTP 探测改用 JDK HttpClient（ADR-0001）。
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -45,18 +52,51 @@ class DevEnvironmentIT {
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379).toString());
     }
 
-    /** 静态契约文件位置（相对模块目录；surefire/failsafe 工作目录=模块 basedir） */
-    private static final Path OPENAPI_SPEC =
-            Path.of(System.getProperty("yanxi.openapi.path", "../../docs/api/openapi.yaml"));
+    /** 静态契约文件：从测试 classpath 向上遍历定位 docs/api/openapi.yaml（兼容不同构建布局与路径编码） */
+    private static final Path OPENAPI_SPEC = resolveOpenApiSpec();
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    private static Path resolveOpenApiSpec() {
+        String override = System.getProperty("yanxi.openapi.path");
+        if (override != null && !override.isBlank()) {
+            return Path.of(override);
+        }
+        try {
+            Path dir = Path.of(DevEnvironmentIT.class
+                    .getProtectionDomain()
+                    .getCodeSource()
+                    .getLocation()
+                    .toURI());
+            for (int i = 0; i < 8 && dir != null; i++, dir = dir.getParent()) {
+                Path candidate = dir.resolve("docs/api/openapi.yaml");
+                if (Files.isRegularFile(candidate)) {
+                    return candidate;
+                }
+            }
+            throw new IllegalStateException("自 classpath 向上 8 级未找到 docs/api/openapi.yaml");
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException("无法定位 OpenAPI 契约文件", e);
+        }
+    }
+
+    private static final HttpClient HTTP = HttpClient.newHttpClient();
+
+    @Value("${local.server.port}")
+    private int port;
 
     @Autowired
     private StringRedisTemplate redisTemplate;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    private String httpGet(String path) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .GET()
+                .build();
+        HttpResponse<String> response = HTTP.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as("GET %s 状态码", path).isEqualTo(200);
+        return response.body();
+    }
 
     @Test
     void flywayBaselineMigrationApplied() {
@@ -65,9 +105,8 @@ class DevEnvironmentIT {
     }
 
     @Test
-    void healthzReturnsUp() {
-        JsonNode body = restTemplate.getForObject("/healthz", JsonNode.class);
-        assertThat(body).isNotNull();
+    void healthzReturnsUp() throws Exception {
+        JsonNode body = new ObjectMapper().readTree(httpGet("/healthz"));
         assertThat(body.path("status").asText()).isEqualTo("UP");
         assertThat(body.path("service").asText()).isEqualTo("yanxi-api");
     }
@@ -80,7 +119,7 @@ class DevEnvironmentIT {
 
     @Test
     void openApiContractPathsMatchLiveApiDocs() throws Exception {
-        JsonNode live = new ObjectMapper().readTree(restTemplate.getForObject("/v3/api-docs", String.class));
+        JsonNode live = new ObjectMapper().readTree(httpGet("/v3/api-docs"));
         JsonNode spec = new YAMLMapper().readTree(OPENAPI_SPEC.toFile());
 
         JsonNode livePaths = live.path("paths");

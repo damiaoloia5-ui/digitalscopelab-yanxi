@@ -9,6 +9,7 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
@@ -22,7 +23,7 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 class ModuleBoundaryArchTest {
 
     @ArchTest
-    static final ArchRule internalClassesOnlyAccessedBySameModule = noClasses()
+    static final ArchRule INTERNAL_CLASSES_ONLY_ACCESSED_BY_SAME_MODULE = noClasses()
             .should(new ArchCondition<>("访问其他模块的 internal 类（跨模块只允许走 api 包）") {
                 @Override
                 public void check(JavaClass accessor, ConditionEvents events) {
@@ -37,7 +38,7 @@ class ModuleBoundaryArchTest {
             });
 
     @ArchTest
-    static final ArchRule commonKernelShallNotDependOnBusinessModules = noClasses()
+    static final ArchRule COMMON_KERNEL_SHALL_NOT_DEPEND_ON_BUSINESS_MODULES = noClasses()
             .that()
             .resideInAPackage("com.yanxi.common..")
             .should()
