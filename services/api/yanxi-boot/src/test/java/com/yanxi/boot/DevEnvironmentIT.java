@@ -43,6 +43,15 @@ class DevEnvironmentIT {
     static final GenericContainer<?> REDIS =
             new GenericContainer<>(DockerImageName.parse("redis:7.4")).withExposedPorts(6379);
 
+    /** 测试用 JWT 密钥：随机生成（仅作用于本次临时容器）。 */
+    private static final String TEST_JWT_SECRET = randomSecret();
+
+    private static String randomSecret() {
+        byte[] bytes = new byte[48];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return "dev-it-" + java.util.HexFormat.of().formatHex(bytes);
+    }
+
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
@@ -50,6 +59,7 @@ class DevEnvironmentIT {
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379).toString());
+        registry.add("yanxi.jwt.secret", () -> TEST_JWT_SECRET);
     }
 
     /** 静态契约文件：从测试 classpath 向上遍历定位 docs/api/openapi.yaml（兼容不同构建布局与路径编码） */

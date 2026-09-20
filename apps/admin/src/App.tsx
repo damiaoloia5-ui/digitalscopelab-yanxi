@@ -1,16 +1,59 @@
-import { fontSize, spacing } from '@yanxi/tokens';
-import { ADMIN_NAME, phaseBanner } from './lib/app-info';
+import { Layout, Menu } from 'antd';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { tokenStore } from './lib/auth-store';
+import { ADMIN_NAME } from './lib/app-info';
+import { LoginPage } from './pages/Login';
+import { ExamsPage } from './pages/Exams';
+import { TreePage } from './pages/Tree';
+import { DictionariesPage } from './pages/Dictionaries';
+import { PapersPage } from './pages/Papers';
+import { QuestionsPage } from './pages/Questions';
 
-/**
- * Phase 0 占位壳：仅验证 Vite + React + tokens 链路。
- * 真实后台（26.3 页面树：登录/知识树编辑/题目编辑器/审核工作台…）自 Phase 1 起建设。
- */
+const ITEMS = [
+  { key: '/exams', label: '考试与方案' },
+  { key: '/tree', label: '知识树' },
+  { key: '/dictionaries', label: '题型与考法' },
+  { key: '/papers', label: '试卷' },
+  { key: '/questions', label: '题目' },
+];
+
+/** 后台布局 + 登录守卫（v0：本地令牌存在即放行） */
 export function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const loggedIn = tokenStore.isLoggedIn();
+
+  if (!loggedIn) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
   return (
-    <main style={{ maxWidth: 960, margin: '0 auto', padding: spacing[7], display: 'grid', gap: spacing[3] }}>
-      <h1 style={{ fontSize: fontSize.xxl, margin: 0 }}>{ADMIN_NAME}</h1>
-      <p style={{ margin: 0, color: 'var(--yx-color-text-muted)' }}>{phaseBanner()}</p>
-      <p style={{ margin: 0 }}>管理后台为内部系统（工效优先，Ant Design 于 Phase 1 引入）。</p>
-    </main>
+    <Layout style={{ minHeight: '100vh' }}>
+      <Layout.Sider theme="light" width={200}>
+        <div style={{ padding: '16px 16px 8px', fontWeight: 600 }}>{ADMIN_NAME}</div>
+        <Menu
+          mode="inline"
+          selectedKeys={[location.pathname]}
+          items={ITEMS}
+          onClick={(e) => navigate(e.key)}
+        />
+      </Layout.Sider>
+      <Layout.Content style={{ padding: 24, overflow: 'auto' }}>
+        <Routes>
+          <Route path="/login" element={<Navigate to="/exams" replace />} />
+          <Route path="/exams" element={<ExamsPage />} />
+          <Route path="/tree" element={<TreePage />} />
+          <Route path="/dictionaries" element={<DictionariesPage />} />
+          <Route path="/papers" element={<PapersPage />} />
+          <Route path="/questions" element={<QuestionsPage />} />
+          <Route path="*" element={<Navigate to="/exams" replace />} />
+        </Routes>
+      </Layout.Content>
+    </Layout>
   );
 }

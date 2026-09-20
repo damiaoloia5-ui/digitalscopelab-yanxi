@@ -24,4 +24,8 @@ public record Result<T>(int code, String message, T data) {
     public static <T> Result<T> error(ErrorCode errorCode) {
         return new Result<>(errorCode.numeric(), errorCode.defaultMessage(), null);
     }
+
+    public static <T> Result<T> error(ErrorCode errorCode, String message) {
+        return new Result<>(errorCode.numeric(), message, null);
+    }
 }

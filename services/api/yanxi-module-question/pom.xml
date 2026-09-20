@@ -12,12 +12,40 @@
 
   <artifactId>yanxi-module-question</artifactId>
   <name>YanXi :: Module :: Question</name>
-  <description>题目/试卷/来源/审核/版本/rubric/公式/附件（计划书 10–16 章；Phase 1–2 起）</description>
+  <description>题目/试卷/审核/版本（计划书 10–16 章）；Phase 1 实现核心模型与人工录入</description>
 
   <dependencies>
     <dependency>
       <groupId>com.yanxi</groupId>
       <artifactId>yanxi-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-infra</artifactId>
+    </dependency>
+    <!-- 跨模块只经由对方 api 包（ArchUnit 强制） -->
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-module-taxonomy</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- 集成测试 -->
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>mysql</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>

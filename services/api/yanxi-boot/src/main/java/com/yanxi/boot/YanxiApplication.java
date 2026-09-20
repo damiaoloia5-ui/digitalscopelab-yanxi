@@ -5,9 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * 研析 YanXi 后端入口（模块化单体聚合；计划书 29/32 章）。
- * 模块间纪律由 ModuleBoundaryArchTest 在 CI 强制。
+ * 启动类位于 com.yanxi.boot，必须显式扫描整个 com.yanxi（各模块 Bean 才会装配）。
  */
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.yanxi")
 public class YanxiApplication {
 
     public static void main(String[] args) {

@@ -12,12 +12,70 @@
 
   <artifactId>yanxi-module-user</artifactId>
   <name>YanXi :: Module :: User</name>
-  <description>账号/认证/收藏/偏好/设备（计划书 39 章；Phase 1 起）</description>
+  <description>账号/认证/收藏/偏好/设备（计划书 39 章；Phase 1 起实现认证）</description>
 
   <dependencies>
     <dependency>
       <groupId>com.yanxi</groupId>
       <artifactId>yanxi-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-infra</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <!-- 认证：Argon2id + 过滤器链（计划书 39.1；Security 7 与 SB4.1 组合在 P1 验证，ADR-0001） -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <!-- Argon2 运行时依赖 BouncyCastle（spring-security-crypto 标记为 optional） -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- JWT（Access Token，15 min） -->
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- 集成测试 -->
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>mysql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>

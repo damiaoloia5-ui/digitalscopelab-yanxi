@@ -11,9 +11,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.103.1",
     "@yanxi/tokens": "workspace:*",
+    "antd": "6.6.4",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-router": "8.4.0"
   },
   "devDependencies": {
     "@types/react": "^19",

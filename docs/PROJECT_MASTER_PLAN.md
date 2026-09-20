@@ -1253,6 +1253,19 @@ flowchart TB
 | pytest / ruff | 9.x / 0.16.8（uv.lock） | |
 | MySQL / Redis / MinIO 镜像 | 8.4 / 7.4 / quay.io RELEASE.2025-09-07（P0 已锁定） | |
 
+### 30.2 Phase 1 版本锁定增量（ADR-0001 补充，2026-09-20）
+
+| 组件 | 锁定版本 | 说明 |
+|---|---|---|
+| jjwt | 0.13.0 | Access JWT（HS256） |
+| Lombok | 随 SB BOM（provided） | 实体样板精简 |
+| Jackson 2（jackson-databind） | 随 SB BOM | SB4 默认 Jackson 3；MP TypeHandler/内容块序列化需 Jackson2，infra 显式提供 bean |
+| BouncyCastle bcprov-jdk18on | 1.86 | Security 7 Argon2 运行时依赖（crypto 标记 optional） |
+| mybatis-plus-jsqlparser | 3.5.17（同 MP） | MP 3.5.9+ 分页插件独立工件 |
+| Ant Design | **6.6.4** | 实质差异于计划书"AntD 5"→ ADR-0001 登记（6.x 已稳定一年余，全新代码库无迁移成本） |
+| react-router | 8.4.0 | admin 路由 |
+| @tanstack/react-query | 5.103.1 | 服务端状态 |
+
 
 ## 31. Monorepo 结构
 
@@ -1363,9 +1376,9 @@ tax_scheme_scope(id, scheme_version_id, node_id)                       -- P1 方
   IX(scheme_version_id), IX(node_id)
 tax_question_type(id, code, name, answer_schema JSON, grading_route)   -- P1 单选/多选/判断/填空/解答/综合
 tax_question_pattern(id, discipline_node_id, slug, name, description,
-                     solution_model JSON, common_traps JSON, status)    -- P4 考法模型
+                     solution_model JSON, common_traps JSON, status)    -- P1 建表 / P4 考法治理与灌数据
 tax_question_pattern_link(question_id, pattern_id, is_primary, confidence,
-                          source, verified)                            -- P4
+                          source, verified)                            -- P1 建表(FK 跨 qb_question) / P4 治理
   PK(question_id, pattern_id); IX(pattern_id)
 tax_paper_blueprint(id, scheme_version_id, name, blueprint JSON)       -- P5 组卷蓝图(配置)
 ```

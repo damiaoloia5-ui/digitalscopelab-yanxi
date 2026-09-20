@@ -2,7 +2,7 @@
 
 > 本文件是《项目总体规划与开发计划书》（PROJECT_MASTER_PLAN.md，下称"计划书"）0.3 节强制流程的执行载体。
 > 规则：每个 Phase 结束必须更新本文件；每次重大设计变更（ADR）必须在此登记。
-> 当前状态：**规划完成，等待确认** —— 未收到「计划书确认，开始开发。」前不得开始 Phase 0。
+> 当前状态：**Phase 1（账号 + 考试体系 + 核心数据模型）已完成开发与全量验证（check-all ALL GREEN，2026-09-20），待项目负责人验收。**
 
 ## 使用说明
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | — | 规划阶段 | ✅ 已完成 | 2026-09-20 | 2026-09-20 | 计划书 v1.0 完成，已确认 |
 | 0 | 工程地基与规范落地 | ✅ 已验收 | 2026-09-20 | 2026-09-20 | check-all 全链路 ALL GREEN；遗留项见 TD-004（CI 远程执行待仓库推送） |
-| 1 | 账号+考试体系+核心数据模型 | 未开始 | — | — | |
+| 1 | 账号+考试体系+核心数据模型 | ✅ 已完成（待验收） | 2026-09-20 | 2026-09-20 | check-all ALL GREEN：Java 27 测试 + 前端 11 测试 + Python 5 测试；数二 Scope 数据化排除概率论经测试断言 |
 | 2 | 采集流水线 v1+审核质量门禁 | 未开始 | — | — | 前置：D2 决策 |
 | 3 | Web 真题整卷训练 | 未开始 | — | — | |
 | 4 | 专项训练体系 | 未开始 | — | — | |
@@ -52,6 +52,47 @@
 | ADR | 标题 | 日期 | 影响章节 | 状态 |
 |---|---|---|---|---|
 | [ADR-0001](adr/ADR-0001-技术栈版本锁定.md) | 技术栈版本锁定（Spring Boot 4.1.1 / Next 16 / TS 5.9.3 等，含 SB4 实测差异与环境事实） | 2026-09-20 | 30（新增 30.1） | Accepted |
+
+## Phase 1 验收记录（2026-09-20）
+
+**计划书重读**：开工前重读 0/7–13/29–36/39/44–48 章与 49 章 DoD；结项前重读 Phase 1/Phase 2 章节。✅
+
+**测试执行记录**（`bash scripts/check-all.sh`，ALL GREEN，exit 0）：
+
+| 检查 | 结果 |
+|---|---|
+| pnpm install --frozen-lockfile | ✅（lockfile 含 antd6/router8/query5） |
+| 前端 lint / typecheck | ✅ |
+| 前端测试（Vitest） | ✅ 11/11（tokens 5 + web 2 + admin 4，新增 API client 3） |
+| 前端构建 | ✅ Next16 + Vite8（antd 6.6.4） |
+| OpenAPI 静态校验 | ✅ 35 路径（v0.2.0：auth 5 + 公开 5 + admin taxonomy 14 + admin question 8 + healthz） |
+| Java mvn verify | ✅ BUILD SUCCESS |
+| — ResultTest | ✅ 3/3 |
+| — AuthFlowIT（user） | ✅ 1/1 注册→重复注册→me 未认证 401→me 认证→错密码 401→刷新轮换→复用触发全端下线→登出吊销 |
+| — KnowledgeTreeScopeIT（taxonomy） | ✅ 2/2 闭包表祖先/子树/移动 + 层级约束 + Scope 数据差异（数二不含概率论）+ 脏 Scope 拒绝 |
+| — QuestionPaperIT（question） | ✅ 5/5 内容块无损往返 + original_content 只读 + AI_VARIANT 母题约束 + 无效知识点拒绝 + correctKeys ⊆ 选项 + origin 列 NOT NULL 库级约束 + 卷内题号唯一 + 分值合计 + 用户侧可见性红线过滤 |
+| — HealthControllerWebTest / ModuleBoundaryArchTest | ✅ 1/1 + 2/2（internal 封装 + common 纯净度） |
+| — DevEnvironmentIT | ✅ 4/4（空库 Flyway V1/V100/V200/V300 + MySQL/Redis 容器 + healthz + springdoc↔静态契约全路径一致） |
+| — SecurityBoundaryIT | ✅ 1/1（匿名 401 / USER→admin 403 / 公开端点匿名 200） |
+| — SeedDataIT（dev profile） | ✅ 3/3（408 四学科；数一全树含概率论/数二排除概率论与级数/数三含级数概率；50 题金集无损含 latex/image/table 块与子题；卷面 3 section 17 题 100 分；金集全 DRAFT→用户侧可见 0——红线演示） |
+| Python ruff / pytest | ✅ 0 违规 / 5/5 |
+
+**验收标准逐项自查**（对照计划书 48 章 Phase 1）：
+
+- [x] 纯人工方式完整录入结构正确存储——AdminQuestionController 创建→detail 读取无损（QuestionPaperIT.roundtrip）；后台编辑器 v0 全链路（登录→考试/方案/版本/Scope→树→题型/考法→试卷结构→题目内容块/选项/答案/知识点/子题）可用
+- [x] 知识树含 408 四科 + 数学三方案 scope 差异正确（数二查不到概率论子树——集成测试断言 ✅ 且零代码分支：差异全部在 tax_scheme_scope 数据）
+- [x] DoD「金集 50 题存储无损」——种子 50 题 + 内容块往返断言 ✅（金集标记 FIXTURE、DRAFT，永不进用户可见面）
+- [x] 契约更新 ✅（openapi.yaml v0.2.0，35 端点，DevEnvironmentIT 全路径子集一致）
+
+**Scope Drift 检查**：tax_question_pattern/link 按 Phase 1 章「tax_* 全部」建表（P4 治理）——与 35.1 章标注 P4 存在计划书内部不一致，已在 35.1 修订标注（P1 建表/P4 治理），非功能蔓延。未实现任何 Phase 2+ 功能（无 OCR/Pipeline/审核流/做题页）。
+
+**架构偏离检查**：无。模块边界经 ArchUnit 强制；question→taxonomy 仅经 TaxonomyQueryApi；全局异常处理下沉 infra（模块级测试一致异常映射，属实现位置优化非结构变更）。
+
+**技术债**：TD-005 新增——admin 题目编辑器 v0 的复杂内容块（表格/分组/图片元数据）编辑与 KP 选择器为简化实现，Phase 3 做题页时随 packages/ui 统一升级。TD-002/003/004 保留。
+
+**发现并修复的实现缺陷**（测试拦截，未流出）：刷新令牌复用检测的吊销与异常同事务被回滚 → 独立 REQUIRES_NEW 事务（TokenRevocationService）；种子 SQL 多值/引号/转义三处手误 → 以真实 MySQL 重放校验。
+
+**下一 Phase 前置条件确认**：Phase 2（采集流水线 v1 + 审核质量门禁）依赖 = P1 ✅ + **D2（OCR/公式引擎选型）未决——Phase 2 开工前必须先完成 D2 评测决策**（候选实测：商业 API vs PaddleOCR/LaTeX-OCR，见计划书 54 章）。
 
 ## Phase 0 验收记录（2026-09-20）
 

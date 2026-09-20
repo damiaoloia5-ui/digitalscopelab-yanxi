@@ -1,5 +1,5 @@
 # ============================================================
-# 研析 YanXi · Spring Boot 全局配置（Phase 0）
+# 研析 YanXi · Spring Boot 全局配置
 # 红线：不写任何默认口令/密钥；连接信息一律环境变量注入
 # （本地开发：scripts/dev-api.sh 自动 source .env）
 # ============================================================
@@ -12,9 +12,8 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
   flyway:
     enabled: true
-    # Phase 0：仅 boot 基线迁移；Phase 1 起各模块自带目录在此合并
-    # （如 classpath:db/migration,classpath:db/migration-taxonomy）
-    locations: classpath:db/migration
+    # 各模块自带迁移目录（计划书 32 章）；编号分段：boot=1 / user=1xx / taxonomy=2xx / question=3xx
+    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -23,7 +22,14 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
-# MyBatis-Plus（Phase 0 仅依赖就位，无 Mapper；Phase 1 起启用）
+yanxi:
+  jwt:
+    # >=32 字节，仅环境变量注入（本地经 .env 的 YANXI_JWT_SECRET）
+    secret: ${YANXI_JWT_SECRET:}
+  cors:
+    allowed-origins: ${YANXI_CORS_ORIGINS:http://localhost:5173}
+
+# MyBatis-Plus（Mapper 位于各模块 internal.mapper）
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
 

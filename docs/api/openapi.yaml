@@ -1,21 +1,22 @@
 # YanXi API · OpenAPI 契约（唯一真源 / API-first）
 # 计划书 31/36 章：先改本文件（评审）→ 生成 TS 类型 → 实现两端。
 # CI 契约校验：scripts/validate-openapi.py（静态） + yanxi-boot
-# OpenApiContractIT（springdoc 导出与本文件路径/方法子集一致性）。
-# Phase 0：仅基础设施端点；业务端点自 Phase 1 起按计划书 36 章演进。
+# OpenApiContract 子集一致性（springdoc 导出必须覆盖本文件全部 path+method）。
+# Phase 1 契约面：Auth / 公开只读 Taxonomy / Admin Taxonomy+Question。
 
 openapi: 3.1.0
 info:
   title: YanXi API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     研析 YanXi · 考研真题智能训练平台 API。
 
     约定（计划书 36.1）：
-    - 业务端点统一前缀 `/api/v1`，后台 `/api/v1/admin/**`；
-    - 响应统一 `{code, message, data}`；
-    - 分页 keyset 优先（`?cursor=`）；
-    - 写操作接受 `Idempotency-Key` 头；
+    - 业务端点统一前缀 `/api/v1`，后台 `/api/v1/admin/**`（RBAC：REVIEWER 及以上）；
+    - 响应统一 `{code, message, data}`（code=0 成功；1xxx 通用 / 2xxx 题库 / 3xxx 练习 / 4xxx 批改 / 5xxx AI）；
+    - 认证：`Authorization: Bearer <accessToken>`（15 min）+ 轮换 RefreshToken（30 天）；
+    - 分页 keyset 优先（`?cursor=`），后台列表允许 `?page=&size=`；
+    - 写操作接受 `Idempotency-Key` 头（Phase 3 起强制于作答类）；
     - 时间均为 ISO8601 UTC。
 servers:
   - url: http://localhost:8080
@@ -23,39 +24,925 @@ servers:
 tags:
   - name: system
     description: 系统与健康检查（基础设施端点，非业务面）
+  - name: auth
+    description: 认证（注册/登录/刷新/登出/我的）
+  - name: taxonomy-public
+    description: 考试体系公开只读（方案内知识树按 Scope 裁剪）
+  - name: admin-taxonomy
+    description: 考试/方案/版本/知识树/Scope/题型/考法管理（REVIEWER+）
+  - name: admin-question
+    description: 试卷与题目人工录入管理（REVIEWER+）
+security:
+  - bearerAuth: []
+
 paths:
   /healthz:
     get:
       tags: [system]
       operationId: getHealthz
       summary: 服务健康检查
+      security: []
       responses:
         '200':
           description: 服务正常
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/HealthStatus'
+              schema: { $ref: '#/components/schemas/HealthStatus' }
+
+  # ---------------- Auth ----------------
+  /api/v1/auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: 注册（邮箱+密码，Phase 1 首发）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200':
+          description: 注册成功并返回令牌对
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPairResponse' }
+        '400':
+          description: 参数不合法 / 邮箱已注册
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: 登录
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPairResponse' }
+        '401':
+          description: 凭据错误或账号不可用
+  /api/v1/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      summary: 刷新访问令牌（轮换式：旧 RefreshToken 作废）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: 新令牌对
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPairResponse' }
+        '401':
+          description: RefreshToken 无效/过期/复用（复用触发全端下线）
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: 登出（吊销指定 RefreshToken）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshRequest' }
+      responses:
+        '200':
+          description: 已吊销
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      operationId: me
+      summary: 当前用户信息
+      responses:
+        '200':
+          description: 用户摘要
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserSummary' }
+        '401':
+          description: 未认证
+
+  # ---------------- 公开只读 ----------------
+  /api/v1/exams:
+    get:
+      tags: [taxonomy-public]
+      operationId: listExams
+      summary: 考试列表（ACTIVE）
+      security: []
+      responses:
+        '200':
+          description: 考试列表
+  /api/v1/exams/{examId}/schemes:
+    get:
+      tags: [taxonomy-public]
+      operationId: listSchemesOfExam
+      summary: 某考试下的方案列表
+      security: []
+      parameters:
+        - { name: examId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 方案列表
+        '404':
+          description: 考试不存在
+  /api/v1/schemes/{schemeId}:
+    get:
+      tags: [taxonomy-public]
+      operationId: getScheme
+      summary: 方案详情（含当前版本）
+      security: []
+      parameters:
+        - { name: schemeId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 方案详情
+        '404':
+          description: 方案不存在
+  /api/v1/schemes/{schemeId}/tree:
+    get:
+      tags: [taxonomy-public]
+      operationId: getSchemeTree
+      summary: 方案知识树（按版本 Scope 裁剪；默认当前版本）
+      security: []
+      parameters:
+        - { name: schemeId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: versionId, in: query, required: false, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 树（节点含 id/nodeType/name/sortOrder/status/children）
+        '404':
+          description: 方案或版本不存在
+  /api/v1/question-types:
+    get:
+      tags: [taxonomy-public]
+      operationId: listQuestionTypes
+      summary: 题型字典（ACTIVE）
+      security: []
+      responses:
+        '200':
+          description: 题型列表
+
+  # ---------------- Admin · Taxonomy ----------------
+  /api/v1/admin/taxonomy/exams:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListExams
+      summary: 考试列表（含非 ACTIVE）
+      responses:
+        '200':
+          description: 考试列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreateExam
+      summary: 新建考试
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExamUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: code 重复或参数不合法
+  /api/v1/admin/taxonomy/exams/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetExam
+      summary: 考试详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 考试
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdateExam
+      summary: 更新考试
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExamUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/taxonomy/schemes:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListSchemes
+      summary: 方案列表（可按 examId 过滤）
+      parameters:
+        - { name: examId, in: query, required: false, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 方案列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreateScheme
+      summary: 新建方案
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchemeUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+  /api/v1/admin/taxonomy/schemes/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetScheme
+      summary: 方案详情（含版本列表）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 方案
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdateScheme
+      summary: 更新方案（含 currentVersionId 切换）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchemeUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/taxonomy/schemes/{id}/versions:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListVersions
+      summary: 方案的版本列表
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 版本列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreateVersion
+      summary: 新建方案版本（大纲变化=新版本，只改配置不改代码）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchemeVersionUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+  /api/v1/admin/taxonomy/versions/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetVersion
+      summary: 版本详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 版本
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdateVersion
+      summary: 更新版本
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SchemeVersionUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/taxonomy/versions/{id}/scope:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetScope
+      summary: 版本的 Scope 根节点集合
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: nodeIds 列表
+        '404':
+          description: 版本不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminSetScope
+      summary: 设置 Scope（整体替换；范围差异纯配置，如数二不含概率论）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScopeSetRequest' }
+      responses:
+        '200':
+          description: 已设置
+        '400':
+          description: 含不存在的节点
+  /api/v1/admin/taxonomy/nodes:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListNodes
+      summary: 知识节点列表（parentId 必填时列直接子节点；不填列根节点）
+      parameters:
+        - { name: parentId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: nodeType, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: 节点列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreateNode
+      summary: 新建知识节点（闭包表同事务维护）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NodeUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: 层级/类型约束不满足
+  /api/v1/admin/taxonomy/nodes/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetNode
+      summary: 节点详情（含祖先路径）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 节点
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdateNode
+      summary: 更新节点（改名/状态/排序/别名；DEPRECATED 软废弃，题目与历史保留）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NodeUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/taxonomy/nodes/{id}/move:
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminMoveNode
+      summary: 移动子树（闭包表事务性重算；禁止移动到自身后代）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [newParentId]
+              properties:
+                newParentId: { type: integer, format: int64, nullable: true }
+      responses:
+        '200':
+          description: 已移动
+        '400':
+          description: 目标是自身后代
+  /api/v1/admin/taxonomy/question-types:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListQuestionTypes
+      summary: 题型字典列表（全部状态）
+      responses:
+        '200':
+          description: 题型列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreateQuestionType
+      summary: 新建题型
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionTypeUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: code 重复
+  /api/v1/admin/taxonomy/question-types/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetQuestionType
+      summary: 题型详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 题型
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdateQuestionType
+      summary: 更新题型
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionTypeUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/taxonomy/patterns:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminListPatterns
+      summary: 考法列表（可按 disciplineNodeId 过滤）
+      parameters:
+        - { name: disciplineNodeId, in: query, required: false, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 考法列表
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminCreatePattern
+      summary: 新建考法（Phase 1 建表+最小 CRUD；治理与灌数据 Phase 4）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatternUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: slug 重复或锚点节点不存在
+  /api/v1/admin/taxonomy/patterns/{id}:
+    get:
+      tags: [admin-taxonomy]
+      operationId: adminGetPattern
+      summary: 考法详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 考法
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-taxonomy]
+      operationId: adminUpdatePattern
+      summary: 更新考法
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatternUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+
+  # ---------------- Admin · Question/Paper ----------------
+  /api/v1/admin/questions:
+    get:
+      tags: [admin-question]
+      operationId: adminListQuestions
+      summary: 题目列表（后台视图，多条件过滤）
+      parameters:
+        - { name: paperId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: questionTypeId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: origin, in: query, required: false, schema: { type: string } }
+        - { name: publishStatus, in: query, required: false, schema: { type: string } }
+        - { name: kpNodeId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, required: false, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 题目分页
+    post:
+      tags: [admin-question]
+      operationId: adminCreateQuestion
+      summary: 人工录入题目（内容块结构化；origin 必填）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: 内容块/答案/origin 约束不满足
+  /api/v1/admin/questions/{id}:
+    get:
+      tags: [admin-question]
+      operationId: adminGetQuestion
+      summary: 题目详情（含内容块/选项/答案/知识点/子题）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 题目
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-question]
+      operationId: adminUpdateQuestion
+      summary: 更新题目（original_content 不允许覆盖）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/QuestionUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/papers:
+    get:
+      tags: [admin-question]
+      operationId: adminListPapers
+      summary: 试卷列表
+      parameters:
+        - { name: schemeId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: year, in: query, required: false, schema: { type: integer } }
+        - { name: page, in: query, required: false, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, required: false, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 试卷分页
+    post:
+      tags: [admin-question]
+      operationId: adminCreatePaper
+      summary: 新建试卷（挂考试方案+年份）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaperUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '400':
+          description: 方案/考试不存在
+  /api/v1/admin/papers/{id}:
+    get:
+      tags: [admin-question]
+      operationId: adminGetPaper
+      summary: 试卷详情（含 section 与题目编排、分值合计）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 试卷
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-question]
+      operationId: adminUpdatePaper
+      summary: 更新试卷基础信息
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaperUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/papers/{id}/sections:
+    post:
+      tags: [admin-question]
+      operationId: adminAddSection
+      summary: 新增试卷 section（sortOrder 唯一）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SectionUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+        '409':
+          description: sortOrder 重复
+  /api/v1/admin/papers/{id}/sections/{sectionId}:
+    put:
+      tags: [admin-question]
+      operationId: adminUpdateSection
+      summary: 更新 section
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: sectionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SectionUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+    delete:
+      tags: [admin-question]
+      operationId: adminDeleteSection
+      summary: 删除 section（须无关联题目）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: sectionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已删除
+        '409':
+          description: section 下仍有题目
+  /api/v1/admin/papers/{id}/questions:
+    post:
+      tags: [admin-question]
+      operationId: adminLinkQuestion
+      summary: 将题目编入试卷（sortOrder 卷内唯一；score 为该题整题分值）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaperQuestionUpsertRequest' }
+      responses:
+        '200':
+          description: 已编入
+        '400':
+          description: 题目不存在或 section 不属于该卷
+        '409':
+          description: sortOrder 重复
+  /api/v1/admin/papers/{id}/questions/{linkId}:
+    put:
+      tags: [admin-question]
+      operationId: adminUpdateLinkedQuestion
+      summary: 更新卷内题目编排
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: linkId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaperQuestionUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+    delete:
+      tags: [admin-question]
+      operationId: adminUnlinkQuestion
+      summary: 移出卷内题目
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: linkId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已移出
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     HealthStatus:
       type: object
       required: [status, service]
       properties:
-        status:
-          type: string
-          enum: [UP]
-        service:
-          type: string
-          example: yanxi-api
+        status: { type: string, enum: [UP] }
+        service: { type: string }
     Result:
       type: object
-      description: 统一响应封装（业务端点自 Phase 1 启用）
+      description: 统一响应封装
       required: [code, message]
       properties:
-        code:
-          type: integer
-          description: 0=成功；错误码分段见计划书 36.1（1xxx 通用/2xxx 题库/3xxx 练习/4xxx 批改/5xxx AI）
-        message:
-          type: string
+        code: { type: integer }
+        message: { type: string }
         data: {}
+    RegisterRequest:
+      type: object
+      required: [email, password, nickname]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+        nickname: { type: string, minLength: 1, maxLength: 64 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string }
+    TokenPairResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresIn: { type: integer, description: accessToken 有效秒数 }
+    UserSummary:
+      type: object
+      required: [id, uuid, email, nickname, role, status]
+      properties:
+        id: { type: integer, format: int64 }
+        uuid: { type: string }
+        email: { type: string }
+        nickname: { type: string }
+        role: { type: string, enum: [USER, REVIEWER, ADMIN, SUPER_ADMIN] }
+        status: { type: string }
+    ExamUpsertRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, maxLength: 64 }
+        name: { type: string, maxLength: 128 }
+        description: { type: string }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+    SchemeUpsertRequest:
+      type: object
+      required: [examId, code, name]
+      properties:
+        examId: { type: integer, format: int64 }
+        code: { type: string }
+        name: { type: string }
+        description: { type: string }
+        currentVersionId: { type: integer, format: int64, nullable: true }
+        status: { type: string }
+    SchemeVersionUpsertRequest:
+      type: object
+      required: [name, yearFrom]
+      properties:
+        name: { type: string }
+        yearFrom: { type: integer }
+        yearTo: { type: integer, nullable: true }
+        note: { type: string }
+        status: { type: string }
+    ScopeSetRequest:
+      type: object
+      required: [nodeIds]
+      properties:
+        nodeIds:
+          type: array
+          items: { type: integer, format: int64 }
+    NodeUpsertRequest:
+      type: object
+      required: [nodeType, name]
+      properties:
+        parentId: { type: integer, format: int64, nullable: true }
+        nodeType: { type: string, enum: [SUBJECT, DISCIPLINE, CHAPTER, KNOWLEDGE_POINT] }
+        name: { type: string }
+        alias: { type: array, items: { type: string } }
+        description: { type: string }
+        sortOrder: { type: integer }
+        status: { type: string, enum: [ACTIVE, DEPRECATED] }
+        metadata: { type: object }
+    QuestionTypeUpsertRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        gradingRoute: { type: string }
+        answerSchema: { type: object }
+        sortOrder: { type: integer }
+        status: { type: string }
+    PatternUpsertRequest:
+      type: object
+      required: [disciplineNodeId, slug, name]
+      properties:
+        disciplineNodeId: { type: integer, format: int64 }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        solutionModel: { type: object }
+        commonTraps: { type: array, items: { type: string } }
+        typicalDifficulty: { type: string }
+        status: { type: string }
+    ContentBlock:
+      type: object
+      description: 结构化内容块（计划书 11.2：text/latex/image/table/code/group）
+      required: [type]
+      properties:
+        type: { type: string, enum: [text, latex, image, table, code, group] }
+    QuestionUpsertRequest:
+      type: object
+      required: [origin, questionTypeId, stemBlocks]
+      properties:
+        origin: { type: string, enum: [REAL_EXAM, DERIVED, AI_VARIANT, AI_GENERATED] }
+        variantOfQuestionId: { type: integer, format: int64, nullable: true }
+        questionTypeId: { type: integer, format: int64 }
+        difficulty: { type: integer, minimum: 1, maximum: 5, nullable: true }
+        expectedSeconds: { type: integer, nullable: true }
+        stemBlocks:
+          type: array
+          items: { $ref: '#/components/schemas/ContentBlock' }
+        stemText: { type: string, description: 检索用纯文本冗余 }
+        originalContent: { type: string, description: 只读原始文本（仅首次创建写入） }
+        options:
+          type: array
+          items:
+            type: object
+            required: [key, blocks]
+            properties:
+              key: { type: string }
+              blocks: { type: array, items: { $ref: '#/components/schemas/ContentBlock' } }
+              shuffleGroup: { type: integer, nullable: true }
+              positionLocked: { type: boolean }
+        answer: { type: object, description: '按题型 schema；选择题为 {correctKeys:[…]} 形式' }
+        explanationBlocks:
+          type: array
+          items: { $ref: '#/components/schemas/ContentBlock' }
+        optionShuffleAllowed: { type: boolean }
+        shuffleRule: { type: object, nullable: true }
+        kpPrimaryNodeId: { type: integer, format: int64, nullable: true }
+        kpNodeIds:
+          type: array
+          items: { type: integer, format: int64 }
+        subQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              sortOrder: { type: integer }
+              questionNoText: { type: string }
+              stemBlocks: { type: array, items: { $ref: '#/components/schemas/ContentBlock' } }
+              answer: { type: object }
+              score: { type: number }
+        paperId: { type: integer, format: int64, nullable: true, description: 创建同时编入试卷时可选 }
+        paperSectionId: { type: integer, format: int64, nullable: true }
+        paperSortOrder: { type: integer, nullable: true }
+        paperScore: { type: number, nullable: true }
+    PaperUpsertRequest:
+      type: object
+      required: [examId, schemeId, year, name]
+      properties:
+        examId: { type: integer, format: int64 }
+        schemeId: { type: integer, format: int64 }
+        schemeVersionId: { type: integer, format: int64, nullable: true }
+        year: { type: integer }
+        name: { type: string }
+        structureConfirmed: { type: boolean }
+        status: { type: string }
+    SectionUpsertRequest:
+      type: object
+      required: [sortOrder, title]
+      properties:
+        sortOrder: { type: integer }
+        title: { type: string }
+        questionTypeId: { type: integer, format: int64, nullable: true }
+        note: { type: string }
+    PaperQuestionUpsertRequest:
+      type: object
+      required: [questionId, sortOrder, score]
+      properties:
+        questionId: { type: integer, format: int64 }
+        sectionId: { type: integer, format: int64, nullable: true }
+        sortOrder: { type: integer }
+        score: { type: number }
