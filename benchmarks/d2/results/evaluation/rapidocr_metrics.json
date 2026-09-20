@@ -1,0 +1,623 @@
+{
+ "engine": "rapidocr",
+ "meta": {
+  "engine": "RapidOCR (rapidocr-onnxruntime)",
+  "device": "cpu",
+  "init_seconds": 0.67,
+  "total_seconds": 181.37,
+  "n_pages": 32,
+  "peak_rss_mb": 132.5,
+  "python": "3.11.9",
+  "os": "Windows-10-10.0.26200-SP0"
+ },
+ "text": {
+  "pages": [
+   {
+    "page_id": "cs408t15_p1",
+    "kind": "digital-text",
+    "cer": 0.1165,
+    "cer_lineset": 0.9973,
+    "cer_zh": 0.0437,
+    "chunk_coverage": 0.7857,
+    "chunks": "11/14",
+    "digit_cer": 0.2222,
+    "gt_len": 747
+   },
+   {
+    "page_id": "cs408t15_p2",
+    "kind": "digital-text",
+    "cer": 0.1827,
+    "cer_lineset": 1.0141,
+    "cer_zh": 0.0333,
+    "chunk_coverage": 0.8571,
+    "chunks": "6/7",
+    "digit_cer": 0.1275,
+    "gt_len": 996
+   },
+   {
+    "page_id": "cs408t15_p3",
+    "kind": "digital-text",
+    "cer": 0.1145,
+    "cer_lineset": 1.0009,
+    "cer_zh": 0.025,
+    "chunk_coverage": 0.6,
+    "chunks": "9/15",
+    "digit_cer": 0.14,
+    "gt_len": 1100
+   },
+   {
+    "page_id": "cs408t15_p4",
+    "kind": "digital-text",
+    "cer": 0.1151,
+    "cer_lineset": 1.0,
+    "cer_zh": 0.0376,
+    "chunk_coverage": 1.0,
+    "chunks": "10/10",
+    "digit_cer": 0.2,
+    "gt_len": 930
+   },
+   {
+    "page_id": "cs408t15_p5",
+    "kind": "digital-text",
+    "cer": 0.147,
+    "cer_lineset": 0.9921,
+    "cer_zh": 0.0335,
+    "chunk_coverage": 0.875,
+    "chunks": "21/24",
+    "digit_cer": 0.4048,
+    "gt_len": 891
+   },
+   {
+    "page_id": "cs408t15_p6",
+    "kind": "digital-text",
+    "cer": 0.1687,
+    "cer_lineset": 1.0941,
+    "cer_zh": 0.0743,
+    "chunk_coverage": 1.0,
+    "chunks": "29/29",
+    "digit_cer": 0.5349,
+    "gt_len": 563
+   },
+   {
+    "page_id": "cs408t17_p1",
+    "kind": "digital-text",
+    "cer": 0.1611,
+    "cer_lineset": 0.9956,
+    "cer_zh": 0.0448,
+    "chunk_coverage": 0.9091,
+    "chunks": "10/11",
+    "digit_cer": 0.2405,
+    "gt_len": 683
+   },
+   {
+    "page_id": "cs408t17_p2",
+    "kind": "digital-text",
+    "cer": 0.1928,
+    "cer_lineset": 1.025,
+    "cer_zh": 0.0386,
+    "chunk_coverage": 0.7647,
+    "chunks": "13/17",
+    "digit_cer": 0.2222,
+    "gt_len": 721
+   },
+   {
+    "page_id": "cs408t17_p3",
+    "kind": "digital-text",
+    "cer": 0.161,
+    "cer_lineset": 0.9988,
+    "cer_zh": 0.028,
+    "chunk_coverage": 0.8,
+    "chunks": "4/5",
+    "digit_cer": 0.4091,
+    "gt_len": 826
+   },
+   {
+    "page_id": "math2m1_p1",
+    "kind": "math",
+    "cer": 1.3491,
+    "cer_lineset": 2.1595,
+    "cer_zh": 0.0394,
+    "chunk_coverage": 0.0,
+    "chunks": "0/2",
+    "digit_cer": 1.8571,
+    "gt_len": 232
+   },
+   {
+    "page_id": "math2m1_p2",
+    "kind": "math",
+    "cer": 0.9013,
+    "cer_lineset": 1.7489,
+    "cer_zh": 0.1088,
+    "chunk_coverage": 0.0,
+    "chunks": "0/1",
+    "digit_cer": 3.6923,
+    "gt_len": 223
+   },
+   {
+    "page_id": "math2m1_p3",
+    "kind": "math",
+    "cer": 0.7697,
+    "cer_lineset": 1.3882,
+    "cer_zh": 0.089,
+    "chunk_coverage": 0.0,
+    "chunks": "0/8",
+    "digit_cer": 0.9714,
+    "gt_len": 304
+   },
+   {
+    "page_id": "math2m1_p4",
+    "kind": "math",
+    "cer": 1.1271,
+    "cer_lineset": 1.9153,
+    "cer_zh": 0.061,
+    "chunk_coverage": 0.25,
+    "chunks": "1/4",
+    "digit_cer": 1.3125,
+    "gt_len": 118
+   },
+   {
+    "page_id": "math2m1_p5",
+    "kind": "math",
+    "cer": 0.9867,
+    "cer_lineset": 1.7733,
+    "cer_zh": 0.0374,
+    "chunk_coverage": 0.1429,
+    "chunks": "1/7",
+    "digit_cer": 2.5833,
+    "gt_len": 150
+   },
+   {
+    "page_id": "math2m2_p1",
+    "kind": "math",
+    "cer": 1.3147,
+    "cer_lineset": 1.9871,
+    "cer_zh": 0.042,
+    "chunk_coverage": 0.0,
+    "chunks": "0/3",
+    "digit_cer": 3.3684,
+    "gt_len": 232
+   },
+   {
+    "page_id": "math2m2_p2",
+    "kind": "math",
+    "cer": 1.2776,
+    "cer_lineset": 2.0646,
+    "cer_zh": 0.1062,
+    "chunk_coverage": 0.0,
+    "chunks": "0/1",
+    "digit_cer": 6.0,
+    "gt_len": 263
+   },
+   {
+    "page_id": "math2m2_p3",
+    "kind": "math",
+    "cer": 0.7701,
+    "cer_lineset": 1.4176,
+    "cer_zh": 0.0726,
+    "chunk_coverage": 0.0,
+    "chunks": "0/8",
+    "digit_cer": 1.1143,
+    "gt_len": 261
+   },
+   {
+    "page_id": "math2m2_p4",
+    "kind": "math",
+    "cer": 1.2571,
+    "cer_lineset": 2.0,
+    "cer_zh": 0.082,
+    "chunk_coverage": 0.0,
+    "chunks": "0/5",
+    "digit_cer": 0.875,
+    "gt_len": 105
+   },
+   {
+    "page_id": "math2m2_p5",
+    "kind": "math",
+    "cer": 1.0217,
+    "cer_lineset": 1.7935,
+    "cer_zh": 0.0877,
+    "chunk_coverage": 0.4,
+    "chunks": "2/5",
+    "digit_cer": 1.4167,
+    "gt_len": 92
+   },
+   {
+    "page_id": "math3m1_p1",
+    "kind": "math",
+    "cer": 0.9073,
+    "cer_lineset": 1.7444,
+    "cer_zh": 0.0378,
+    "chunk_coverage": 0.5,
+    "chunks": "2/4",
+    "digit_cer": 3.1,
+    "gt_len": 313
+   },
+   {
+    "page_id": "math3m1_p2",
+    "kind": "math",
+    "cer": 1.3307,
+    "cer_lineset": 2.004,
+    "cer_zh": 0.0379,
+    "chunk_coverage": 0.0,
+    "chunks": "0/5",
+    "digit_cer": 3.9,
+    "gt_len": 251
+   },
+   {
+    "page_id": "math3m1_p3",
+    "kind": "math",
+    "cer": 1.0173,
+    "cer_lineset": 1.6623,
+    "cer_zh": 0.04,
+    "chunk_coverage": 0.3,
+    "chunks": "3/10",
+    "digit_cer": 1.4444,
+    "gt_len": 231
+   },
+   {
+    "page_id": "math3m1_p4",
+    "kind": "math",
+    "cer": 1.2879,
+    "cer_lineset": 2.0303,
+    "cer_zh": 0.0602,
+    "chunk_coverage": 0.2,
+    "chunks": "1/5",
+    "digit_cer": 1.4118,
+    "gt_len": 132
+   },
+   {
+    "page_id": "math3m1_p5",
+    "kind": "math",
+    "cer": 0.9588,
+    "cer_lineset": 1.7113,
+    "cer_zh": 0.1017,
+    "chunk_coverage": 0.0,
+    "chunks": "0/6",
+    "digit_cer": 1.625,
+    "gt_len": 97
+   },
+   {
+    "page_id": "math3m3_p1",
+    "kind": "math",
+    "cer": 1.5714,
+    "cer_lineset": 2.2857,
+    "cer_zh": 0.0241,
+    "chunk_coverage": 0.5,
+    "chunks": "2/4",
+    "digit_cer": 3.7,
+    "gt_len": 294
+   },
+   {
+    "page_id": "math3m3_p2",
+    "kind": "math",
+    "cer": 1.2713,
+    "cer_lineset": 1.8988,
+    "cer_zh": 0.0609,
+    "chunk_coverage": 0.0,
+    "chunks": "0/6",
+    "digit_cer": 3.4545,
+    "gt_len": 247
+   },
+   {
+    "page_id": "math3m3_p3",
+    "kind": "math",
+    "cer": 0.8627,
+    "cer_lineset": 1.3922,
+    "cer_zh": 0.2269,
+    "chunk_coverage": 0.2727,
+    "chunks": "3/11",
+    "digit_cer": 1.3,
+    "gt_len": 204
+   },
+   {
+    "page_id": "math3m3_p4",
+    "kind": "math",
+    "cer": 0.9787,
+    "cer_lineset": 1.7447,
+    "cer_zh": 0.0471,
+    "chunk_coverage": 0.1429,
+    "chunks": "1/7",
+    "digit_cer": 0.8235,
+    "gt_len": 141
+   },
+   {
+    "page_id": "math3m3_p5",
+    "kind": "math",
+    "cer": 0.5641,
+    "cer_lineset": 1.3419,
+    "cer_zh": 0.0746,
+    "chunk_coverage": 0.7143,
+    "chunks": "5/7",
+    "digit_cer": 1.3333,
+    "gt_len": 117
+   }
+  ],
+  "math_pages": {
+   "n": 20,
+   "note": "数学页GT文本层不含公式（空位），strict CER 无意义；主指标=cer_zh",
+   "mean_cer_zh": 0.0719
+  },
+  "cs408_digital_pages": {
+   "n": 9,
+   "mean_cer": 0.151,
+   "mean_chunk_coverage": 0.8435,
+   "mean_digit_cer": 0.2779
+  }
+ },
+ "question_recall": {
+  "pages": [
+   {
+    "page_id": "cs408t15_p1",
+    "expected": 6,
+    "found": 3
+   },
+   {
+    "page_id": "cs408t15_p2",
+    "expected": 10,
+    "found": 6
+   },
+   {
+    "page_id": "cs408t15_p3",
+    "expected": 10,
+    "found": 9
+   },
+   {
+    "page_id": "cs408t15_p4",
+    "expected": 9,
+    "found": 4
+   },
+   {
+    "page_id": "cs408t15_p5",
+    "expected": 5,
+    "found": 4
+   },
+   {
+    "page_id": "cs408t15_p6",
+    "expected": 11,
+    "found": 11
+   },
+   {
+    "page_id": "cs408t17_p1",
+    "expected": 6,
+    "found": 5
+   },
+   {
+    "page_id": "cs408t17_p2",
+    "expected": 8,
+    "found": 4
+   },
+   {
+    "page_id": "cs408t17_p3",
+    "expected": 9,
+    "found": 9
+   },
+   {
+    "page_id": "math2m1_p1",
+    "expected": 5,
+    "found": 5
+   },
+   {
+    "page_id": "math2m1_p2",
+    "expected": 4,
+    "found": 4
+   },
+   {
+    "page_id": "math2m1_p3",
+    "expected": 8,
+    "found": 8
+   },
+   {
+    "page_id": "math2m1_p4",
+    "expected": 3,
+    "found": 3
+   },
+   {
+    "page_id": "math2m1_p5",
+    "expected": 2,
+    "found": 2
+   },
+   {
+    "page_id": "math2m2_p1",
+    "expected": 4,
+    "found": 3
+   },
+   {
+    "page_id": "math2m2_p2",
+    "expected": 6,
+    "found": 6
+   },
+   {
+    "page_id": "math2m2_p3",
+    "expected": 7,
+    "found": 7
+   },
+   {
+    "page_id": "math2m2_p4",
+    "expected": 3,
+    "found": 3
+   },
+   {
+    "page_id": "math2m2_p5",
+    "expected": 2,
+    "found": 2
+   },
+   {
+    "page_id": "math3m1_p1",
+    "expected": 6,
+    "found": 6
+   },
+   {
+    "page_id": "math3m1_p2",
+    "expected": 6,
+    "found": 6
+   },
+   {
+    "page_id": "math3m1_p3",
+    "expected": 6,
+    "found": 6
+   },
+   {
+    "page_id": "math3m1_p4",
+    "expected": 3,
+    "found": 3
+   },
+   {
+    "page_id": "math3m1_p5",
+    "expected": 1,
+    "found": 1
+   },
+   {
+    "page_id": "math3m3_p1",
+    "expected": 6,
+    "found": 6
+   },
+   {
+    "page_id": "math3m3_p2",
+    "expected": 7,
+    "found": 7
+   },
+   {
+    "page_id": "math3m3_p3",
+    "expected": 4,
+    "found": 3
+   },
+   {
+    "page_id": "math3m3_p4",
+    "expected": 3,
+    "found": 3
+   },
+   {
+    "page_id": "math3m3_p5",
+    "expected": 2,
+    "found": 2
+   }
+  ],
+  "recall": 0.8704
+ },
+ "formula_region_detection": {
+  "pages": [
+   {
+    "page_id": "math2m1_p1",
+    "gt_fragment_clusters": 32,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m1_p2",
+    "gt_fragment_clusters": 26,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m1_p3",
+    "gt_fragment_clusters": 35,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m1_p4",
+    "gt_fragment_clusters": 8,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m1_p5",
+    "gt_fragment_clusters": 12,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m2_p1",
+    "gt_fragment_clusters": 31,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m2_p2",
+    "gt_fragment_clusters": 40,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m2_p3",
+    "gt_fragment_clusters": 19,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m2_p4",
+    "gt_fragment_clusters": 13,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math2m2_p5",
+    "gt_fragment_clusters": 8,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m1_p1",
+    "gt_fragment_clusters": 38,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m1_p2",
+    "gt_fragment_clusters": 38,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m1_p3",
+    "gt_fragment_clusters": 20,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m1_p4",
+    "gt_fragment_clusters": 16,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m1_p5",
+    "gt_fragment_clusters": 11,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m3_p1",
+    "gt_fragment_clusters": 38,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m3_p2",
+    "gt_fragment_clusters": 38,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m3_p3",
+    "gt_fragment_clusters": 20,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m3_p4",
+    "gt_fragment_clusters": 13,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   },
+   {
+    "page_id": "math3m3_p5",
+    "gt_fragment_clusters": 9,
+    "engine_formula_blocks": 0,
+    "iou_matched_fragments": 0
+   }
+  ],
+  "fragment_iou_match_rate": 0.0,
+  "note": "GT簇=矢量绘图碎片（过切）；引擎公式块=语义合并块。IoU≥0.2 碎片命中率仅反映几何对应；内容级覆盖见 formula.gt_probe_capture"
+ }
+}

@@ -1,0 +1,19 @@
+[project]
+name = "yanxi-d2-engine-paddle"
+version = "0.1.0"
+description = "D2 评测：PaddleOCR PP-StructureV3 + PP-FormulaNet 引擎环境（CUDA 12.6 轮子）"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "paddleocr>=3.2",
+    "paddlepaddle-gpu>=3.0",
+    "paddlex[ocr]>=3.7.2",
+    "psutil>=7.2.2",
+]
+
+[[tool.uv.index]]
+name = "paddle-cu126"
+url = "https://www.paddlepaddle.org.cn/packages/stable/cu126/"
+explicit = true
+
+[tool.uv.sources]
+paddlepaddle-gpu = { index = "paddle-cu126" }

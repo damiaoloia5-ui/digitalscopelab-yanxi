@@ -15,6 +15,8 @@ export default tseslint.config(
       // Java/Python 由各自工具链负责（Spotless/Checkstyle、ruff）
       'services/**',
       'scripts/**',
+      // D2 基准：Python 脚本由 ruff 管；engines 虚拟环境内含第三方 JS
+      'benchmarks/**',
     ],
   },
   ...tseslint.configs.recommended,

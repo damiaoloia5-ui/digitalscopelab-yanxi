@@ -1,0 +1,1169 @@
+{
+ "math2m1_p1": {
+  "page_id": "math2m1_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": "section",
+    "preview": "一、选择题（1～10 小题，每小题5 分，共50"
+   },
+   {
+    "line": 3,
+    "q": 1,
+    "preview": "（1）已知"
+   },
+   {
+    "line": 15,
+    "q": 2,
+    "preview": "（2）已知"
+   },
+   {
+    "line": 35,
+    "q": 3,
+    "preview": "（3）设有数列"
+   },
+   {
+    "line": 54,
+    "q": 4,
+    "preview": "（4）已知"
+   },
+   {
+    "line": 73,
+    "q": 5,
+    "preview": "（5）下列4 个条件中，3 阶矩阵"
+   }
+  ],
+  "images": 1,
+  "drawings": 457
+ },
+ "math2m1_p2": {
+  "page_id": "math2m1_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 7,
+    "q": 6,
+    "preview": "（6）设"
+   },
+   {
+    "line": 24,
+    "q": 7,
+    "preview": "（7）设"
+   },
+   {
+    "line": 47,
+    "q": 8,
+    "preview": "（8）设随机变量"
+   },
+   {
+    "line": 66,
+    "q": 9,
+    "preview": "（9）设随机变量"
+   }
+  ],
+  "images": 1,
+  "drawings": 304
+ },
+ "math2m1_p3": {
+  "page_id": "math2m1_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 13,
+    "q": 10,
+    "preview": "（10）设随机变量"
+   },
+   {
+    "line": 37,
+    "q": "section",
+    "preview": "二、填空题（11～16 小题，每小题5 分，共3"
+   },
+   {
+    "line": 38,
+    "q": 11,
+    "preview": "（11）函数"
+   },
+   {
+    "line": 42,
+    "q": 12,
+    "preview": "（12）"
+   },
+   {
+    "line": 45,
+    "q": 13,
+    "preview": "（13）当"
+   },
+   {
+    "line": 49,
+    "q": 14,
+    "preview": "（14）已知级数"
+   },
+   {
+    "line": 54,
+    "q": 15,
+    "preview": "（15）已知矩阵"
+   },
+   {
+    "line": 62,
+    "q": 16,
+    "preview": "（16）设"
+   },
+   {
+    "line": 75,
+    "q": "section",
+    "preview": "三、解答题（17～22 小题，共70 分）"
+   },
+   {
+    "line": 76,
+    "q": 17,
+    "preview": "（17）（本题满分10 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 347
+ },
+ "math2m1_p4": {
+  "page_id": "math2m1_p4",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 10,
+    "q": 18,
+    "preview": "（18）（本题满分12 分）"
+   },
+   {
+    "line": 25,
+    "q": 19,
+    "preview": "（19）（本题满分12 分）"
+   },
+   {
+    "line": 43,
+    "q": 20,
+    "preview": "（20）（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 193
+ },
+ "math2m1_p5": {
+  "page_id": "math2m1_p5",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 10,
+    "q": 21,
+    "preview": "（21）（本题满分12 分）"
+   },
+   {
+    "line": 28,
+    "q": 22,
+    "preview": "（22）（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 172
+ },
+ "math2m2_p1": {
+  "page_id": "math2m2_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": "section",
+    "preview": "一、选择题（1～10 小题，每小题5 分，共50"
+   },
+   {
+    "line": 3,
+    "q": 1,
+    "preview": "（1）当"
+   },
+   {
+    "line": 29,
+    "q": 2,
+    "preview": "（2）"
+   },
+   {
+    "line": 48,
+    "q": 3,
+    "preview": "（3）设函数"
+   },
+   {
+    "line": 68,
+    "q": 4,
+    "preview": "（4）设函数"
+   }
+  ],
+  "images": 1,
+  "drawings": 399
+ },
+ "math2m2_p2": {
+  "page_id": "math2m2_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 5,
+    "preview": "（5）设为常数，若反常积分"
+   },
+   {
+    "line": 13,
+    "q": 6,
+    "preview": "（6）设有数列"
+   },
+   {
+    "line": 32,
+    "q": 7,
+    "preview": "（7）已知"
+   },
+   {
+    "line": 43,
+    "q": 8,
+    "preview": "（8）设"
+   },
+   {
+    "line": 63,
+    "q": 9,
+    "preview": "（9）设矩阵"
+   },
+   {
+    "line": 71,
+    "q": 10,
+    "preview": "（10）设"
+   }
+  ],
+  "images": 1,
+  "drawings": 466
+ },
+ "math2m2_p3": {
+  "page_id": "math2m2_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 22,
+    "q": "section",
+    "preview": "二、填空题（11～16 小题，每小题5 分，共3"
+   },
+   {
+    "line": 23,
+    "q": 11,
+    "preview": "（11）"
+   },
+   {
+    "line": 26,
+    "q": 12,
+    "preview": "（12）已知函数"
+   },
+   {
+    "line": 31,
+    "q": 13,
+    "preview": "（13）"
+   },
+   {
+    "line": 34,
+    "q": 14,
+    "preview": "（14）微分方程"
+   },
+   {
+    "line": 38,
+    "q": 15,
+    "preview": "（15）已知曲线"
+   },
+   {
+    "line": 44,
+    "q": 16,
+    "preview": "（16）设"
+   },
+   {
+    "line": 53,
+    "q": "section",
+    "preview": "三、解答题（17～22 小题，共70 分）"
+   },
+   {
+    "line": 54,
+    "q": 17,
+    "preview": "（17）（本题满分10 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 247
+ },
+ "math2m2_p4": {
+  "page_id": "math2m2_p4",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 4,
+    "q": 18,
+    "preview": "（18）（本题满分12 分）"
+   },
+   {
+    "line": 20,
+    "q": 19,
+    "preview": "（19）（本题满分12 分）"
+   },
+   {
+    "line": 32,
+    "q": 20,
+    "preview": "（20）（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 213
+ },
+ "math2m2_p5": {
+  "page_id": "math2m2_p5",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 4,
+    "q": 21,
+    "preview": "（21）（本题满分12 分）"
+   },
+   {
+    "line": 24,
+    "q": 22,
+    "preview": "（22）（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 117
+ },
+ "math3m1_p1": {
+  "page_id": "math3m1_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": "section",
+    "preview": "一、选择题（1~10 小题，每小题5 分，共50"
+   },
+   {
+    "line": 4,
+    "q": 1,
+    "preview": "(1)曲线"
+   },
+   {
+    "line": 30,
+    "q": 2,
+    "preview": "(2)若微分方程"
+   },
+   {
+    "line": 56,
+    "q": 3,
+    "preview": "(3)设函数"
+   },
+   {
+    "line": 80,
+    "q": 4,
+    "preview": "(4)已知"
+   },
+   {
+    "line": 102,
+    "q": 5,
+    "preview": "(5) 已知"
+   },
+   {
+    "line": 133,
+    "q": 6,
+    "preview": "(6)下列矩阵中不能相似于对角矩阵的是"
+   }
+  ],
+  "images": 1,
+  "drawings": 418
+ },
+ "math3m1_p2": {
+  "page_id": "math3m1_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": 7,
+    "preview": "(7)已知向量"
+   },
+   {
+    "line": 16,
+    "q": 8,
+    "preview": "(8)设随机变量"
+   },
+   {
+    "line": 36,
+    "q": 9,
+    "preview": "(9)设"
+   },
+   {
+    "line": 63,
+    "q": 10,
+    "preview": "(10)设"
+   },
+   {
+    "line": 87,
+    "q": "section",
+    "preview": "二、填空题（11~16 小题，每小题5 分，共3"
+   },
+   {
+    "line": 88,
+    "q": 11,
+    "preview": "(11)当"
+   },
+   {
+    "line": 94,
+    "q": 12,
+    "preview": "(12)曲面"
+   }
+  ],
+  "images": 1,
+  "drawings": 478
+ },
+ "math3m1_p3": {
+  "page_id": "math3m1_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 13,
+    "preview": "(13) 设"
+   },
+   {
+    "line": 9,
+    "q": 14,
+    "preview": "(14) 设连续函数"
+   },
+   {
+    "line": 14,
+    "q": 15,
+    "preview": "(15)已知向量"
+   },
+   {
+    "line": 19,
+    "q": 16,
+    "preview": "(16) 设随机变量"
+   },
+   {
+    "line": 25,
+    "q": "section",
+    "preview": "三、解答题（17~22 小题，共70 分.解答应"
+   },
+   {
+    "line": 27,
+    "q": 17,
+    "preview": "(17)（本题满分10 分）"
+   },
+   {
+    "line": 47,
+    "q": 18,
+    "preview": "(18)（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 313
+ },
+ "math3m1_p4": {
+  "page_id": "math3m1_p4",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 9,
+    "q": 19,
+    "preview": "(19)（本题满分12 分）"
+   },
+   {
+    "line": 27,
+    "q": 20,
+    "preview": "(20)（本题满分12 分）"
+   },
+   {
+    "line": 50,
+    "q": 21,
+    "preview": "(21)（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 238
+ },
+ "math3m1_p5": {
+  "page_id": "math3m1_p5",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 18,
+    "q": 22,
+    "preview": "(22)（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 111
+ },
+ "math3m3_p1": {
+  "page_id": "math3m3_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": "section",
+    "preview": "一、选择题（1~10 小题，每小题5 分，共50"
+   },
+   {
+    "line": 4,
+    "q": 1,
+    "preview": "(1)已知函数"
+   },
+   {
+    "line": 21,
+    "q": 2,
+    "preview": "(2)函数"
+   },
+   {
+    "line": 31,
+    "q": 3,
+    "preview": "(3)若微分方程"
+   },
+   {
+    "line": 45,
+    "q": 4,
+    "preview": "(4)已知"
+   },
+   {
+    "line": 67,
+    "q": 5,
+    "preview": "(5)设"
+   },
+   {
+    "line": 94,
+    "q": 6,
+    "preview": "(6)二次型"
+   }
+  ],
+  "images": 1,
+  "drawings": 718
+ },
+ "math3m3_p2": {
+  "page_id": "math3m3_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 7,
+    "preview": "(7)已知向量"
+   },
+   {
+    "line": 15,
+    "q": 8,
+    "preview": "(8)设随机变量"
+   },
+   {
+    "line": 35,
+    "q": 9,
+    "preview": "(9)设"
+   },
+   {
+    "line": 62,
+    "q": 10,
+    "preview": "(10)设"
+   },
+   {
+    "line": 86,
+    "q": "section",
+    "preview": "二、填空题（11~16 小题，每小题5 分，共3"
+   },
+   {
+    "line": 87,
+    "q": 11,
+    "preview": "(11)"
+   },
+   {
+    "line": 90,
+    "q": 12,
+    "preview": "(12)已知函数"
+   },
+   {
+    "line": 95,
+    "q": 13,
+    "preview": "(13)"
+   }
+  ],
+  "images": 1,
+  "drawings": 508
+ },
+ "math3m3_p3": {
+  "page_id": "math3m3_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 14,
+    "preview": "(14)设某公司在时刻的资产为"
+   },
+   {
+    "line": 8,
+    "q": 15,
+    "preview": "(15)已知线性方程组"
+   },
+   {
+    "line": 14,
+    "q": 16,
+    "preview": "(16)设随机变量"
+   },
+   {
+    "line": 22,
+    "q": "section",
+    "preview": "三、解答题（17~22 小题，共70 分.解答应"
+   },
+   {
+    "line": 24,
+    "q": 17,
+    "preview": "(17)（本题满分10 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 212
+ },
+ "math3m3_p4": {
+  "page_id": "math3m3_p4",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 18,
+    "preview": "(18)（本题满分12 分）"
+   },
+   {
+    "line": 16,
+    "q": 19,
+    "preview": "(19)（本题满分12 分）"
+   },
+   {
+    "line": 28,
+    "q": 20,
+    "preview": "(20)（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 212
+ },
+ "math3m3_p5": {
+  "page_id": "math3m3_p5",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 21,
+    "preview": "(21)（本题满分12 分）"
+   },
+   {
+    "line": 25,
+    "q": 22,
+    "preview": "(22)（本题满分12 分）"
+   }
+  ],
+  "images": 1,
+  "drawings": 102
+ },
+ "cs408t15_p1": {
+  "page_id": "cs408t15_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 3,
+    "q": "section",
+    "preview": "一、单项选择题：1～40小题，每小题2分，共80"
+   },
+   {
+    "line": 5,
+    "q": 1,
+    "preview": "1．已知程序如下："
+   },
+   {
+    "line": 17,
+    "q": 2,
+    "preview": "2．先序序列为a，b，c，d的不同二叉树的个数是"
+   },
+   {
+    "line": 20,
+    "q": 3,
+    "preview": "3．下列选项给出的是从根分别到达两个叶结点路径上"
+   },
+   {
+    "line": 25,
+    "q": 4,
+    "preview": "4．现有一棵无重复关键字的平衡二叉树(AVL树)"
+   },
+   {
+    "line": 30,
+    "q": 5,
+    "preview": "5．设有向图G=(V，E)，顶点集V={v0，v"
+   },
+   {
+    "line": 37,
+    "q": 6,
+    "preview": "6．求下面带权图的最小(代价)生成树时，可能是克"
+   }
+  ],
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408t15_p2": {
+  "page_id": "cs408t15_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 4,
+    "q": 7,
+    "preview": "7．下列选项中，不．能构成折半查找中关键字比较序"
+   },
+   {
+    "line": 15,
+    "q": 9,
+    "preview": "9．下列排序算法中，元素的移动次数与关键字的初始"
+   },
+   {
+    "line": 20,
+    "q": 10,
+    "preview": "10．已知小根堆为8，15，10，21，34，1"
+   },
+   {
+    "line": 26,
+    "q": 11,
+    "preview": "11．希尔排序的组内排序采用的是"
+   },
+   {
+    "line": 31,
+    "q": 12,
+    "preview": "12．计算机硬件能够直接执行的是"
+   },
+   {
+    "line": 37,
+    "q": 13,
+    "preview": "13．由3个“1”和5个“0”组成的8位二进制补"
+   },
+   {
+    "line": 42,
+    "q": 14,
+    "preview": "14．下列有关浮点数加减运算的叙述中，正确的是"
+   },
+   {
+    "line": 51,
+    "q": 15,
+    "preview": "15．假定主存地址为32位，按字节编址，主存和C"
+   },
+   {
+    "line": 57,
+    "q": 16,
+    "preview": "16．假定编译器将赋值语句“x=x+3；”转换为"
+   },
+   {
+    "line": 64,
+    "q": 17,
+    "preview": "17．下列存储器中，在工作期间需要周期性刷新的是"
+   }
+  ],
+  "images": 0,
+  "drawings": 0
+ },
+ "cs408t15_p3": {
+  "page_id": "cs408t15_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 4,
+    "q": 18,
+    "preview": "18．某计算机使用4体交叉编址存储器，假定在存储"
+   },
+   {
+    "line": 10,
+    "q": 19,
+    "preview": "19．下列有关总线定时的叙述中，错误的是"
+   },
+   {
+    "line": 15,
+    "q": 20,
+    "preview": "20．若磁盘转速为7200转/分，平均寻道时间为"
+   },
+   {
+    "line": 21,
+    "q": 21,
+    "preview": "21．在采用中断I/O方式控制打印输出的情况下，"
+   },
+   {
+    "line": 27,
+    "q": 22,
+    "preview": "22．内部异常(内中断)可分为故障(fault)"
+   },
+   {
+    "line": 33,
+    "q": 23,
+    "preview": "23．处理外部中断时，应该由操作系统保存的是"
+   },
+   {
+    "line": 38,
+    "q": 24,
+    "preview": "24．假定下列指令已装入指令寄存器，则执行时不．"
+   },
+   {
+    "line": 43,
+    "q": 25,
+    "preview": "25．下列选项中，会导致进程从执行态变为就绪态的"
+   },
+   {
+    "line": 48,
+    "q": 26,
+    "preview": "26．若系统S1采用死锁避免方法，S2采用死锁检"
+   },
+   {
+    "line": 54,
+    "q": 27,
+    "preview": "27．系统为某进程分配了4个页框，该进程已访问的"
+   }
+  ],
+  "images": 0,
+  "drawings": 0
+ },
+ "cs408t15_p4": {
+  "page_id": "cs408t15_p4",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 4,
+    "q": 28,
+    "preview": "28．在系统内存中设置磁盘缓冲区的主要目的是"
+   },
+   {
+    "line": 9,
+    "q": 29,
+    "preview": "29．在文件的索引节点中存放直接索引指针10个，"
+   },
+   {
+    "line": 14,
+    "q": 30,
+    "preview": "30．在请求分页系统中，页面分配策略与页面置换策"
+   },
+   {
+    "line": 19,
+    "q": 31,
+    "preview": "31．文件系统用位图法表示磁盘空间的分配情况，位"
+   },
+   {
+    "line": 26,
+    "q": 32,
+    "preview": "32．某硬盘有200个磁道(最外侧磁道号为0)，"
+   },
+   {
+    "line": 32,
+    "q": 33,
+    "preview": "33．通过POP3协议接收邮件时，使用的传输层服"
+   },
+   {
+    "line": 37,
+    "q": 34,
+    "preview": "34．使用两种编码方案对比特流01100111进"
+   },
+   {
+    "line": 43,
+    "q": 35,
+    "preview": "35．主机甲通过128 kbps卫星链路，采用滑"
+   },
+   {
+    "line": 48,
+    "q": 36,
+    "preview": "36．下列关于CSMA/CD协议的叙述中，错误"
+   }
+  ],
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408t15_p5": {
+  "page_id": "cs408t15_p5",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": 37,
+    "preview": "37．下列关于交换机的叙述中，正确的是"
+   },
+   {
+    "line": 7,
+    "q": 38,
+    "preview": "38．某路由器的路由表如下表所示："
+   },
+   {
+    "line": 29,
+    "q": 39,
+    "preview": "39．主机甲和主机乙新建一个TCP连接，甲的拥塞"
+   },
+   {
+    "line": 35,
+    "q": 40,
+    "preview": "40．某浏览器发出的HTTP请求报文如下："
+   },
+   {
+    "line": 46,
+    "q": "section",
+    "preview": "二、综合应用题：41～47小题，共70分。"
+   },
+   {
+    "line": 47,
+    "q": 41,
+    "preview": "41．(15分)用单链表保存m个整数，结点的结构"
+   }
+  ],
+  "images": 2,
+  "drawings": 34
+ },
+ "cs408t15_p6": {
+  "page_id": "cs408t15_p6",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 2,
+    "q": 1,
+    "preview": "(1)给出算法的基本设计思想。"
+   },
+   {
+    "line": 3,
+    "q": 2,
+    "preview": "(2)使用C或C++语言，给出单链表结点的数据类"
+   },
+   {
+    "line": 4,
+    "q": 3,
+    "preview": "(3)根据设计思想，采用C或C++语言描述算法，"
+   },
+   {
+    "line": 5,
+    "q": 4,
+    "preview": "(4)说明你所设计算法的时间复杂度和空间复杂度。"
+   },
+   {
+    "line": 6,
+    "q": 42,
+    "preview": "42．(8分)已知含有5个顶点的图G如下图所示。"
+   },
+   {
+    "line": 8,
+    "q": 1,
+    "preview": "(1)写出图G的邻接矩阵A(行、列下标均从0开始"
+   },
+   {
+    "line": 10,
+    "q": 2,
+    "preview": "(2)求A2，矩阵A2中位于0行3列元素值的含义"
+   },
+   {
+    "line": 11,
+    "q": 3,
+    "preview": "(3)若已知具有n(n≥2)个顶点的图的邻接矩阵"
+   },
+   {
+    "line": 12,
+    "q": 43,
+    "preview": "43．(13分)某16位计算机的主存按字节编址，"
+   },
+   {
+    "line": 17,
+    "q": 1,
+    "preview": "(1)图中哪些寄存器是程序员可见的?为何要设置暂"
+   },
+   {
+    "line": 18,
+    "q": 2,
+    "preview": "(2)控制信号ALUop和SRop的位数至少各是"
+   }
+  ],
+  "images": 3,
+  "drawings": 0
+ },
+ "cs408t17_p1": {
+  "page_id": "cs408t17_p1",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 3,
+    "q": "section",
+    "preview": "一、单项选择题：1～40小题，每小题2分，共80"
+   },
+   {
+    "line": 5,
+    "q": 1,
+    "preview": "1．下列函数的时间复杂度是"
+   },
+   {
+    "line": 15,
+    "q": 2,
+    "preview": "2．下列关于栈的叙述中，错误"
+   },
+   {
+    "line": 23,
+    "q": 3,
+    "preview": "3．适用于压缩存储稀疏矩阵的两种存储结构是"
+   },
+   {
+    "line": 26,
+    "q": 4,
+    "preview": "4．要使一棵非空二叉树的先序序列与中序序列相同，"
+   },
+   {
+    "line": 29,
+    "q": 5,
+    "preview": "5．已知一棵二叉树的树形如下图所示，其后序序列为"
+   },
+   {
+    "line": 32,
+    "q": 6,
+    "preview": "6．已知字符集{a，b，c，d，e，f，g，h}"
+   }
+  ],
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408t17_p2": {
+  "page_id": "cs408t17_p2",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 1,
+    "q": 7,
+    "preview": "7．已知无向图G含有16条边，其中度为4的顶点个"
+   },
+   {
+    "line": 4,
+    "q": 8,
+    "preview": "8．下列二叉树中，可能成为折半查找判定树(不含外"
+   },
+   {
+    "line": 6,
+    "q": 9,
+    "preview": "9．下列应用中，适合使用B+树的是"
+   },
+   {
+    "line": 9,
+    "q": 10,
+    "preview": "10．在内部排序时，若选择了归并排序而没有选择插"
+   },
+   {
+    "line": 14,
+    "q": 11,
+    "preview": "11．下列排序方法中，若将顺序存储更换为链式存储"
+   },
+   {
+    "line": 18,
+    "q": 12,
+    "preview": "12．假定计算机M1和M2具有相同的指令集体系结"
+   },
+   {
+    "line": 22,
+    "q": 13,
+    "preview": "13．某计算机主存按字节编址，由4个64M×8位"
+   },
+   {
+    "line": 26,
+    "q": 14,
+    "preview": "14．某C语言程序段如下："
+   }
+  ],
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408t17_p3": {
+  "page_id": "cs408t17_p3",
+  "kind": "text",
+  "has_text_layer": true,
+  "question_starts": [
+   {
+    "line": 5,
+    "q": 15,
+    "preview": "15．下列寻址方式中，最适合按下标顺序访问一维数"
+   },
+   {
+    "line": 7,
+    "q": 16,
+    "preview": "16．某计算机按字节编址，指令字长固定且只有两种"
+   },
+   {
+    "line": 10,
+    "q": 17,
+    "preview": "17．下列关于超标量流水线特性的叙述中，正确的是"
+   },
+   {
+    "line": 15,
+    "q": 18,
+    "preview": "18．下列关于主存储器(MM)和控制存储器(CS"
+   },
+   {
+    "line": 21,
+    "q": 19,
+    "preview": "19．下列关于指令流水线数据通路的叙述中，错误"
+   },
+   {
+    "line": 27,
+    "q": 20,
+    "preview": "20．下列关于多总线结构的叙述中，错误"
+   },
+   {
+    "line": 33,
+    "q": 21,
+    "preview": "21．I/O指令实现的数据传送通常发生在"
+   },
+   {
+    "line": 36,
+    "q": 22,
+    "preview": "22．下列关于多重中断系统的叙述中，错误"
+   },
+   {
+    "line": 42,
+    "q": 23,
+    "preview": "23．假设4个作业到达系统的时刻和运行时间如下表"
+   }
+  ],
+  "images": 0,
+  "drawings": 0
+ },
+ "cs408s21_p1": {
+  "page_id": "cs408s21_p1",
+  "kind": "scan",
+  "has_text_layer": false,
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408s21_p2": {
+  "page_id": "cs408s21_p2",
+  "kind": "scan",
+  "has_text_layer": false,
+  "images": 1,
+  "drawings": 0
+ },
+ "cs408s21_p3": {
+  "page_id": "cs408s21_p3",
+  "kind": "scan",
+  "has_text_layer": false,
+  "images": 1,
+  "drawings": 0
+ }
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "slot": 1,
+  "formula_id": "math2m1_p1_f09",
+  "y0": 0,
+  "y1": 130
+ },
+ {
+  "slot": 2,
+  "formula_id": "math2m1_p1_f11",
+  "y0": 140,
+  "y1": 259
+ },
+ {
+  "slot": 3,
+  "formula_id": "math2m1_p1_f12",
+  "y0": 269,
+  "y1": 388
+ },
+ {
+  "slot": 4,
+  "formula_id": "math2m1_p1_f15",
+  "y0": 398,
+  "y1": 505
+ },
+ {
+  "slot": 5,
+  "formula_id": "math2m1_p2_f11",
+  "y0": 515,
+  "y1": 715
+ }
+]

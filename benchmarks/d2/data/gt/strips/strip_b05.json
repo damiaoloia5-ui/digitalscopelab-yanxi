@@ -1,0 +1,26 @@
+[
+ {
+  "slot": 1,
+  "formula_id": "math2m2_p4_f02",
+  "y0": 0,
+  "y1": 119
+ },
+ {
+  "slot": 2,
+  "formula_id": "math3m1_p4_f09",
+  "y0": 129,
+  "y1": 250
+ },
+ {
+  "slot": 3,
+  "formula_id": "math3m1_p5_f07",
+  "y0": 260,
+  "y1": 337
+ },
+ {
+  "slot": 4,
+  "formula_id": "math3m3_p5_f07",
+  "y0": 347,
+  "y1": 473
+ }
+]

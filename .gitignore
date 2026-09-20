@@ -44,3 +44,10 @@ logs/
 
 # 本地安全扫描工具目录
 .mimosa/
+
+# D2 benchmark：源试卷PDF（第三方版权，内部评测用不入库；获取方式见 benchmarks/d2/README.md）
+benchmarks/d2/data/*.pdf
+# 引擎虚拟环境与node_modules
+benchmarks/d2/engines/*/.venv/
+benchmarks/d2/scripts/katex_env/node_modules/
+**/__pycache__/

@@ -1,0 +1,28 @@
+[project]
+name = "yanxi-d2-benchmark"
+version = "0.1.0"
+description = "研析 YanXi D2：OCR/版面/公式识别评测基准（计划书 45 章；Phase 2 前置 Gate）"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pymupdf>=1.24",
+    "pillow>=10.0",
+    "editdistance>=0.8",
+    "rapidfuzz>=3.0",
+    "numpy>=2.4.6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv.workspace]
+exclude = ["engines"]

@@ -1,0 +1,4657 @@
+{
+ "paddle": {
+  "engine": "paddle",
+  "meta": {
+   "engine": "PaddleOCR PP-StructureV3",
+   "paddleocr_version": "3.7.0",
+   "paddle_version": "3.3.1",
+   "device": "gpu",
+   "cuda_dll_source": "torch_lib_dlls_added",
+   "init_seconds": 19.05,
+   "total_seconds": 564.07,
+   "n_pages": 32,
+   "peak_rss_mb": 4122.1,
+   "python": "3.12.10",
+   "os": "Windows-11-10.0.26200-SP0",
+   "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "text": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "kind": "digital-text",
+     "cer": 0.2784,
+     "cer_lineset": 1.0161,
+     "cer_zh": 0.1475,
+     "chunk_coverage": 0.5,
+     "chunks": "7/14",
+     "digit_cer": 0.1944,
+     "gt_len": 747
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "kind": "digital-text",
+     "cer": 0.1797,
+     "cer_lineset": 1.0231,
+     "cer_zh": 0.0333,
+     "chunk_coverage": 0.8571,
+     "chunks": "6/7",
+     "digit_cer": 0.1342,
+     "gt_len": 996
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "kind": "digital-text",
+     "cer": 0.1055,
+     "cer_lineset": 0.9909,
+     "cer_zh": 0.025,
+     "chunk_coverage": 0.7333,
+     "chunks": "11/15",
+     "digit_cer": 0.14,
+     "gt_len": 1100
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "kind": "digital-text",
+     "cer": 0.0946,
+     "cer_lineset": 0.9903,
+     "cer_zh": 0.0261,
+     "chunk_coverage": 1.0,
+     "chunks": "10/10",
+     "digit_cer": 0.1286,
+     "gt_len": 930
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "kind": "digital-text",
+     "cer": 0.2817,
+     "cer_lineset": 0.9944,
+     "cer_zh": 0.0545,
+     "chunk_coverage": 0.8333,
+     "chunks": "20/24",
+     "digit_cer": 0.6984,
+     "gt_len": 891
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "kind": "digital-text",
+     "cer": 0.071,
+     "cer_lineset": 0.984,
+     "cer_zh": 0.0495,
+     "chunk_coverage": 1.0,
+     "chunks": "29/29",
+     "digit_cer": 0.4419,
+     "gt_len": 563
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "kind": "digital-text",
+     "cer": 0.2313,
+     "cer_lineset": 0.9839,
+     "cer_zh": 0.1513,
+     "chunk_coverage": 0.7273,
+     "chunks": "8/11",
+     "digit_cer": 0.2658,
+     "gt_len": 683
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "kind": "digital-text",
+     "cer": 0.258,
+     "cer_lineset": 0.982,
+     "cer_zh": 0.0386,
+     "chunk_coverage": 0.5294,
+     "chunks": "9/17",
+     "digit_cer": 0.2716,
+     "gt_len": 721
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "kind": "digital-text",
+     "cer": 0.1404,
+     "cer_lineset": 0.9927,
+     "cer_zh": 0.028,
+     "chunk_coverage": 0.8,
+     "chunks": "4/5",
+     "digit_cer": 0.4091,
+     "gt_len": 826
+    },
+    {
+     "page_id": "math2m1_p1",
+     "kind": "math",
+     "cer": 2.8534,
+     "cer_lineset": 3.556,
+     "cer_zh": 0.126,
+     "chunk_coverage": 0.0,
+     "chunks": "0/2",
+     "digit_cer": 1.1905,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m1_p2",
+     "kind": "math",
+     "cer": 5.6099,
+     "cer_lineset": 6.435,
+     "cer_zh": 0.034,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 4.0769,
+     "gt_len": 223
+    },
+    {
+     "page_id": "math2m1_p3",
+     "kind": "math",
+     "cer": 1.8618,
+     "cer_lineset": 2.3717,
+     "cer_zh": 0.1644,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 1.2,
+     "gt_len": 304
+    },
+    {
+     "page_id": "math2m1_p4",
+     "kind": "math",
+     "cer": 1.7203,
+     "cer_lineset": 2.3051,
+     "cer_zh": 0.1829,
+     "chunk_coverage": 0.25,
+     "chunks": "1/4",
+     "digit_cer": 0.8125,
+     "gt_len": 118
+    },
+    {
+     "page_id": "math2m1_p5",
+     "kind": "math",
+     "cer": 1.9867,
+     "cer_lineset": 2.68,
+     "cer_zh": 0.1028,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 1.75,
+     "gt_len": 150
+    },
+    {
+     "page_id": "math2m2_p1",
+     "kind": "math",
+     "cer": 2.6767,
+     "cer_lineset": 3.2586,
+     "cer_zh": 0.1429,
+     "chunk_coverage": 0.0,
+     "chunks": "0/3",
+     "digit_cer": 2.4737,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m2_p2",
+     "kind": "math",
+     "cer": 5.3156,
+     "cer_lineset": 6.1369,
+     "cer_zh": 0.025,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 7.4545,
+     "gt_len": 263
+    },
+    {
+     "page_id": "math2m2_p3",
+     "kind": "math",
+     "cer": 1.6437,
+     "cer_lineset": 2.1111,
+     "cer_zh": 0.2016,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 1.1714,
+     "gt_len": 261
+    },
+    {
+     "page_id": "math2m2_p4",
+     "kind": "math",
+     "cer": 2.9143,
+     "cer_lineset": 3.3048,
+     "cer_zh": 0.2787,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 0.75,
+     "gt_len": 105
+    },
+    {
+     "page_id": "math2m2_p5",
+     "kind": "math",
+     "cer": 2.3043,
+     "cer_lineset": 2.8696,
+     "cer_zh": 0.1754,
+     "chunk_coverage": 0.4,
+     "chunks": "2/5",
+     "digit_cer": 1.0,
+     "gt_len": 92
+    },
+    {
+     "page_id": "math3m1_p1",
+     "kind": "math",
+     "cer": 3.3514,
+     "cer_lineset": 4.1821,
+     "cer_zh": 0.0216,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 3.6,
+     "gt_len": 313
+    },
+    {
+     "page_id": "math3m1_p2",
+     "kind": "math",
+     "cer": 3.6175,
+     "cer_lineset": 4.2112,
+     "cer_zh": 0.1288,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 4.6,
+     "gt_len": 251
+    },
+    {
+     "page_id": "math3m1_p3",
+     "kind": "math",
+     "cer": 2.8745,
+     "cer_lineset": 3.2597,
+     "cer_zh": 0.32,
+     "chunk_coverage": 0.0,
+     "chunks": "0/10",
+     "digit_cer": 2.0,
+     "gt_len": 231
+    },
+    {
+     "page_id": "math3m1_p4",
+     "kind": "math",
+     "cer": 1.1061,
+     "cer_lineset": 1.4773,
+     "cer_zh": 0.241,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 0.4118,
+     "gt_len": 132
+    },
+    {
+     "page_id": "math3m1_p5",
+     "kind": "math",
+     "cer": 1.7113,
+     "cer_lineset": 2.3608,
+     "cer_zh": 0.1525,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 1.5,
+     "gt_len": 97
+    },
+    {
+     "page_id": "math3m3_p1",
+     "kind": "math",
+     "cer": 3.4014,
+     "cer_lineset": 4.1667,
+     "cer_zh": 0.0361,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 4.5,
+     "gt_len": 294
+    },
+    {
+     "page_id": "math3m3_p2",
+     "kind": "math",
+     "cer": 4.1255,
+     "cer_lineset": 4.6964,
+     "cer_zh": 0.1391,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 4.8636,
+     "gt_len": 247
+    },
+    {
+     "page_id": "math3m3_p3",
+     "kind": "math",
+     "cer": 1.9314,
+     "cer_lineset": 2.3431,
+     "cer_zh": 0.3025,
+     "chunk_coverage": 0.0,
+     "chunks": "0/11",
+     "digit_cer": 1.85,
+     "gt_len": 204
+    },
+    {
+     "page_id": "math3m3_p4",
+     "kind": "math",
+     "cer": 1.6596,
+     "cer_lineset": 2.1489,
+     "cer_zh": 0.1765,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 0.5294,
+     "gt_len": 141
+    },
+    {
+     "page_id": "math3m3_p5",
+     "kind": "math",
+     "cer": 2.0855,
+     "cer_lineset": 2.6581,
+     "cer_zh": 0.1493,
+     "chunk_coverage": 0.4286,
+     "chunks": "3/7",
+     "digit_cer": 1.0,
+     "gt_len": 117
+    }
+   ],
+   "math_pages": {
+    "n": 20,
+    "note": "数学页GT文本层不含公式（空位），strict CER 无意义；主指标=cer_zh",
+    "mean_cer_zh": 0.1551
+   },
+   "cs408_digital_pages": {
+    "n": 9,
+    "mean_cer": 0.1823,
+    "mean_chunk_coverage": 0.7756,
+    "mean_digit_cer": 0.2982
+   }
+  },
+  "question_recall": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "expected": 6,
+     "found": 3
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "expected": 10,
+     "found": 6
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "expected": 10,
+     "found": 9
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "expected": 9,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "expected": 5,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "expected": 11,
+     "found": 11
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "expected": 6,
+     "found": 5
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "expected": 8,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "expected": 9,
+     "found": 9
+    },
+    {
+     "page_id": "math2m1_p1",
+     "expected": 5,
+     "found": 5
+    },
+    {
+     "page_id": "math2m1_p2",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m1_p3",
+     "expected": 8,
+     "found": 8
+    },
+    {
+     "page_id": "math2m1_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math2m1_p5",
+     "expected": 2,
+     "found": 0
+    },
+    {
+     "page_id": "math2m2_p1",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m2_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math2m2_p3",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math2m2_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math2m2_p5",
+     "expected": 2,
+     "found": 0
+    },
+    {
+     "page_id": "math3m1_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p3",
+     "expected": 6,
+     "found": 4
+    },
+    {
+     "page_id": "math3m1_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math3m1_p5",
+     "expected": 1,
+     "found": 0
+    },
+    {
+     "page_id": "math3m3_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m3_p2",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math3m3_p3",
+     "expected": 4,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math3m3_p5",
+     "expected": 2,
+     "found": 0
+    }
+   ],
+   "recall": 0.7469
+  },
+  "formula_region_detection": {
+   "pages": [
+    {
+     "page_id": "math2m1_p1",
+     "gt_fragment_clusters": 32,
+     "engine_formula_blocks": 8,
+     "iou_matched_fragments": 8
+    },
+    {
+     "page_id": "math2m1_p2",
+     "gt_fragment_clusters": 26,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p3",
+     "gt_fragment_clusters": 35,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p4",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math2m1_p5",
+     "gt_fragment_clusters": 12,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p1",
+     "gt_fragment_clusters": 31,
+     "engine_formula_blocks": 3,
+     "iou_matched_fragments": 3
+    },
+    {
+     "page_id": "math2m2_p2",
+     "gt_fragment_clusters": 40,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p3",
+     "gt_fragment_clusters": 19,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p5",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m1_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p4",
+     "gt_fragment_clusters": 16,
+     "engine_formula_blocks": 4,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m1_p5",
+     "gt_fragment_clusters": 11,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m3_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 4,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m3_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m3_p5",
+     "gt_fragment_clusters": 9,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    }
+   ],
+   "fragment_iou_match_rate": 0.0495,
+   "note": "GT簇=矢量绘图碎片（过切）；引擎公式块=语义合并块。IoU≥0.2 碎片命中率仅反映几何对应；内容级覆盖见 formula.gt_probe_capture"
+  },
+  "formula": {
+   "meta": {
+    "engine": "PaddleOCR FormulaRecognition(default)",
+    "device": "gpu",
+    "init_seconds": 7.81,
+    "total_seconds": 585.63,
+    "n_crops": 465,
+    "sec_per_crop_avg": 1.259,
+    "peak_rss_mb": 5333.3
+   },
+   "n": 48,
+   "exact_match": 0.0208,
+   "normalized_match": 0.0208,
+   "containment85": 0.1875,
+   "containment70": 0.3958,
+   "mean_partial_ratio": 57.0,
+   "mean_cer": 2.0469,
+   "error_counts": {
+    "sign": 17,
+    "superscript": 22,
+    "subscript": 24,
+    "integral_bounds": 7,
+    "environment": 15,
+    "radical_scope": 5,
+    "bracket_unbalanced": 2,
+    "frac_scope": 22,
+    "other": 5,
+    "missing": 0
+   },
+   "per_construct": {
+    "frac": 0.0667,
+    "sub": 0.0,
+    "lim": 0.0,
+    "sup": 0.0,
+    "integral": 0.0,
+    "nested_brackets": 0.0,
+    "sqrt": 0.0,
+    "greek": 0.0,
+    "matrix": 0.0,
+    "cases": 0.0
+   },
+   "rows": [
+    {
+     "id": "math2m1_p1_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 83.33333333333334,
+     "cer": 0.9333,
+     "errors": [
+      "subscript"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 80.0,
+     "cer": 0.4667,
+     "errors": [
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 76.19047619047619,
+     "cer": 0.4333,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 0.76,
+     "errors": [
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f09",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 27.27272727272727,
+     "cer": 2.5,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 90.9090909090909,
+     "cer": 5.3333,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 35.29411764705882,
+     "cer": 1.3333,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f13",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 85.71428571428572,
+     "cer": 2.8571,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 94.44444444444444,
+     "cer": 0.5556,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f15",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 28.57142857142857,
+     "cer": 7.0,
+     "errors": [
+      "sign",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f18",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 44.99999999999999,
+     "cer": 2.3,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f19",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 38.46153846153846,
+     "cer": 1.0625,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f20",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 82.14285714285714,
+     "cer": 0.7143,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f28",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 86.91588785046729,
+     "cer": 0.2243,
+     "errors": [
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 30.76923076923077,
+     "cer": 3.6731,
+     "errors": [
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "environment"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f24",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 36.36363636363637,
+     "cer": 1.1667,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f32",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 88.23529411764706,
+     "cer": 0.6471,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sqrt",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f30",
+     "exact": 1,
+     "norm": 1,
+     "ratio": 100.0,
+     "cer": 0.0,
+     "errors": [],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f03",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 80.76923076923077,
+     "cer": 0.4231,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sqrt",
+      "sup",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 80.48780487804879,
+     "cer": 0.4091,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 99.02912621359224,
+     "cer": 0.0566,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 83.33333333333334,
+     "cer": 0.2619,
+     "errors": [
+      "integral_bounds",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sqrt",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f29",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 32.692307692307686,
+     "cer": 2.25,
+     "errors": [
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f30",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 29.032258064516125,
+     "cer": 4.0968,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 55.55555555555556,
+     "cer": 0.8889,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 0.5682,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f39",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 50.0,
+     "cer": 7.5,
+     "errors": [
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 40.0,
+     "cer": 0.95,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "radical_scope"
+     ],
+     "constructs": [
+      "sqrt",
+      "sup",
+      "sub",
+      "integral",
+      "greek"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 46.043165467625904,
+     "cer": 0.76,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "lim",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f14",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 19.999999999999996,
+     "cer": 17.8,
+     "errors": [
+      "sign",
+      "environment",
+      "frac_scope"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m2_p3_f17",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 76.19047619047619,
+     "cer": 0.3571,
+     "errors": [
+      "sign",
+      "superscript"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "lim",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 38.46153846153846,
+     "cer": 2.9231,
+     "errors": [
+      "sign",
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 65.0,
+     "cer": 1.65,
+     "errors": [
+      "superscript",
+      "subscript"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 30.98591549295775,
+     "cer": 1.8462,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "environment",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "matrix"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 18.518518518518523,
+     "cer": 0.963,
+     "errors": [
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f35",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 79.51807228915662,
+     "cer": 0.5333,
+     "errors": [
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f36",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 64.51612903225806,
+     "cer": 0.3889,
+     "errors": [
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 71.17117117117118,
+     "cer": 0.8288,
+     "errors": [
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 21.276595744680847,
+     "cer": 2.3077,
+     "errors": [
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m1_p3_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 26.086956521739136,
+     "cer": 0.8814,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sup",
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 38.888888888888886,
+     "cer": 1.1587,
+     "errors": [
+      "sign",
+      "superscript",
+      "environment",
+      "radical_scope",
+      "bracket_unbalanced",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 40.0,
+     "cer": 0.9355,
+     "errors": [
+      "superscript",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 41.509433962264154,
+     "cer": 2.9057,
+     "errors": [
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 21.276595744680847,
+     "cer": 2.3077,
+     "errors": [
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 39.56043956043956,
+     "cer": 1.8,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment",
+      "bracket_unbalanced"
+     ],
+     "constructs": [
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 43.333333333333336,
+     "cer": 1.1667,
+     "errors": [
+      "sign",
+      "environment"
+     ],
+     "constructs": [
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 30.76923076923077,
+     "cer": 5.0,
+     "errors": [
+      "superscript",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p5_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 64.70588235294117,
+     "cer": 2.3725,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    }
+   ],
+   "gt_probe_capture": {
+    "n": 48,
+    "captured": 13,
+    "rate": 0.2708,
+    "note": "GT裁剪内容是否出现在同页引擎公式块中（partial_ratio≥85；衡量整页管线对公式的端到端捕获）"
+   }
+  }
+ },
+ "paddle_page": {
+  "engine": "paddle_page",
+  "meta": {
+   "engine": "PaddleOCR PP-StructureV3",
+   "paddleocr_version": "3.7.0",
+   "paddle_version": "3.3.1",
+   "device": "gpu",
+   "cuda_dll_source": "torch_lib_dlls_added",
+   "init_seconds": 19.05,
+   "total_seconds": 564.07,
+   "n_pages": 32,
+   "peak_rss_mb": 4122.1,
+   "python": "3.12.10",
+   "os": "Windows-11-10.0.26200-SP0",
+   "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+  },
+  "text": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "kind": "digital-text",
+     "cer": 0.2784,
+     "cer_lineset": 1.0161,
+     "cer_zh": 0.1475,
+     "chunk_coverage": 0.5,
+     "chunks": "7/14",
+     "digit_cer": 0.1944,
+     "gt_len": 747
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "kind": "digital-text",
+     "cer": 0.1797,
+     "cer_lineset": 1.0231,
+     "cer_zh": 0.0333,
+     "chunk_coverage": 0.8571,
+     "chunks": "6/7",
+     "digit_cer": 0.1342,
+     "gt_len": 996
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "kind": "digital-text",
+     "cer": 0.1055,
+     "cer_lineset": 0.9909,
+     "cer_zh": 0.025,
+     "chunk_coverage": 0.7333,
+     "chunks": "11/15",
+     "digit_cer": 0.14,
+     "gt_len": 1100
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "kind": "digital-text",
+     "cer": 0.0946,
+     "cer_lineset": 0.9903,
+     "cer_zh": 0.0261,
+     "chunk_coverage": 1.0,
+     "chunks": "10/10",
+     "digit_cer": 0.1286,
+     "gt_len": 930
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "kind": "digital-text",
+     "cer": 0.2817,
+     "cer_lineset": 0.9944,
+     "cer_zh": 0.0545,
+     "chunk_coverage": 0.8333,
+     "chunks": "20/24",
+     "digit_cer": 0.6984,
+     "gt_len": 891
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "kind": "digital-text",
+     "cer": 0.071,
+     "cer_lineset": 0.984,
+     "cer_zh": 0.0495,
+     "chunk_coverage": 1.0,
+     "chunks": "29/29",
+     "digit_cer": 0.4419,
+     "gt_len": 563
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "kind": "digital-text",
+     "cer": 0.2313,
+     "cer_lineset": 0.9839,
+     "cer_zh": 0.1513,
+     "chunk_coverage": 0.7273,
+     "chunks": "8/11",
+     "digit_cer": 0.2658,
+     "gt_len": 683
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "kind": "digital-text",
+     "cer": 0.258,
+     "cer_lineset": 0.982,
+     "cer_zh": 0.0386,
+     "chunk_coverage": 0.5294,
+     "chunks": "9/17",
+     "digit_cer": 0.2716,
+     "gt_len": 721
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "kind": "digital-text",
+     "cer": 0.1404,
+     "cer_lineset": 0.9927,
+     "cer_zh": 0.028,
+     "chunk_coverage": 0.8,
+     "chunks": "4/5",
+     "digit_cer": 0.4091,
+     "gt_len": 826
+    },
+    {
+     "page_id": "math2m1_p1",
+     "kind": "math",
+     "cer": 2.8534,
+     "cer_lineset": 3.556,
+     "cer_zh": 0.126,
+     "chunk_coverage": 0.0,
+     "chunks": "0/2",
+     "digit_cer": 1.1905,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m1_p2",
+     "kind": "math",
+     "cer": 5.6099,
+     "cer_lineset": 6.435,
+     "cer_zh": 0.034,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 4.0769,
+     "gt_len": 223
+    },
+    {
+     "page_id": "math2m1_p3",
+     "kind": "math",
+     "cer": 1.8618,
+     "cer_lineset": 2.3717,
+     "cer_zh": 0.1644,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 1.2,
+     "gt_len": 304
+    },
+    {
+     "page_id": "math2m1_p4",
+     "kind": "math",
+     "cer": 1.7203,
+     "cer_lineset": 2.3051,
+     "cer_zh": 0.1829,
+     "chunk_coverage": 0.25,
+     "chunks": "1/4",
+     "digit_cer": 0.8125,
+     "gt_len": 118
+    },
+    {
+     "page_id": "math2m1_p5",
+     "kind": "math",
+     "cer": 1.9867,
+     "cer_lineset": 2.68,
+     "cer_zh": 0.1028,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 1.75,
+     "gt_len": 150
+    },
+    {
+     "page_id": "math2m2_p1",
+     "kind": "math",
+     "cer": 2.6767,
+     "cer_lineset": 3.2586,
+     "cer_zh": 0.1429,
+     "chunk_coverage": 0.0,
+     "chunks": "0/3",
+     "digit_cer": 2.4737,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m2_p2",
+     "kind": "math",
+     "cer": 5.3156,
+     "cer_lineset": 6.1369,
+     "cer_zh": 0.025,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 7.4545,
+     "gt_len": 263
+    },
+    {
+     "page_id": "math2m2_p3",
+     "kind": "math",
+     "cer": 1.6437,
+     "cer_lineset": 2.1111,
+     "cer_zh": 0.2016,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 1.1714,
+     "gt_len": 261
+    },
+    {
+     "page_id": "math2m2_p4",
+     "kind": "math",
+     "cer": 2.9143,
+     "cer_lineset": 3.3048,
+     "cer_zh": 0.2787,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 0.75,
+     "gt_len": 105
+    },
+    {
+     "page_id": "math2m2_p5",
+     "kind": "math",
+     "cer": 2.3043,
+     "cer_lineset": 2.8696,
+     "cer_zh": 0.1754,
+     "chunk_coverage": 0.4,
+     "chunks": "2/5",
+     "digit_cer": 1.0,
+     "gt_len": 92
+    },
+    {
+     "page_id": "math3m1_p1",
+     "kind": "math",
+     "cer": 3.3514,
+     "cer_lineset": 4.1821,
+     "cer_zh": 0.0216,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 3.6,
+     "gt_len": 313
+    },
+    {
+     "page_id": "math3m1_p2",
+     "kind": "math",
+     "cer": 3.6175,
+     "cer_lineset": 4.2112,
+     "cer_zh": 0.1288,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 4.6,
+     "gt_len": 251
+    },
+    {
+     "page_id": "math3m1_p3",
+     "kind": "math",
+     "cer": 2.8745,
+     "cer_lineset": 3.2597,
+     "cer_zh": 0.32,
+     "chunk_coverage": 0.0,
+     "chunks": "0/10",
+     "digit_cer": 2.0,
+     "gt_len": 231
+    },
+    {
+     "page_id": "math3m1_p4",
+     "kind": "math",
+     "cer": 1.1061,
+     "cer_lineset": 1.4773,
+     "cer_zh": 0.241,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 0.4118,
+     "gt_len": 132
+    },
+    {
+     "page_id": "math3m1_p5",
+     "kind": "math",
+     "cer": 1.7113,
+     "cer_lineset": 2.3608,
+     "cer_zh": 0.1525,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 1.5,
+     "gt_len": 97
+    },
+    {
+     "page_id": "math3m3_p1",
+     "kind": "math",
+     "cer": 3.4014,
+     "cer_lineset": 4.1667,
+     "cer_zh": 0.0361,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 4.5,
+     "gt_len": 294
+    },
+    {
+     "page_id": "math3m3_p2",
+     "kind": "math",
+     "cer": 4.1255,
+     "cer_lineset": 4.6964,
+     "cer_zh": 0.1391,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 4.8636,
+     "gt_len": 247
+    },
+    {
+     "page_id": "math3m3_p3",
+     "kind": "math",
+     "cer": 1.9314,
+     "cer_lineset": 2.3431,
+     "cer_zh": 0.3025,
+     "chunk_coverage": 0.0,
+     "chunks": "0/11",
+     "digit_cer": 1.85,
+     "gt_len": 204
+    },
+    {
+     "page_id": "math3m3_p4",
+     "kind": "math",
+     "cer": 1.6596,
+     "cer_lineset": 2.1489,
+     "cer_zh": 0.1765,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 0.5294,
+     "gt_len": 141
+    },
+    {
+     "page_id": "math3m3_p5",
+     "kind": "math",
+     "cer": 2.0855,
+     "cer_lineset": 2.6581,
+     "cer_zh": 0.1493,
+     "chunk_coverage": 0.4286,
+     "chunks": "3/7",
+     "digit_cer": 1.0,
+     "gt_len": 117
+    }
+   ],
+   "math_pages": {
+    "n": 20,
+    "note": "数学页GT文本层不含公式（空位），strict CER 无意义；主指标=cer_zh",
+    "mean_cer_zh": 0.1551
+   },
+   "cs408_digital_pages": {
+    "n": 9,
+    "mean_cer": 0.1823,
+    "mean_chunk_coverage": 0.7756,
+    "mean_digit_cer": 0.2982
+   }
+  },
+  "question_recall": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "expected": 6,
+     "found": 3
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "expected": 10,
+     "found": 6
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "expected": 10,
+     "found": 9
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "expected": 9,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "expected": 5,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "expected": 11,
+     "found": 11
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "expected": 6,
+     "found": 5
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "expected": 8,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "expected": 9,
+     "found": 9
+    },
+    {
+     "page_id": "math2m1_p1",
+     "expected": 5,
+     "found": 5
+    },
+    {
+     "page_id": "math2m1_p2",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m1_p3",
+     "expected": 8,
+     "found": 8
+    },
+    {
+     "page_id": "math2m1_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math2m1_p5",
+     "expected": 2,
+     "found": 0
+    },
+    {
+     "page_id": "math2m2_p1",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m2_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math2m2_p3",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math2m2_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math2m2_p5",
+     "expected": 2,
+     "found": 0
+    },
+    {
+     "page_id": "math3m1_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p3",
+     "expected": 6,
+     "found": 4
+    },
+    {
+     "page_id": "math3m1_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math3m1_p5",
+     "expected": 1,
+     "found": 0
+    },
+    {
+     "page_id": "math3m3_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m3_p2",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math3m3_p3",
+     "expected": 4,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p4",
+     "expected": 3,
+     "found": 0
+    },
+    {
+     "page_id": "math3m3_p5",
+     "expected": 2,
+     "found": 0
+    }
+   ],
+   "recall": 0.7469
+  },
+  "formula_region_detection": {
+   "pages": [
+    {
+     "page_id": "math2m1_p1",
+     "gt_fragment_clusters": 32,
+     "engine_formula_blocks": 8,
+     "iou_matched_fragments": 8
+    },
+    {
+     "page_id": "math2m1_p2",
+     "gt_fragment_clusters": 26,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p3",
+     "gt_fragment_clusters": 35,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p4",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math2m1_p5",
+     "gt_fragment_clusters": 12,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p1",
+     "gt_fragment_clusters": 31,
+     "engine_formula_blocks": 3,
+     "iou_matched_fragments": 3
+    },
+    {
+     "page_id": "math2m2_p2",
+     "gt_fragment_clusters": 40,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p3",
+     "gt_fragment_clusters": 19,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p5",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m1_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p4",
+     "gt_fragment_clusters": 16,
+     "engine_formula_blocks": 4,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m1_p5",
+     "gt_fragment_clusters": 11,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m3_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 4,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m3_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 1,
+     "iou_matched_fragments": 1
+    },
+    {
+     "page_id": "math3m3_p5",
+     "gt_fragment_clusters": 9,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    }
+   ],
+   "fragment_iou_match_rate": 0.0495,
+   "note": "GT簇=矢量绘图碎片（过切）；引擎公式块=语义合并块。IoU≥0.2 碎片命中率仅反映几何对应；内容级覆盖见 formula.gt_probe_capture"
+  },
+  "formula": {
+   "meta": {
+    "engine": "paddle (page-block derived)"
+   },
+   "n": 48,
+   "exact_match": 0.0,
+   "normalized_match": 0.0,
+   "containment85": 0.1875,
+   "containment70": 0.3333,
+   "mean_partial_ratio": 57.3,
+   "mean_cer": 3.1507,
+   "error_counts": {
+    "sign": 23,
+    "superscript": 29,
+    "subscript": 29,
+    "integral_bounds": 7,
+    "environment": 16,
+    "radical_scope": 6,
+    "bracket_unbalanced": 4,
+    "frac_scope": 22,
+    "other": 4,
+    "missing": 0
+   },
+   "per_construct": {
+    "frac": 0.0,
+    "sub": 0.0,
+    "lim": 0.0,
+    "sup": 0.0,
+    "integral": 0.0,
+    "nested_brackets": 0.0,
+    "sqrt": 0.0,
+    "greek": 0.0,
+    "matrix": 0.0,
+    "cases": 0.0
+   },
+   "rows": [
+    {
+     "id": "math2m1_p1_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 0.1333,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 70.83333333333333,
+     "cer": 1.0667,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 70.83333333333333,
+     "cer": 1.0667,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 48.0,
+     "cer": 1.48,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f09",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 33.333333333333336,
+     "cer": 3.2308,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 90.9090909090909,
+     "cer": 5.3333,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 35.29411764705882,
+     "cer": 1.3333,
+     "errors": [
+      "superscript",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f13",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 85.71428571428572,
+     "cer": 2.8571,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 4.2222,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f15",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 36.36363636363637,
+     "cer": 8.5714,
+     "errors": [
+      "sign",
+      "subscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f18",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 50.0,
+     "cer": 2.35,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f19",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 50.0,
+     "cer": 3.125,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m1_p1_f20",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 1.1071,
+     "errors": [
+      "subscript"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f28",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 87.85046728971963,
+     "cer": 0.1869,
+     "errors": [
+      "integral_bounds"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 30.76923076923077,
+     "cer": 4.8654,
+     "errors": [
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "environment"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f24",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 38.888888888888886,
+     "cer": 2.3704,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f32",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 88.23529411764706,
+     "cer": 0.7941,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sqrt",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f30",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 0.9615,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f03",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 80.76923076923077,
+     "cer": 1.3462,
+     "errors": [
+      "superscript",
+      "subscript"
+     ],
+     "constructs": [
+      "sqrt",
+      "sup",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 80.48780487804879,
+     "cer": 0.4091,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 100.0,
+     "cer": 0.0377,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 83.33333333333334,
+     "cer": 0.2619,
+     "errors": [
+      "integral_bounds",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sqrt",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f29",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 34.61538461538461,
+     "cer": 4.2885,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f30",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 32.25806451612904,
+     "cer": 3.7097,
+     "errors": [
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 63.888888888888886,
+     "cer": 0.5556,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 54.54545454545454,
+     "cer": 0.7727,
+     "errors": [
+      "sign",
+      "subscript"
+     ],
+     "constructs": [
+      "sub",
+      "lim"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f39",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 84.61538461538461,
+     "cer": 10.2692,
+     "errors": [
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 42.42424242424242,
+     "cer": 0.825,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sqrt",
+      "sup",
+      "sub",
+      "integral",
+      "greek"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 58.33333333333333,
+     "cer": 0.6933,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "lim",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f14",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 19.999999999999996,
+     "cer": 13.2,
+     "errors": [
+      "sign",
+      "superscript",
+      "environment"
+     ],
+     "constructs": []
+    },
+    {
+     "id": "math2m2_p3_f17",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 76.19047619047619,
+     "cer": 0.6667,
+     "errors": [
+      "sign",
+      "superscript"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "lim",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 53.84615384615385,
+     "cer": 3.6923,
+     "errors": [
+      "sign",
+      "superscript",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 65.0,
+     "cer": 5.3,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "radical_scope"
+     ],
+     "constructs": [
+      "sup"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 36.66666666666667,
+     "cer": 3.3333,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "environment",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sub",
+      "matrix"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 33.9622641509434,
+     "cer": 4.9259,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "integral_bounds",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f35",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 49.66442953020134,
+     "cer": 2.5333,
+     "errors": [
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f36",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 50.0,
+     "cer": 5.8056,
+     "errors": [
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 54.054054054054056,
+     "cer": 1.6396,
+     "errors": [
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 26.923076923076927,
+     "cer": 7.4615,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m1_p3_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 32.98969072164949,
+     "cer": 1.3729,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sup",
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 39.252336448598136,
+     "cer": 1.127,
+     "errors": [
+      "sign",
+      "superscript",
+      "environment",
+      "radical_scope",
+      "bracket_unbalanced",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 32.25806451612904,
+     "cer": 5.5161,
+     "errors": [
+      "sign",
+      "superscript",
+      "environment",
+      "radical_scope",
+      "bracket_unbalanced",
+      "frac_scope"
+     ],
+     "constructs": [
+      "frac"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 49.056603773584904,
+     "cer": 3.9811,
+     "errors": [
+      "superscript",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 26.923076923076927,
+     "cer": 7.5769,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "sub",
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 44.99999999999999,
+     "cer": 3.8,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment",
+      "bracket_unbalanced"
+     ],
+     "constructs": [
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 44.99999999999999,
+     "cer": 3.8,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment",
+      "bracket_unbalanced"
+     ],
+     "constructs": [
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 30.76923076923077,
+     "cer": 4.9231,
+     "errors": [
+      "superscript",
+      "radical_scope",
+      "frac_scope"
+     ],
+     "constructs": [
+      "greek"
+     ]
+    },
+    {
+     "id": "math3m3_p5_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 49.01960784313726,
+     "cer": 2.3529,
+     "errors": [
+      "sign",
+      "subscript",
+      "environment"
+     ],
+     "constructs": [
+      "matrix"
+     ]
+    }
+   ],
+   "gt_probe_capture": {
+    "n": 48,
+    "captured": 13,
+    "rate": 0.2708,
+    "note": "GT裁剪内容是否出现在同页引擎公式块中（partial_ratio≥85；衡量整页管线对公式的端到端捕获）"
+   }
+  }
+ },
+ "surya_page": {
+  "engine": "surya_page",
+  "meta": {
+   "engine": "Surya (detection + foundation recognition, math-markup)",
+   "surya_version": "0.17.1",
+   "torch_version": "2.14.0+cu126",
+   "device": "cuda",
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+   "init_seconds": 1.56,
+   "total_seconds": 119.91,
+   "n_pages": 32,
+   "peak_rss_mb": 2298.9,
+   "peak_vram_mb": 2550.7,
+   "python": "3.11.9",
+   "os": "Windows-10-10.0.26200-SP0",
+   "note": "0.17 layout 模块在本环境输出异常（整页单区域），未纳入评测；公式来自行内 <math> 标记"
+  },
+  "text": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "kind": "digital-text",
+     "cer": 0.2771,
+     "cer_lineset": 0.9679,
+     "cer_zh": 0.0874,
+     "chunk_coverage": 0.3571,
+     "chunks": "5/14",
+     "digit_cer": 0.3333,
+     "gt_len": 747
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "kind": "digital-text",
+     "cer": 0.2199,
+     "cer_lineset": 0.9719,
+     "cer_zh": 0.0416,
+     "chunk_coverage": 0.5714,
+     "chunks": "4/7",
+     "digit_cer": 0.1812,
+     "gt_len": 996
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "kind": "digital-text",
+     "cer": 0.1373,
+     "cer_lineset": 0.9909,
+     "cer_zh": 0.0374,
+     "chunk_coverage": 0.6667,
+     "chunks": "10/15",
+     "digit_cer": 0.18,
+     "gt_len": 1100
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "kind": "digital-text",
+     "cer": 0.129,
+     "cer_lineset": 1.0011,
+     "cer_zh": 0.0441,
+     "chunk_coverage": 0.9,
+     "chunks": "9/10",
+     "digit_cer": 0.2,
+     "gt_len": 930
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "kind": "digital-text",
+     "cer": 0.1504,
+     "cer_lineset": 0.991,
+     "cer_zh": 0.0503,
+     "chunk_coverage": 0.7917,
+     "chunks": "19/24",
+     "digit_cer": 0.4127,
+     "gt_len": 891
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "kind": "digital-text",
+     "cer": 0.2362,
+     "cer_lineset": 1.1101,
+     "cer_zh": 0.0588,
+     "chunk_coverage": 0.9655,
+     "chunks": "28/29",
+     "digit_cer": 0.6512,
+     "gt_len": 563
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "kind": "digital-text",
+     "cer": 0.1962,
+     "cer_lineset": 0.959,
+     "cer_zh": 0.0476,
+     "chunk_coverage": 0.5455,
+     "chunks": "6/11",
+     "digit_cer": 0.2658,
+     "gt_len": 683
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "kind": "digital-text",
+     "cer": 0.2718,
+     "cer_lineset": 0.982,
+     "cer_zh": 0.0531,
+     "chunk_coverage": 0.4706,
+     "chunks": "8/17",
+     "digit_cer": 0.3827,
+     "gt_len": 721
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "kind": "digital-text",
+     "cer": 0.1283,
+     "cer_lineset": 0.9867,
+     "cer_zh": 0.028,
+     "chunk_coverage": 0.8,
+     "chunks": "4/5",
+     "digit_cer": 0.4091,
+     "gt_len": 826
+    },
+    {
+     "page_id": "math2m1_p1",
+     "kind": "math",
+     "cer": 0.1336,
+     "cer_lineset": 0.9569,
+     "cer_zh": 0.0394,
+     "chunk_coverage": 0.5,
+     "chunks": "1/2",
+     "digit_cer": 0.1429,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m1_p2",
+     "kind": "math",
+     "cer": 0.1256,
+     "cer_lineset": 1.0135,
+     "cer_zh": 0.034,
+     "chunk_coverage": 1.0,
+     "chunks": "1/1",
+     "digit_cer": 0.1538,
+     "gt_len": 223
+    },
+    {
+     "page_id": "math2m1_p3",
+     "kind": "math",
+     "cer": 0.1546,
+     "cer_lineset": 0.9243,
+     "cer_zh": 0.0342,
+     "chunk_coverage": 0.75,
+     "chunks": "6/8",
+     "digit_cer": 0.0,
+     "gt_len": 304
+    },
+    {
+     "page_id": "math2m1_p4",
+     "kind": "math",
+     "cer": 0.1356,
+     "cer_lineset": 1.0254,
+     "cer_zh": 0.0488,
+     "chunk_coverage": 1.0,
+     "chunks": "4/4",
+     "digit_cer": 0.0,
+     "gt_len": 118
+    },
+    {
+     "page_id": "math2m1_p5",
+     "kind": "math",
+     "cer": 0.1067,
+     "cer_lineset": 1.0133,
+     "cer_zh": 0.0374,
+     "chunk_coverage": 1.0,
+     "chunks": "7/7",
+     "digit_cer": 0.0,
+     "gt_len": 150
+    },
+    {
+     "page_id": "math2m2_p1",
+     "kind": "math",
+     "cer": 0.181,
+     "cer_lineset": 0.9828,
+     "cer_zh": 0.0336,
+     "chunk_coverage": 0.6667,
+     "chunks": "2/3",
+     "digit_cer": 0.7368,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m2_p2",
+     "kind": "math",
+     "cer": 0.1179,
+     "cer_lineset": 0.9696,
+     "cer_zh": 0.0563,
+     "chunk_coverage": 1.0,
+     "chunks": "1/1",
+     "digit_cer": 0.0,
+     "gt_len": 263
+    },
+    {
+     "page_id": "math2m2_p3",
+     "kind": "math",
+     "cer": 0.364,
+     "cer_lineset": 1.0115,
+     "cer_zh": 0.0323,
+     "chunk_coverage": 0.375,
+     "chunks": "3/8",
+     "digit_cer": 0.1714,
+     "gt_len": 261
+    },
+    {
+     "page_id": "math2m2_p4",
+     "kind": "math",
+     "cer": 0.2095,
+     "cer_lineset": 1.0,
+     "cer_zh": 0.0984,
+     "chunk_coverage": 0.8,
+     "chunks": "4/5",
+     "digit_cer": 0.0,
+     "gt_len": 105
+    },
+    {
+     "page_id": "math2m2_p5",
+     "kind": "math",
+     "cer": 0.1848,
+     "cer_lineset": 1.0326,
+     "cer_zh": 0.0702,
+     "chunk_coverage": 1.0,
+     "chunks": "5/5",
+     "digit_cer": 0.0,
+     "gt_len": 92
+    },
+    {
+     "page_id": "math3m1_p1",
+     "kind": "math",
+     "cer": 1.3003,
+     "cer_lineset": 1.8786,
+     "cer_zh": 0.0865,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 1.75,
+     "gt_len": 313
+    },
+    {
+     "page_id": "math3m1_p2",
+     "kind": "math",
+     "cer": 1.0359,
+     "cer_lineset": 1.6733,
+     "cer_zh": 0.053,
+     "chunk_coverage": 0.4,
+     "chunks": "2/5",
+     "digit_cer": 0.95,
+     "gt_len": 251
+    },
+    {
+     "page_id": "math3m1_p3",
+     "kind": "math",
+     "cer": 0.2511,
+     "cer_lineset": 0.9134,
+     "cer_zh": 0.056,
+     "chunk_coverage": 0.6,
+     "chunks": "6/10",
+     "digit_cer": 0.0,
+     "gt_len": 231
+    },
+    {
+     "page_id": "math3m1_p4",
+     "kind": "math",
+     "cer": 0.6818,
+     "cer_lineset": 1.4621,
+     "cer_zh": 0.0602,
+     "chunk_coverage": 0.6,
+     "chunks": "3/5",
+     "digit_cer": 0.1176,
+     "gt_len": 132
+    },
+    {
+     "page_id": "math3m1_p5",
+     "kind": "math",
+     "cer": 0.3093,
+     "cer_lineset": 1.0206,
+     "cer_zh": 0.1017,
+     "chunk_coverage": 0.5,
+     "chunks": "3/6",
+     "digit_cer": 0.0,
+     "gt_len": 97
+    },
+    {
+     "page_id": "math3m3_p1",
+     "kind": "math",
+     "cer": 2.2823,
+     "cer_lineset": 3.0136,
+     "cer_zh": 0.0241,
+     "chunk_coverage": 0.25,
+     "chunks": "1/4",
+     "digit_cer": 1.8,
+     "gt_len": 294
+    },
+    {
+     "page_id": "math3m3_p2",
+     "kind": "math",
+     "cer": 1.6073,
+     "cer_lineset": 2.2146,
+     "cer_zh": 0.0348,
+     "chunk_coverage": 0.1667,
+     "chunks": "1/6",
+     "digit_cer": 1.0909,
+     "gt_len": 247
+    },
+    {
+     "page_id": "math3m3_p3",
+     "kind": "math",
+     "cer": 0.6373,
+     "cer_lineset": 1.3333,
+     "cer_zh": 0.0336,
+     "chunk_coverage": 0.6364,
+     "chunks": "7/11",
+     "digit_cer": 0.75,
+     "gt_len": 204
+    },
+    {
+     "page_id": "math3m3_p4",
+     "kind": "math",
+     "cer": 0.2057,
+     "cer_lineset": 0.9574,
+     "cer_zh": 0.0471,
+     "chunk_coverage": 0.4286,
+     "chunks": "3/7",
+     "digit_cer": 0.0,
+     "gt_len": 141
+    },
+    {
+     "page_id": "math3m3_p5",
+     "kind": "math",
+     "cer": 0.3333,
+     "cer_lineset": 0.9231,
+     "cer_zh": 0.0597,
+     "chunk_coverage": 0.4286,
+     "chunks": "3/7",
+     "digit_cer": 0.0,
+     "gt_len": 117
+    }
+   ],
+   "math_pages": {
+    "n": 20,
+    "note": "数学页GT文本层不含公式（空位），strict CER 无意义；主指标=cer_zh",
+    "mean_cer_zh": 0.0521
+   },
+   "cs408_digital_pages": {
+    "n": 9,
+    "mean_cer": 0.194,
+    "mean_chunk_coverage": 0.6743,
+    "mean_digit_cer": 0.3351
+   }
+  },
+  "question_recall": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "expected": 6,
+     "found": 3
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "expected": 10,
+     "found": 7
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "expected": 10,
+     "found": 9
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "expected": 9,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "expected": 5,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "expected": 11,
+     "found": 11
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "expected": 6,
+     "found": 5
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "expected": 8,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "expected": 9,
+     "found": 9
+    },
+    {
+     "page_id": "math2m1_p1",
+     "expected": 5,
+     "found": 4
+    },
+    {
+     "page_id": "math2m1_p2",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m1_p3",
+     "expected": 8,
+     "found": 8
+    },
+    {
+     "page_id": "math2m1_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math2m1_p5",
+     "expected": 2,
+     "found": 2
+    },
+    {
+     "page_id": "math2m2_p1",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m2_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math2m2_p3",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math2m2_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math2m2_p5",
+     "expected": 2,
+     "found": 2
+    },
+    {
+     "page_id": "math3m1_p1",
+     "expected": 6,
+     "found": 5
+    },
+    {
+     "page_id": "math3m1_p2",
+     "expected": 6,
+     "found": 3
+    },
+    {
+     "page_id": "math3m1_p3",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math3m1_p5",
+     "expected": 1,
+     "found": 1
+    },
+    {
+     "page_id": "math3m3_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m3_p2",
+     "expected": 7,
+     "found": 5
+    },
+    {
+     "page_id": "math3m3_p3",
+     "expected": 4,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p5",
+     "expected": 2,
+     "found": 2
+    }
+   ],
+   "recall": 0.8395
+  },
+  "formula_region_detection": {
+   "pages": [
+    {
+     "page_id": "math2m1_p1",
+     "gt_fragment_clusters": 32,
+     "engine_formula_blocks": 36,
+     "iou_matched_fragments": 15
+    },
+    {
+     "page_id": "math2m1_p2",
+     "gt_fragment_clusters": 26,
+     "engine_formula_blocks": 39,
+     "iou_matched_fragments": 13
+    },
+    {
+     "page_id": "math2m1_p3",
+     "gt_fragment_clusters": 35,
+     "engine_formula_blocks": 42,
+     "iou_matched_fragments": 5
+    },
+    {
+     "page_id": "math2m1_p4",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 12,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math2m1_p5",
+     "gt_fragment_clusters": 12,
+     "engine_formula_blocks": 15,
+     "iou_matched_fragments": 6
+    },
+    {
+     "page_id": "math2m2_p1",
+     "gt_fragment_clusters": 31,
+     "engine_formula_blocks": 36,
+     "iou_matched_fragments": 18
+    },
+    {
+     "page_id": "math2m2_p2",
+     "gt_fragment_clusters": 40,
+     "engine_formula_blocks": 39,
+     "iou_matched_fragments": 13
+    },
+    {
+     "page_id": "math2m2_p3",
+     "gt_fragment_clusters": 19,
+     "engine_formula_blocks": 22,
+     "iou_matched_fragments": 8
+    },
+    {
+     "page_id": "math2m2_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 12,
+     "iou_matched_fragments": 5
+    },
+    {
+     "page_id": "math2m2_p5",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 8,
+     "iou_matched_fragments": 3
+    },
+    {
+     "page_id": "math3m1_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 41,
+     "iou_matched_fragments": 15
+    },
+    {
+     "page_id": "math3m1_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 37,
+     "iou_matched_fragments": 15
+    },
+    {
+     "page_id": "math3m1_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 23,
+     "iou_matched_fragments": 10
+    },
+    {
+     "page_id": "math3m1_p4",
+     "gt_fragment_clusters": 16,
+     "engine_formula_blocks": 19,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m1_p5",
+     "gt_fragment_clusters": 11,
+     "engine_formula_blocks": 13,
+     "iou_matched_fragments": 3
+    },
+    {
+     "page_id": "math3m3_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 32,
+     "iou_matched_fragments": 9
+    },
+    {
+     "page_id": "math3m3_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 38,
+     "iou_matched_fragments": 14
+    },
+    {
+     "page_id": "math3m3_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 24,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m3_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 18,
+     "iou_matched_fragments": 4
+    },
+    {
+     "page_id": "math3m3_p5",
+     "gt_fragment_clusters": 9,
+     "engine_formula_blocks": 16,
+     "iou_matched_fragments": 2
+    }
+   ],
+   "fragment_iou_match_rate": 0.3656,
+   "note": "GT簇=矢量绘图碎片（过切）；引擎公式块=语义合并块。IoU≥0.2 碎片命中率仅反映几何对应；内容级覆盖见 formula.gt_probe_capture"
+  },
+  "formula": {
+   "meta": {
+    "engine": "surya (page-block derived)"
+   },
+   "n": 48,
+   "exact_match": 0.0,
+   "normalized_match": 0.0,
+   "containment85": 0.0208,
+   "containment70": 0.0208,
+   "mean_partial_ratio": 2.9,
+   "mean_cer": 0.9758,
+   "error_counts": {
+    "sign": 1,
+    "superscript": 2,
+    "subscript": 2,
+    "integral_bounds": 1,
+    "environment": 1,
+    "radical_scope": 0,
+    "bracket_unbalanced": 0,
+    "frac_scope": 1,
+    "other": 1,
+    "missing": 45
+   },
+   "per_construct": {
+    "frac": 0.0,
+    "sup": 0.0,
+    "sub": 0.0,
+    "integral": 0.0,
+    "nested_brackets": 0.0,
+    "matrix": 0.0,
+    "cases": 0.0
+   },
+   "rows": [
+    {
+     "id": "math2m1_p1_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f09",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f13",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f15",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f18",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f19",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f20",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p1_f28",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p2_f24",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 18.181818181818176,
+     "cer": 0.963,
+     "errors": [
+      "superscript",
+      "subscript",
+      "integral_bounds"
+     ],
+     "constructs": [
+      "frac",
+      "sup",
+      "sub",
+      "integral",
+      "nested_brackets"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f32",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p3_f30",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f03",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f04",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m1_p4_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 87.2340425531915,
+     "cer": 0.1132,
+     "errors": [
+      "other"
+     ],
+     "constructs": [
+      "sup",
+      "sub",
+      "integral"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f29",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p1_f30",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p2_f39",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f10",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f14",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p3_f17",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math2m2_p4_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f35",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m1_p1_f36",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m1_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m1_p3_f05",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 34.14634146341463,
+     "cer": 0.7627,
+     "errors": [
+      "sign",
+      "superscript",
+      "subscript",
+      "environment",
+      "frac_scope"
+     ],
+     "constructs": [
+      "sup",
+      "matrix",
+      "cases"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f11",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p1_f12",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p2_f06",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f07",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p3_f08",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p4_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    },
+    {
+     "id": "math3m3_p5_f02",
+     "exact": 0,
+     "norm": 0,
+     "ratio": 0,
+     "cer": 1.0,
+     "errors": [
+      "missing"
+     ]
+    }
+   ],
+   "gt_probe_capture": {
+    "n": 48,
+    "captured": 31,
+    "rate": 0.6458,
+    "note": "GT裁剪内容是否出现在同页引擎公式块中（partial_ratio≥85；衡量整页管线对公式的端到端捕获）"
+   }
+  }
+ },
+ "rapidocr": {
+  "engine": "rapidocr",
+  "meta": {
+   "engine": "RapidOCR (rapidocr-onnxruntime)",
+   "device": "cpu",
+   "init_seconds": 0.67,
+   "total_seconds": 181.37,
+   "n_pages": 32,
+   "peak_rss_mb": 132.5,
+   "python": "3.11.9",
+   "os": "Windows-10-10.0.26200-SP0"
+  },
+  "text": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "kind": "digital-text",
+     "cer": 0.1165,
+     "cer_lineset": 0.9973,
+     "cer_zh": 0.0437,
+     "chunk_coverage": 0.7857,
+     "chunks": "11/14",
+     "digit_cer": 0.2222,
+     "gt_len": 747
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "kind": "digital-text",
+     "cer": 0.1827,
+     "cer_lineset": 1.0141,
+     "cer_zh": 0.0333,
+     "chunk_coverage": 0.8571,
+     "chunks": "6/7",
+     "digit_cer": 0.1275,
+     "gt_len": 996
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "kind": "digital-text",
+     "cer": 0.1145,
+     "cer_lineset": 1.0009,
+     "cer_zh": 0.025,
+     "chunk_coverage": 0.6,
+     "chunks": "9/15",
+     "digit_cer": 0.14,
+     "gt_len": 1100
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "kind": "digital-text",
+     "cer": 0.1151,
+     "cer_lineset": 1.0,
+     "cer_zh": 0.0376,
+     "chunk_coverage": 1.0,
+     "chunks": "10/10",
+     "digit_cer": 0.2,
+     "gt_len": 930
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "kind": "digital-text",
+     "cer": 0.147,
+     "cer_lineset": 0.9921,
+     "cer_zh": 0.0335,
+     "chunk_coverage": 0.875,
+     "chunks": "21/24",
+     "digit_cer": 0.4048,
+     "gt_len": 891
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "kind": "digital-text",
+     "cer": 0.1687,
+     "cer_lineset": 1.0941,
+     "cer_zh": 0.0743,
+     "chunk_coverage": 1.0,
+     "chunks": "29/29",
+     "digit_cer": 0.5349,
+     "gt_len": 563
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "kind": "digital-text",
+     "cer": 0.1611,
+     "cer_lineset": 0.9956,
+     "cer_zh": 0.0448,
+     "chunk_coverage": 0.9091,
+     "chunks": "10/11",
+     "digit_cer": 0.2405,
+     "gt_len": 683
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "kind": "digital-text",
+     "cer": 0.1928,
+     "cer_lineset": 1.025,
+     "cer_zh": 0.0386,
+     "chunk_coverage": 0.7647,
+     "chunks": "13/17",
+     "digit_cer": 0.2222,
+     "gt_len": 721
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "kind": "digital-text",
+     "cer": 0.161,
+     "cer_lineset": 0.9988,
+     "cer_zh": 0.028,
+     "chunk_coverage": 0.8,
+     "chunks": "4/5",
+     "digit_cer": 0.4091,
+     "gt_len": 826
+    },
+    {
+     "page_id": "math2m1_p1",
+     "kind": "math",
+     "cer": 1.3491,
+     "cer_lineset": 2.1595,
+     "cer_zh": 0.0394,
+     "chunk_coverage": 0.0,
+     "chunks": "0/2",
+     "digit_cer": 1.8571,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m1_p2",
+     "kind": "math",
+     "cer": 0.9013,
+     "cer_lineset": 1.7489,
+     "cer_zh": 0.1088,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 3.6923,
+     "gt_len": 223
+    },
+    {
+     "page_id": "math2m1_p3",
+     "kind": "math",
+     "cer": 0.7697,
+     "cer_lineset": 1.3882,
+     "cer_zh": 0.089,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 0.9714,
+     "gt_len": 304
+    },
+    {
+     "page_id": "math2m1_p4",
+     "kind": "math",
+     "cer": 1.1271,
+     "cer_lineset": 1.9153,
+     "cer_zh": 0.061,
+     "chunk_coverage": 0.25,
+     "chunks": "1/4",
+     "digit_cer": 1.3125,
+     "gt_len": 118
+    },
+    {
+     "page_id": "math2m1_p5",
+     "kind": "math",
+     "cer": 0.9867,
+     "cer_lineset": 1.7733,
+     "cer_zh": 0.0374,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 2.5833,
+     "gt_len": 150
+    },
+    {
+     "page_id": "math2m2_p1",
+     "kind": "math",
+     "cer": 1.3147,
+     "cer_lineset": 1.9871,
+     "cer_zh": 0.042,
+     "chunk_coverage": 0.0,
+     "chunks": "0/3",
+     "digit_cer": 3.3684,
+     "gt_len": 232
+    },
+    {
+     "page_id": "math2m2_p2",
+     "kind": "math",
+     "cer": 1.2776,
+     "cer_lineset": 2.0646,
+     "cer_zh": 0.1062,
+     "chunk_coverage": 0.0,
+     "chunks": "0/1",
+     "digit_cer": 6.0,
+     "gt_len": 263
+    },
+    {
+     "page_id": "math2m2_p3",
+     "kind": "math",
+     "cer": 0.7701,
+     "cer_lineset": 1.4176,
+     "cer_zh": 0.0726,
+     "chunk_coverage": 0.0,
+     "chunks": "0/8",
+     "digit_cer": 1.1143,
+     "gt_len": 261
+    },
+    {
+     "page_id": "math2m2_p4",
+     "kind": "math",
+     "cer": 1.2571,
+     "cer_lineset": 2.0,
+     "cer_zh": 0.082,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 0.875,
+     "gt_len": 105
+    },
+    {
+     "page_id": "math2m2_p5",
+     "kind": "math",
+     "cer": 1.0217,
+     "cer_lineset": 1.7935,
+     "cer_zh": 0.0877,
+     "chunk_coverage": 0.4,
+     "chunks": "2/5",
+     "digit_cer": 1.4167,
+     "gt_len": 92
+    },
+    {
+     "page_id": "math3m1_p1",
+     "kind": "math",
+     "cer": 0.9073,
+     "cer_lineset": 1.7444,
+     "cer_zh": 0.0378,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 3.1,
+     "gt_len": 313
+    },
+    {
+     "page_id": "math3m1_p2",
+     "kind": "math",
+     "cer": 1.3307,
+     "cer_lineset": 2.004,
+     "cer_zh": 0.0379,
+     "chunk_coverage": 0.0,
+     "chunks": "0/5",
+     "digit_cer": 3.9,
+     "gt_len": 251
+    },
+    {
+     "page_id": "math3m1_p3",
+     "kind": "math",
+     "cer": 1.0173,
+     "cer_lineset": 1.6623,
+     "cer_zh": 0.04,
+     "chunk_coverage": 0.3,
+     "chunks": "3/10",
+     "digit_cer": 1.4444,
+     "gt_len": 231
+    },
+    {
+     "page_id": "math3m1_p4",
+     "kind": "math",
+     "cer": 1.2879,
+     "cer_lineset": 2.0303,
+     "cer_zh": 0.0602,
+     "chunk_coverage": 0.2,
+     "chunks": "1/5",
+     "digit_cer": 1.4118,
+     "gt_len": 132
+    },
+    {
+     "page_id": "math3m1_p5",
+     "kind": "math",
+     "cer": 0.9588,
+     "cer_lineset": 1.7113,
+     "cer_zh": 0.1017,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 1.625,
+     "gt_len": 97
+    },
+    {
+     "page_id": "math3m3_p1",
+     "kind": "math",
+     "cer": 1.5714,
+     "cer_lineset": 2.2857,
+     "cer_zh": 0.0241,
+     "chunk_coverage": 0.5,
+     "chunks": "2/4",
+     "digit_cer": 3.7,
+     "gt_len": 294
+    },
+    {
+     "page_id": "math3m3_p2",
+     "kind": "math",
+     "cer": 1.2713,
+     "cer_lineset": 1.8988,
+     "cer_zh": 0.0609,
+     "chunk_coverage": 0.0,
+     "chunks": "0/6",
+     "digit_cer": 3.4545,
+     "gt_len": 247
+    },
+    {
+     "page_id": "math3m3_p3",
+     "kind": "math",
+     "cer": 0.8627,
+     "cer_lineset": 1.3922,
+     "cer_zh": 0.2269,
+     "chunk_coverage": 0.2727,
+     "chunks": "3/11",
+     "digit_cer": 1.3,
+     "gt_len": 204
+    },
+    {
+     "page_id": "math3m3_p4",
+     "kind": "math",
+     "cer": 0.9787,
+     "cer_lineset": 1.7447,
+     "cer_zh": 0.0471,
+     "chunk_coverage": 0.1429,
+     "chunks": "1/7",
+     "digit_cer": 0.8235,
+     "gt_len": 141
+    },
+    {
+     "page_id": "math3m3_p5",
+     "kind": "math",
+     "cer": 0.5641,
+     "cer_lineset": 1.3419,
+     "cer_zh": 0.0746,
+     "chunk_coverage": 0.7143,
+     "chunks": "5/7",
+     "digit_cer": 1.3333,
+     "gt_len": 117
+    }
+   ],
+   "math_pages": {
+    "n": 20,
+    "note": "数学页GT文本层不含公式（空位），strict CER 无意义；主指标=cer_zh",
+    "mean_cer_zh": 0.0719
+   },
+   "cs408_digital_pages": {
+    "n": 9,
+    "mean_cer": 0.151,
+    "mean_chunk_coverage": 0.8435,
+    "mean_digit_cer": 0.2779
+   }
+  },
+  "question_recall": {
+   "pages": [
+    {
+     "page_id": "cs408t15_p1",
+     "expected": 6,
+     "found": 3
+    },
+    {
+     "page_id": "cs408t15_p2",
+     "expected": 10,
+     "found": 6
+    },
+    {
+     "page_id": "cs408t15_p3",
+     "expected": 10,
+     "found": 9
+    },
+    {
+     "page_id": "cs408t15_p4",
+     "expected": 9,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p5",
+     "expected": 5,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t15_p6",
+     "expected": 11,
+     "found": 11
+    },
+    {
+     "page_id": "cs408t17_p1",
+     "expected": 6,
+     "found": 5
+    },
+    {
+     "page_id": "cs408t17_p2",
+     "expected": 8,
+     "found": 4
+    },
+    {
+     "page_id": "cs408t17_p3",
+     "expected": 9,
+     "found": 9
+    },
+    {
+     "page_id": "math2m1_p1",
+     "expected": 5,
+     "found": 5
+    },
+    {
+     "page_id": "math2m1_p2",
+     "expected": 4,
+     "found": 4
+    },
+    {
+     "page_id": "math2m1_p3",
+     "expected": 8,
+     "found": 8
+    },
+    {
+     "page_id": "math2m1_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math2m1_p5",
+     "expected": 2,
+     "found": 2
+    },
+    {
+     "page_id": "math2m2_p1",
+     "expected": 4,
+     "found": 3
+    },
+    {
+     "page_id": "math2m2_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math2m2_p3",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math2m2_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math2m2_p5",
+     "expected": 2,
+     "found": 2
+    },
+    {
+     "page_id": "math3m1_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p2",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p3",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m1_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math3m1_p5",
+     "expected": 1,
+     "found": 1
+    },
+    {
+     "page_id": "math3m3_p1",
+     "expected": 6,
+     "found": 6
+    },
+    {
+     "page_id": "math3m3_p2",
+     "expected": 7,
+     "found": 7
+    },
+    {
+     "page_id": "math3m3_p3",
+     "expected": 4,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p4",
+     "expected": 3,
+     "found": 3
+    },
+    {
+     "page_id": "math3m3_p5",
+     "expected": 2,
+     "found": 2
+    }
+   ],
+   "recall": 0.8704
+  },
+  "formula_region_detection": {
+   "pages": [
+    {
+     "page_id": "math2m1_p1",
+     "gt_fragment_clusters": 32,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p2",
+     "gt_fragment_clusters": 26,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p3",
+     "gt_fragment_clusters": 35,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p4",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m1_p5",
+     "gt_fragment_clusters": 12,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p1",
+     "gt_fragment_clusters": 31,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p2",
+     "gt_fragment_clusters": 40,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p3",
+     "gt_fragment_clusters": 19,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math2m2_p5",
+     "gt_fragment_clusters": 8,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p4",
+     "gt_fragment_clusters": 16,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m1_p5",
+     "gt_fragment_clusters": 11,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p1",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p2",
+     "gt_fragment_clusters": 38,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p3",
+     "gt_fragment_clusters": 20,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p4",
+     "gt_fragment_clusters": 13,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    },
+    {
+     "page_id": "math3m3_p5",
+     "gt_fragment_clusters": 9,
+     "engine_formula_blocks": 0,
+     "iou_matched_fragments": 0
+    }
+   ],
+   "fragment_iou_match_rate": 0.0,
+   "note": "GT簇=矢量绘图碎片（过切）；引擎公式块=语义合并块。IoU≥0.2 碎片命中率仅反映几何对应；内容级覆盖见 formula.gt_probe_capture"
+  }
+ }
+}
