@@ -2,7 +2,7 @@
 
 > 本文件是《项目总体规划与开发计划书》（PROJECT_MASTER_PLAN.md，下称"计划书"）0.3 节强制流程的执行载体。
 > 规则：每个 Phase 结束必须更新本文件；每次重大设计变更（ADR）必须在此登记。
-> 当前状态：**Phase 2（采集流水线 v1+审核质量门禁）开发完成待验收：真实 E2E 双卷全链走通至 HUMAN_VERIFIED，check-all 收尾中；见 Phase 2 开发记录。**
+> 当前状态：**Phase 2 已验收；Phase 3（训练核心引擎）开发完成待验收：Practice Domain 五表+会话/实例/作答/评分全链+真实题 E2E；见 Phase 3 开发记录。**
 
 ## 使用说明
 
@@ -18,7 +18,7 @@
 | 1 | 账号+考试体系+核心数据模型 | ✅ 已完成（待验收） | 2026-09-20 | 2026-09-20 | check-all ALL GREEN：Java 27 测试 + 前端 11 测试 + Python 5 测试；数二 Scope 数据化排除概率论经测试断言 |
 | D2 | OCR/版面/公式选型 Gate | ✅ 已完成（PASS·有条件） | 2026-09-20 | 2026-09-20 | 32页真题+465公式区域GT实测三引擎；路线锁定 Paddle+RapidOCR 交叉+原图兜底；Mathpix/Surya 分析见评测报告；benchmark 自测 12/12 |
 | 2 | 采集流水线 v1+审核质量门禁 | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：2017-408 + 2022-数一 全链 Source→Asset→Pipeline(12阶段)→75题候选→审核→HUMAN_VERIFIED；门禁 G24xx 全实证；TD-007 boundary F1: math 1.000 / 408 0.722 |
-| 3 | Web 真题整卷训练 | 未开始 | — | — | |
+| 3 | 训练核心引擎（Practice Domain） | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：P2 产出 HUMAN_VERIFIED→PUBLISHED 题全链（登录→建会话→作答→交卷→评分→结果）；隔离401/幂等dedup实证；PracticeFlowIT 3/3 |
 | 4 | 专项训练体系 | 未开始 | — | — | |
 | 5 | 随机训练+反记忆+组卷 | 未开始 | — | — | |
 | 6 | 错题系统+学习记录基础 | 未开始 | — | — | |
@@ -119,6 +119,31 @@
 **执行偏差说明**：无架构偏离。ai_review_task/ai_formula_candidate/ai_task 三表为 35 章之外新增（16.3/14.4/15.1 语义落地的载体，字段与现有表族一致），qb_formula 保持 P7 未提前建（候选存 ai_formula_candidate，P7 治理时迁移）。
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
+
+## Phase 3 开发记录（2026-09-21，待验收）
+
+**计划书重读**：0/17-21/23/25-27/32-36/44-45/48(P3)/49 章 + PROGRESS/TECH_DEBT/ADR-0001/0002/Phase2 报告 + 现有迁移/Question 模型/ContentBlock/Pipeline 输出结构。前置确认：P1 ✅ + P2 ✅（含 D2）。
+
+**Domain 模型（指令 §5-7，与题目静态资产严格分离）**：
+- `pr_session`：会话（mode PAPER/SPECIAL/CUSTOM；status CREATED→RUNNING→PAUSED→SUBMITTED；deadline 服务端权威；config_snapshot；client_session_key 幂等 UK）
+- `pr_question_instance`：题目实例（**snapshot 完整快照**=作答时题目版本，历史训练永远看到当时版本——指令 §18；option_permutation 洗牌映射只存映射不复制题——19.3 红线；score_weight 原卷原分值）
+- `pr_answer_event`：作答事件（edit_count 修改次数/dwell_ms 停留/is_final 最终/client_op_id 幂等 UK——指令 §7 画像地基）
+- `gr_attempt`：判分（result CORRECT/WRONG/PARTIAL/UNGRADED；graded_by=RULE；manual_score/ai_confidence P9 预留）
+- `sys_user_favorite`：收藏（软删）
+
+**后端**：grading 模块 RuleGradingService（单选/多选部分给分/判断/填空 exact+accepted+大小写/主观 UNGRADED）；practice 模块 PracticeSessionService（create PAPER 原卷=SPECIAL 筛选=CUSTOM 统一过滤器/start/pause 恢复剩余时间/saveAnswer 幂等+修改计数/submit 批量评分/submit 后只读/result）；QuestionApi 扩展 getPracticeData（红线过滤 REAL_EXAM+PUBLISHED）/getPaperStructure/visiblePracticeIds；PracticeController 10 端点（sessions/questions/answers/favorites；数据隔离：owned() 校验+不区分不存在/无权防枚举）。
+
+**前端**：packages/ui 共享 ContentBlock 渲染器（BlockRenderer+Latex katex——指令 §9 统一渲染器，未知块保守展示原文不丢内容；3 测试）；apps/web 登录页+首页（训练入口+续练卡片）+做题页（左题右答题卡/选项即存+15s 兜底自动保存/clientOpId 幂等/刷新回填 savedAnswer）+结果页（总分/正确率/用时/每题状态）。
+
+**E2E（真实数据，非 mock）**：P2 产出 HUMAN_VERIFIED 题 → 发布门禁（数一题被 G2419 公式未裁决正确拦截、408 题 PUBLISHED）→ SPECIAL 会话 → 作答（saved=true）→ 交卷（总分 1.0/对 1/0 错/CORRECT 1.0÷1.0）→ 结果报告（正确率 100%）→ 无令牌 401（数据隔离）→ 同 clientOpId 重放 deduplicated=true（幂等）。
+
+**测试**：PracticeFlowIT 3/3（Testcontainers MySQL：会话生命周期/快照/洗牌映射 null（未开洗牌）/数据隔离 404/未开始不可作答/幂等 dedup/修改计数/暂停恢复/交卷评分 1对1错 2.5分/结果/交卷后只读/未发布题不可入训练）；ui 渲染器 3 测试；web tsc 0 错；契约 56 路径 PASS。
+
+**环境**：flyway 开 out-of-order（多模块并行 V500 晚于 V920 合入）；jar 依赖 java 进程锁定需先 taskkill。
+
+**执行偏差**：无架构偏离。SPECIAL 模式当前按题型/KP 筛选（P4 补全树浏览/章节选择 UI）；reveal 逐题反馈未做（答案在快照中含于 instance 但作答视图不下发 savedAnswer 之外内容）。
+
+**下一 Phase 前置确认**：Phase 4（专项训练体系）依赖 = P3 题目数据/原卷结构 ✅（PUBLISHED 题已有）、scope 驱动抽题 ✅（visiblePracticeIds 已按 KP 过滤）、树聚合接口待建。
 
 ## Phase 0 验收记录（2026-09-20）
 

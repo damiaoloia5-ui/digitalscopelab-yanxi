@@ -1,4 +1,4 @@
 # dev profile：追加种子数据迁移（仅本地/测试；生产禁止启用）
 spring:
   flyway:
-    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question,classpath:db/migration-ingest,classpath:db/seed
+    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question,classpath:db/migration-ingest,classpath:db/migration-practice,classpath:db/seed

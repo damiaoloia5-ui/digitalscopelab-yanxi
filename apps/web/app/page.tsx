@@ -1,19 +1,72 @@
-import { fontSize, spacing } from '@yanxi/tokens';
-import { APP_NAME, CURRENT_PHASE, PHASE_LABEL, phaseBanner } from '../lib/app-info';
+'use client';
 
-/**
- * Phase 0 占位首页：仅验证工程链路与设计令牌生效。
- * 真实首页（26.1 页面树 / 首页）自 Phase 3 起建设。
- */
+import { useEffect, useState } from 'react';
+import { http } from '../lib/api';
+
+interface SessionSummary {
+  sessionId: number;
+  mode: string;
+  status: string;
+  questionCount: number;
+}
+
+/** 首页 v1（P3：训练入口 + 最近会话续练卡片，26.1 树的最小子集）。 */
 export default function HomePage() {
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [sessions, setSessions] = useState<SessionSummary[]>([]);
+  const [mode, setMode] = useState<'SPECIAL' | 'CUSTOM'>('SPECIAL');
+
+  useEffect(() => {
+    setAuthed(Boolean(localStorage.getItem('yx_access')));
+  }, []);
+
+  useEffect(() => {
+    if (authed) {
+      http
+        .get<SessionSummary[]>('/api/v1/sessions?page=1')
+        .then(setSessions)
+        .catch(() => setSessions([]));
+    }
+  }, [authed]);
+
+  if (authed === null) return <main>…</main>;
+  if (!authed) {
+    return (
+      <main style={{ padding: 24 }}>
+        <a href="/login">请先登录</a>
+      </main>
+    );
+  }
+
+  async function startTraining() {
+    const created = await http.post<{ sessionId: number }>('/api/v1/sessions', { mode });
+    await http.post(`/api/v1/sessions/${created.sessionId}/start`);
+    location.href = `/practice/${created.sessionId}`;
+  }
+
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: spacing[7], display: 'grid', gap: spacing[3] }}>
-      <h1 style={{ fontSize: fontSize.xxl, margin: 0 }}>{APP_NAME}</h1>
-      <p style={{ margin: 0, color: 'var(--yx-color-text-muted)' }}>{phaseBanner()}</p>
-      <p style={{ margin: 0 }}>
-        Phase {CURRENT_PHASE}（{PHASE_LABEL}）工程骨架已就绪。业务功能严格按{' '}
-        <code>docs/PROJECT_MASTER_PLAN.md</code> 的 Phase 路线推进。
-      </p>
+    <main style={{ maxWidth: 720, margin: '0 auto', padding: 24, display: 'grid', gap: 16 }}>
+      <h1>研析 · 训练</h1>
+      <section style={{ display: 'flex', gap: 8 }}>
+        <select value={mode} onChange={(e) => setMode(e.target.value as 'SPECIAL' | 'CUSTOM')}>
+          <option value="SPECIAL">专项训练（按已发布题目）</option>
+          <option value="CUSTOM">自定义训练</option>
+        </select>
+        <button onClick={startTraining}>开始训练</button>
+      </section>
+      <section>
+        <h2>最近训练</h2>
+        {sessions.length === 0 && <p>暂无会话</p>}
+        {sessions.map((s) => (
+          <div key={s.sessionId} style={{ display: 'flex', gap: 8, padding: '4px 0' }}>
+            <span>
+              #{s.sessionId} {s.mode} · {s.status} · {s.questionCount} 题
+            </span>
+            <a href={`/practice/${s.sessionId}`}>继续</a>
+            <a href={`/practice/${s.sessionId}/result`}>结果</a>
+          </div>
+        ))}
+      </section>
     </main>
   );
 }

@@ -38,4 +38,9 @@ public class QuestionEntryFacade {
         }
         return question;
     }
+
+    /** 发布/下架委托（见 QuestionAdminService#setPublish 注释）。 */
+    public void setPublish(Long id, boolean published) {
+        questionAdminService.setPublish(id, published);
+    }
 }

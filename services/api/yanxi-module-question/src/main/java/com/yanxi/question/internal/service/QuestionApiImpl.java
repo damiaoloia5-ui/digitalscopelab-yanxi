@@ -36,11 +36,17 @@ public class QuestionApiImpl implements QuestionApi {
 
     private final ObjectMapper objectMapper;
 
+    private final com.yanxi.question.internal.service.PaperAdminService paperAdminService;
+
     public QuestionApiImpl(
-            QuestionMapper questionMapper, QuestionContentMapper contentMapper, ObjectMapper objectMapper) {
+            QuestionMapper questionMapper,
+            QuestionContentMapper contentMapper,
+            ObjectMapper objectMapper,
+            com.yanxi.question.internal.service.PaperAdminService paperAdminService) {
         this.questionMapper = questionMapper;
         this.contentMapper = contentMapper;
         this.objectMapper = objectMapper;
+        this.paperAdminService = paperAdminService;
     }
 
     @Override
@@ -126,6 +132,76 @@ public class QuestionApiImpl implements QuestionApi {
             out.add(coreMap(q));
         }
         return out;
+    }
+
+    @Override
+    public List<Map<String, Object>> getPracticeData(List<Long> questionIds) {
+        if (questionIds == null || questionIds.isEmpty()) {
+            return List.of();
+        }
+        // 用户侧红线（16.5）：仅 REAL_EXAM + PUBLISHED 可进入训练
+        List<Question> questions = questionMapper.selectList(Wrappers.<Question>lambdaQuery()
+                .in(Question::getId, questionIds)
+                .eq(Question::getOrigin, "REAL_EXAM")
+                .eq(Question::getPublishStatus, "PUBLISHED"));
+        Map<Long, Integer> order = new java.util.HashMap<>();
+        for (int i = 0; i < questionIds.size(); i++) {
+            order.put(questionIds.get(i), i);
+        }
+        questions.sort(java.util.Comparator.comparingInt(q -> order.getOrDefault(q.getId(), Integer.MAX_VALUE)));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Question q : questions) {
+            QuestionContent c = contentMapper.selectById(q.getId());
+            Map<String, Object> m = coreMap(q);
+            m.put("contentBlocks", plain(readJson(c == null ? null : c.getContentBlocks())));
+            m.put("options", plain(readJson(c == null ? null : c.getOptions())));
+            m.put("answer", plain(readJson(c == null ? null : c.getAnswer())));
+            m.put("optionShuffleAllowed", q.getOptionShuffleAllowed());
+            m.put("shuffleRule", plain(readJson(q.getShuffleRule())));
+            out.add(m);
+        }
+        return out;
+    }
+
+    @Override
+    public Map<String, Object> getPaperStructure(Long paperId) {
+        var detail = paperAdminService.detail(paperId);
+        if (detail == null) {
+            return null;
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("paperId", paperId);
+        out.put("sections", detail.sections());
+        // record → Map（跨模块 JSON 语义，消费端不强转 record 类型）
+        List<Map<String, Object>> links = new ArrayList<>();
+        for (var l : detail.questions()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", l.linkId());
+            m.put("questionId", l.questionId());
+            m.put("sectionId", l.sectionId());
+            m.put("sortOrder", l.sortOrder());
+            m.put("score", l.score());
+            m.put("subScoreSum", l.subScoreSum());
+            links.add(m);
+        }
+        out.put("questions", links);
+        out.put("totalScore", detail.totalScore());
+        return out;
+    }
+
+    @Override
+    public List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, int limit) {
+        var wrapper = Wrappers.<Question>lambdaQuery()
+                .select(Question::getId)
+                .eq(Question::getOrigin, "REAL_EXAM")
+                .eq(Question::getPublishStatus, "PUBLISHED")
+                .eq(questionTypeId != null, Question::getQuestionTypeId, questionTypeId)
+                .orderByAsc(Question::getId)
+                .last("LIMIT " + Math.min(Math.max(limit, 1), 200));
+        if (kpNodeId != null) {
+            wrapper.apply("id IN (SELECT question_id FROM qb_question_kp WHERE kp_node_id = {0})", kpNodeId);
+        }
+        return questionMapper.selectList(wrapper).stream().map(Question::getId).toList();
     }
 
     private Question require(Long id) {

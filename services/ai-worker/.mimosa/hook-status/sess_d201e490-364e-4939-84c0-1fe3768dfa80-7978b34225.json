@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-09-20T08:41:08.341Z",
+  "recordedAt": "2026-09-21T03:00:27.834Z",
   "sessionId": "sess_d201e490-364e-4939-84c0-1fe3768dfa80",
   "event": "PostToolUse",
-  "toolName": "Edit",
-  "file": "D:\\AIProjects\\研析考研真题训练平台\\docs\\api\\openapi.yaml",
-  "outcome": "clear",
-  "coverage": "complete",
+  "toolName": "Write",
+  "file": "D:\\AIProjects\\研析考研真题训练平台\\services\\api\\yanxi-module-practice\\src\\test\\java\\com\\yanxi\\practice\\PracticeTestApplication.java",
+  "outcome": "inconclusive",
+  "coverage": "partial",
   "findingCount": 0,
-  "durationMs": 6,
+  "durationMs": 9,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

@@ -942,6 +942,124 @@ paths:
         '200':
           description: 日志数组
 
+  # ---------------- Practice（Phase 3：训练域） ----------------
+  /api/v1/sessions:
+    post:
+      tags: [practice]
+      operationId: createSession
+      summary: 创建训练会话（PAPER 原卷/SPECIAL 专项/CUSTOM 自定义；每题生成快照实例；洗牌仅存映射）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SessionCreateRequest' }
+      responses:
+        '200':
+          description: 会话 ID 与题量
+        '400':
+          description: 模式非法/范围无已发布题
+  /api/v1/sessions/{id}:
+    get:
+      tags: [practice]
+      operationId: getSession
+      summary: 会话详情（实例清单+快照+洗牌映射；答案与解析不下发——reveal 语义）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 详情
+        '404':
+          description: 会话不存在（含他人会话——数据隔离）
+  /api/v1/sessions/{id}/start:
+    post:
+      tags: [practice]
+      operationId: startSession
+      summary: 开始/恢复会话（暂停恢复时从剩余时间继续；限时 deadline 服务端权威）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已开始/恢复
+  /api/v1/sessions/{id}/pause:
+    post:
+      tags: [practice]
+      operationId: pauseSession
+      summary: 暂停（服务端保存剩余秒数）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已暂停（含 remainingSeconds）
+  /api/v1/sessions/{id}/submit:
+    post:
+      tags: [practice]
+      operationId: submitSession
+      summary: 交卷（批量规则评分：洗牌映射回原始 key 后判分；总分/正误统计）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 评分结果
+  /api/v1/sessions/{id}/result:
+    get:
+      tags: [practice]
+      operationId: getSessionResult
+      summary: 结果报告（得分/正确率/用时/每题状态）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 结果
+        '400':
+          description: 未交卷
+  /api/v1/sessions/{id}/questions/{order}:
+    get:
+      tags: [practice]
+      operationId: getQuestionAt
+      summary: 当前题视图（快照+保存的答案+洗牌映射）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: order, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: 题目视图
+        '404':
+          description: 题号越界
+  /api/v1/sessions/{id}/answers:
+    post:
+      tags: [practice]
+      operationId: saveAnswer
+      summary: 保存/修改答案（自动保存落点；clientOpId 幂等；记录修改次数与停留时长；超时拒绝）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveAnswerRequest' }
+      responses:
+        '200':
+          description: 已保存（含 deduplicated 标记）
+  /api/v1/favorites/toggle:
+    post:
+      tags: [practice]
+      operationId: toggleFavorite
+      summary: 收藏开关（软删）
+      parameters:
+        - { name: questionId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: groupName, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 切换结果
+  /api/v1/favorites:
+    get:
+      tags: [practice]
+      operationId: listFavorites
+      summary: 收藏列表
+      responses:
+        '200':
+          description: 收藏数组
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1159,6 +1277,26 @@ components:
         authorizationNote: { type: string, nullable: true }
         publishable: { type: boolean }
         note: { type: string, nullable: true }
+    SessionCreateRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [PAPER, SPECIAL, CUSTOM] }
+        paperId: { type: integer, format: int64, nullable: true, description: 'PAPER 模式必填' }
+        questionTypeId: { type: integer, format: int64, nullable: true }
+        kpNodeId: { type: integer, format: int64, nullable: true }
+        durationMinutes: { type: integer, nullable: true, description: '限时模式时长（服务端 deadline 权威）' }
+        shuffleOptions: { type: boolean, description: '默认 false=原序（19.4）；开启时仅对 shuffle_allowed 且非 FORBIDDEN 的题生成映射' }
+        clientSessionKey: { type: string, nullable: true, description: '幂等/离线创建冲突识别' }
+    SaveAnswerRequest:
+      type: object
+      required: [instanceId]
+      properties:
+        instanceId: { type: integer, format: int64 }
+        answer:
+          description: 用户答案（选择题=点选的原始 key；对象/数组/字符串按题型）
+        dwellMs: { type: integer, nullable: true, description: '本题停留时长' }
+        clientOpId: { type: string, nullable: true, description: '同步幂等键' }
     ReviewActionRequest:
       type: object
       required: [taskId, action]

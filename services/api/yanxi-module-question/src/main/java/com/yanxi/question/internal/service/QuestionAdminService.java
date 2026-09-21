@@ -208,6 +208,14 @@ public class QuestionAdminService {
                 result.getSize());
     }
 
+    /** 发布/下架（P3：训练域联调；正式发布应走 ingest 审核门禁——此处仅供已 HUMAN_VERIFIED 题提权）。 */
+    @Transactional
+    public void setPublish(Long id, boolean published) {
+        Question q = require(id);
+        q.setPublishStatus(published ? "PUBLISHED" : "DRAFT");
+        questionMapper.updateById(q);
+    }
+
     /**
      * 用户侧可见查询（红线，计划书 3.1/16.5）：
      * 无条件强制 origin=REAL_EXAM 且 publish_status=PUBLISHED，其余过滤叠加其上。

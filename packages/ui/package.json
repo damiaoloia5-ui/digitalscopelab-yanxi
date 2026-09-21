@@ -1,0 +1,31 @@
+{
+  "name": "@yanxi/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "研析 YanXi 共享业务组件（Web/PC 同构）：ContentBlock 统一渲染器（计划书 25.2/指令 §9）",
+  "exports": {
+    ".": "./src/index.ts",
+    "./content-blocks": "./src/content-blocks/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "katex": "^0.16.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/katex": "^0.16.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.0.1"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

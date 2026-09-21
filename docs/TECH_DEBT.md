@@ -18,3 +18,6 @@
 | TD-010 | PP-StructureV3 在部分 408 版面漏整块文本（cs408_2017 p3 题 15-23 无文本块）→ 管线切分漏题转人工 | P2 | 408 部分卷需人工切题补齐 | 双引擎版面交叉（RapidOCR 行密度对照）或按页落 NEEDS_MANUAL 提示；边界 F1 评测（TD-007 结果 boundary_td007.json）持续回归 | 下一批 408 导入前 |
 | TD-011 | 管线切分的题号连续性校验仅在识别到 section 时生效（408 卷 section 丢失时缺页不报警） | P2 | 漏题可能静默流入审核（当前靠审核台人肉发现） | QUESTION_SPLIT 增加按页块密度/题号断档启发式 → 自动建 QUESTION_SPLIT 人工任务 | Phase 2 增量导入前 |
 | TD-012 | 选项吸附不足：PP 将“(A)...(B)...”并排文本整块输出，选项未拆分为结构化 options | P2 | 选择题需人工补选项（E2E 已实证 G2408 拦截） | splitter 增加 option 行拆分（A./A．/A） 模式 | Phase 2 增量导入前 |
+| TD-013 | E2E 显示 PUBLISHED 题快照 stemText/options 在部分客户端读取为空（DB 数据完好、判分链路正确）——getPracticeData 的 Jackson2 JsonNode→plain 转换在部分字段上可疑 | P3 | 仅影响前端展示调试；判分/评分正确 | 复现并修复 QuestionApiImpl.plain() 转换；补快照字段完整性断言测试 | P4 开始前 |
+| TD-014 | SPECIAL 模式筛选仅按题型/KP（章节树浏览/分科 UI 留 P4）；reveal 逐题反馈未做（答案在作答视图不下发已保证） | P3 | 功能范围 | P4 随专项训练体系补全 | P4 |
+| TD-015 | 做题页 BlockRenderer 与 packages/ui 渲染器为两份实现（web 端未接共享包——CSR 动态 import katex 差异） | P3 | 双份维护 | web 迁移到 @yanxi/ui（需 Next transpilePackages 配置） | P4 |

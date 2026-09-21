@@ -12,8 +12,10 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
   flyway:
     enabled: true
+    # 多模块并行开发：允许晚注册的低版本迁移补跑（V500 在 V920 之后合入）
+    out-of-order: true
     # 各模块自带迁移目录（计划书 32 章）；编号分段：boot=1 / user=1xx / taxonomy=2xx / question=3xx / ingest=4xx
-    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question,classpath:db/migration-ingest
+    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question,classpath:db/migration-ingest,classpath:db/migration-practice
   data:
     redis:
       host: ${REDIS_HOST:localhost}
