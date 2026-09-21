@@ -56,6 +56,8 @@ export default function HomePage() {
       </section>
       <section>
         <a href="/special">进入专项训练（分科/章节/知识点/考法）</a>
+        <br />
+        <a href="/random">随机训练（多维筛选+反记忆+模拟组卷）</a>
       </section>
       <section>
         <h2>最近训练</h2>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { http } from '../../../lib/api';
+import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
 
 /**
  * 统一做题页（P3，26.1 /practice/[sessionId]）：
@@ -9,18 +10,6 @@ import { http } from '../../../lib/api';
  * clientOpId 幂等；刷新重进不丢作答（savedAnswer 回填）。
  */
 
-interface Block {
-  type: string;
-  text?: string;
-  latex?: string;
-  storageKey?: string;
-  alt?: string;
-  header?: string[];
-  rows?: string[][];
-  code?: string;
-  lang?: string;
-  blocks?: Block[];
-}
 
 interface QuestionView {
   instanceId: number;
@@ -29,8 +18,8 @@ interface QuestionView {
   status: string;
   optionPermutation: string | null;
   snapshot: {
-    contentBlocks?: Block[];
-    options?: { key: string; blocks: Block[] }[];
+    contentBlocks?: ContentBlock[];
+    options?: { key: string; blocks: ContentBlock[] }[];
     stemText?: string;
   };
   savedAnswer?: string | null;
@@ -144,7 +133,7 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
           <span>{saveState === 'saving' ? '保存中…' : saveState === 'saved' ? '已保存' : ''}</span>
         </div>
         {error && <p style={{ color: '#cf1322' }}>{error}</p>}
-        <BlocksView blocks={q.snapshot.contentBlocks ?? []} />
+        <BlockRenderer blocks={(q.snapshot.contentBlocks ?? []) as ContentBlock[]} />
         {q.snapshot.options && (
           <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
             {q.snapshot.options.map((opt) => (
@@ -158,7 +147,7 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
                   background: answer === opt.key ? '#e6f4ff' : '#fff',
                 }}
               >
-                <strong>{opt.key}.</strong> <BlocksView blocks={opt.blocks} inline />
+                <strong>{opt.key}.</strong> <span><BlockRenderer blocks={opt.blocks as ContentBlock[]} /></span>
               </button>
             ))}
           </div>
@@ -197,77 +186,4 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
       </aside>
     </main>
   );
-}
-
-/** ContentBlock 客户端渲染（Web 端本地实现；与 packages/ui 同构逻辑逐步收敛）。 */
-function BlocksView({ blocks, inline }: { blocks: Block[]; inline?: boolean }) {
-  return (
-    <div style={inline ? { display: 'inline' } : undefined}>
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} />
-      ))}
-    </div>
-  );
-}
-
-function BlockView({ block }: { block: Block }) {
-  switch (block.type) {
-    case 'text':
-      return <span>{block.text}</span>;
-    case 'latex':
-      return <LatexView latex={block.latex ?? ''} />;
-    case 'image':
-      return <img src={block.storageKey} alt={block.alt ?? ''} style={{ maxWidth: '100%' }} />;
-    case 'table':
-      return (
-        <table border={1} cellPadding={4}>
-          <thead>
-            <tr>
-              {(block.header ?? []).map((h, i) => (
-                <th key={i}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(block.rows ?? []).map((r, i) => (
-              <tr key={i}>
-                {r.map((c, j) => (
-                  <td key={j}>{c}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      );
-    case 'code':
-      return (
-        <pre>
-          <code>{block.code}</code>
-        </pre>
-      );
-    case 'group':
-      return <BlocksView blocks={block.blocks ?? []} />;
-    default:
-      return <code>{JSON.stringify(block)}</code>;
-  }
-}
-
-function LatexView({ latex }: { latex: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (ref.current) {
-      import('katex').then((katex) => {
-        try {
-          ref.current!.innerHTML = katex.renderToString(latex, {
-            displayMode: false,
-            throwOnError: false,
-            strict: 'ignore',
-          });
-        } catch {
-          ref.current!.textContent = latex;
-        }
-      });
-    }
-  }, [latex]);
-  return <span ref={ref} />;
 }

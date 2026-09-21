@@ -1165,6 +1165,98 @@ paths:
         '404':
           description: 不存在
 
+  # ---------------- Random Training / Anti-Memory / Mock（Phase 5） ----------------
+  /api/v1/quiz/preview:
+    post:
+      tags: [practice]
+      operationId: quizPreview
+      summary: 随机训练预览（候选规模/是否短缺——禁止静默重复填充）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RandomTrainingRequest' }
+      responses:
+        '200':
+          description: 预览
+  /api/v1/quiz/generate:
+    post:
+      tags: [practice]
+      operationId: quizGenerate
+      summary: 随机训练生成（SelectionEngine：seed 确定性/策略权重/冷却/反记忆洗牌；Session 冻结题目顺序）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RandomTrainingRequest' }
+      responses:
+        '200':
+          description: 会话（含 seed 复现凭据）
+        '400':
+          description: 候选不足
+  /api/v1/mocks/assemble:
+    post:
+      tags: [practice]
+      operationId: mocksAssemble
+      summary: 蓝图组卷（配置驱动；不可满足返回 ASSEMBLY_CONSTRAINT_UNSATISFIABLE+缺口明细）
+      parameters:
+        - { name: blueprintId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: yearFrom, in: query, schema: { type: integer } }
+        - { name: yearTo, in: query, schema: { type: integer } }
+        - { name: seed, in: query, schema: { type: integer, format: int64 } }
+        - { name: feedbackPolicy, in: query, schema: { type: string, enum: [IMMEDIATE, AFTER_SUBMIT], default: AFTER_SUBMIT } }
+        - { name: durationMinutes, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: 模考会话（含 sections 配额与总分）
+        '400':
+          description: ASSEMBLY_CONSTRAINT_UNSATISFIABLE（缺口明细）
+  /api/v1/sessions/{id}/questions/{order}/reveal:
+    get:
+      tags: [practice]
+      operationId: revealQuestion
+      summary: 单题 Reveal（服务端按会话 feedbackPolicy 控制：AFTER_SUBMIT 未交卷拒绝；答案从不出现在作答视图）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: order, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: 对错/正确答案/解析（Option Ref 已按置换重排）
+        '400':
+          description: 交卷后反馈模式未交卷
+  /api/v1/quiz/presets:
+    post:
+      tags: [practice]
+      operationId: savePreset
+      summary: 保存训练预设（存配置不存题目——每次启动重新选择）
+      parameters:
+        - { name: name, in: query, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RandomTrainingRequest' }
+      responses:
+        '200':
+          description: 已保存
+    get:
+      tags: [practice]
+      operationId: listPresets
+      summary: 预设列表
+      responses:
+        '200':
+          description: 预设数组
+  /api/v1/quiz/presets/{presetId}:
+    delete:
+      tags: [practice]
+      operationId: deletePreset
+      summary: 删除预设
+      parameters:
+        - { name: presetId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已删除
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1382,6 +1474,25 @@ components:
         authorizationNote: { type: string, nullable: true }
         publishable: { type: boolean }
         note: { type: string, nullable: true }
+    RandomTrainingRequest:
+      type: object
+      properties:
+        schemeId: { type: integer, format: int64, nullable: true }
+        nodeId: { type: integer, format: int64, nullable: true, description: 学科/章节/KP 子树展开 }
+        patternId: { type: integer, format: int64, nullable: true }
+        questionTypeIds: { type: array, items: { type: integer, format: int64 }, nullable: true }
+        yearFrom: { type: integer, nullable: true }
+        yearTo: { type: integer, nullable: true }
+        difficultyMin: { type: integer, nullable: true }
+        difficultyMax: { type: integer, nullable: true }
+        count: { type: integer, default: 10 }
+        strategy: { type: string, enum: [UNIFORM, UNSEEN_FIRST, WEAKNESS_BIASED], default: UNIFORM }
+        shuffleOrder: { type: boolean, description: 跨年份题序乱序（seeded） }
+        shuffleOptions: { type: boolean, description: 安全选项洗牌（SAFE 判定+FORBIDDEN 保守排除） }
+        cooldownDays: { type: integer, nullable: true, description: 近期做过冷却 }
+        feedbackPolicy: { type: string, enum: [IMMEDIATE, AFTER_SUBMIT], default: IMMEDIATE }
+        durationMinutes: { type: integer, nullable: true }
+        seed: { type: integer, format: int64, nullable: true, description: 复现种子（缺省服务端生成并返回） }
     SessionCreateRequest:
       type: object
       required: [mode]

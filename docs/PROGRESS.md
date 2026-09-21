@@ -2,7 +2,7 @@
 
 > 本文件是《项目总体规划与开发计划书》（PROJECT_MASTER_PLAN.md，下称"计划书"）0.3 节强制流程的执行载体。
 > 规则：每个 Phase 结束必须更新本文件；每次重大设计变更（ADR）必须在此登记。
-> 当前状态：**Phase 3 已验收；Phase 4（专项训练体系）开发完成待验收：TD-013 修复+PracticeFilter+考法库+Similar v1+专项 E2E；见 Phase 4 开发记录。**
+> 当前状态：**Phase 4 已验收；Phase 5（随机+反记忆+组卷）开发完成待验收：SelectionEngine/ShuffleSafety 24排列/Blueprint/RevealPolicy/渲染器收敛；见 Phase 5 开发记录。**
 
 ## 使用说明
 
@@ -20,7 +20,7 @@
 | 2 | 采集流水线 v1+审核质量门禁 | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：2017-408 + 2022-数一 全链 Source→Asset→Pipeline(12阶段)→75题候选→审核→HUMAN_VERIFIED；门禁 G24xx 全实证；TD-007 boundary F1: math 1.000 / 408 0.722 |
 | 3 | 训练核心引擎（Practice Domain） | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：P2 产出 HUMAN_VERIFIED→PUBLISHED 题全链（登录→建会话→作答→交卷→评分→结果）；隔离401/幂等dedup实证；PracticeFlowIT 3/3 |
 | 4 | 专项训练体系 | 🔄 开发完成（收尾中） | 2026-09-21 | — | TD-013 已修复（Jackson2→3 序列化）；PracticeFilter 统一模型+Selection+考法库+Similar v1；SpecialTrainingIT 全绿；408 E2E 全链（考法统计真题1/年份2017）+数二 Scope 数据验证（不含概率论） |
-| 5 | 随机训练+反记忆+组卷 | 未开始 | — | — | |
+| 5 | 随机训练+反记忆+组卷 | 🔄 开发完成（收尾中） | 2026-09-21 | — | SelectionEngine(seeded确定性/冷却/加权三策略)；ShuffleSafety 三级分类+24排列属性测试 8/8；Blueprint 组卷+UNSATISFIABLE；FeedbackPolicy 服务端 Reveal；TD-015 渲染器收敛；100k 基准 0.33ms；E2E 全链 |
 | 6 | 错题系统+学习记录基础 | 未开始 | — | — | |
 | 7 | 公式与复杂内容高保真 | 未开始 | — | — | |
 | 8 | AI 能力接入 | 未开始 | — | — | 前置：D1 决策 |
@@ -119,6 +119,29 @@
 **执行偏差说明**：无架构偏离。ai_review_task/ai_formula_candidate/ai_task 三表为 35 章之外新增（16.3/14.4/15.1 语义落地的载体，字段与现有表族一致），qb_formula 保持 P7 未提前建（候选存 ai_formula_candidate，P7 治理时迁移）。
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
+
+## Phase 5 开发记录（2026-09-21，待验收）
+
+**交付**：
+- **SelectionEngine**（指令 §4-5/§12-13）：Filter→Pool→Cooldown(Eligibility)→Dedup→Weighting(UNIFORM/UNSEEN_FIRST/WEAKNESS_BIASED Efraimidis-Spirakis)→Seeded Selection→Ordering；同 Pool+Config+Seed 确定性复现（测试实证）；应用层 Seeded Fisher-Yates 替代 ORDER BY RAND()（§27）；冷却全空时放宽并报告（不静默）
+- **ShuffleSafety**（§9-10）：SAFE/CONDITIONALLY_SAFE/FORBIDDEN 三级 + 12 危险模式（以上都正确/从小到大/A和B均正确/以上①②③④/前两项/第n个/依次对应/A所示…）+ 解析裸字母引用检测 + shuffleRule FORBIDDEN 尊重 + 无法证明安全默认 FORBIDDEN；四层防线（分类器即第1/3层）
+- **OptionPermutation**（§7-8）：display↔original 双向映射 + displayLabel + 多选列表映射 + 解析 OPTION_REF displayLabel 重排 + JSON 往返
+- **ShufflePropertyTest 8/8**（§11/§31 强制）：**24 排列穷举**（正确答案语义保留/多选映射）+ 破坏性（答案C+置换C→A→用户选A判正确+解析Ref C显示A）+ null 恒等 + JSON 往返 + 分类器 SAFE/FORBIDDEN 分案 + buildPermutation null/确定性/KEYS 排列验证
+- **SelectionEngine E2E**：Seed=12345 两次生成同题序（复现✓）+ 不同 seed 变化 + 安全洗牌实例 option_permutation 生成（seeded 每实例）+ qb_question 内容 hash 不变（§32：随机只影响 Instance）
+- **Cooldown**：gr_attempt 近 N 天 DISTINCT 排除 + 全空放宽报告（IT 实证：作答题被排除→无冷却时回归）
+- **MockAssemblyService**（§17-22）：蓝图配置驱动（tax_exam_blueprint JSON sections/disciplineRatio）+ 跨 section 无重复 + ASSEMBLY_CONSTRAINT_UNSATISFIABLE 缺口明细（"CHOICE@1001 缺 998 题"）不静默放宽；E2E 实证满足蓝图（1/1/1001:1/score 2.0）
+- **FeedbackPolicy**（§23-24）：IMMEDIATE/AFTER_SUBMIT 存 config_snapshot；reveal 端点服务端控制（AFTER_SUBMIT 未交卷 1100 拒绝 / IMMEDIATE 作答后即出正确答案）；答案从不出现在 questionAt
+- **RandomTrainingService + Controller**：quiz/preview（候选规模+shortage）、quiz/generate（含 seed 返回）、mocks/assemble、quiz/presets CRUD（存配置不存题目）、sessions/{id}/questions/{order}/reveal——**契约 69 路径 PASS**
+- **训练预设**（§26）：pr_training_preset 表 + savePreset/listPresets/deletePreset
+- **V600 迁移**：tax_exam_blueprint/pr_training_preset/sys_user_preference（真库重放 8 表通过）
+- **TD-015 渲染器收敛**：web 做题页删除本地 BlocksView/BlockView/LatexView 三份实现 → 引入 @yanxi/ui BlockRenderer + ContentBlock；next.config.mjs transpilePackages
+- **随机训练 UI**：/random（方案/年份滑条/题量/策略/反记忆三开关/反馈模式/预览短缺提示/预设保存）
+- **100k Benchmark**（§27/§37）：1k/10k/100k×(100/20) 题抽取 = 0.03/0.05/0.33/0.26ms + 确定性验证（selection_benchmark.json）；**EXPLAIN 记录**（explain_p5.md）：主查询 ix_qb_question_origin_publish 命中，KP 子查询 ix_qb_question_kp_node 命中，gr_attempt 冷却索引命中——无需新增索引
+- **测试累计**：practice 模块 17 测试全绿（P3 5 + TD-013 2 + P4 1 + P5 Shuffle 8 + P5 IT 5 含 24排列/seed/cooldown/blueprint UNSATISFIABLE/FeedbackPolicy/Paper回归 + qb_question 不变回归）；check-all ALL GREEN
+
+**E2E（真实数据）**：Random seed=12345 复现（同题序 ✓）/ 安全洗牌 permutation={"display":["A","C","D","B"]} ✓ / qb_question hash 不变 ✓ / FeedbackPolicy AFTER_SUBMIT 拒绝 reveal + IMMEDIATE 出正确答案 ✓ / Blueprint 组卷满足（1题/1001:1/2.0分）+ UNSATISFIABLE（缺998题）✓ / 冷却排除 ✓
+
+**执行偏差**：无架构偏离。开发数据集仍仅 1 道 PUBLISHED（P2 候选审核是内容运营工作）；蓝图 CRUD Admin UI 未做（SQL 插入 + IT 覆盖）；随机权重仅按未做/最近错/最近对（P10 掌握度不做 §13）。
 
 ## Phase 4 开发记录（2026-09-21，待验收）
 

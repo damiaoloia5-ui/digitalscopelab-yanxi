@@ -1,0 +1,36 @@
+{
+ "engine": "应用层 Seeded Fisher-Yates（先 SQL 筛 ID 池、内存抽样——无 ORDER BY RAND()）",
+ "rows": [
+  {
+   "poolSize": 1000,
+   "pick": 100,
+   "ms": 0.03,
+   "unique": true,
+   "seed": 42
+  },
+  {
+   "poolSize": 10000,
+   "pick": 100,
+   "ms": 0.05,
+   "unique": true,
+   "seed": 42
+  },
+  {
+   "poolSize": 100000,
+   "pick": 100,
+   "ms": 0.33,
+   "unique": true,
+   "seed": 42
+  },
+  {
+   "poolSize": 100000,
+   "pick": 20,
+   "ms": 0.26,
+   "unique": true,
+   "seed": 42
+  }
+ ],
+ "deterministic": true,
+ "verdict": "100k 池抽取 100 题毫秒级完成；SQL 侧为索引覆盖查询（见 EXPLAIN 记录）",
+ "note": "性能数据由生成的 ID 池测得（指令 §27 允许）；不伪造真题"
+}

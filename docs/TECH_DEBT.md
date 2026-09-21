@@ -20,4 +20,7 @@
 | TD-012 | 选项吸附不足：PP 将“(A)...(B)...”并排文本整块输出，选项未拆分为结构化 options | P2 | 选择题需人工补选项（E2E 已实证 G2408 拦截） | splitter 增加 option 行拆分（A./A．/A） 模式 | Phase 2 增量导入前 |
 | TD-013 | ~~快照 stemText/options 客户端读取为空~~ **已修复（2026-09-21）**：根因=Jackson2 JsonNode 直接进响应 Map 被 SB4 的 Jackson3 序列化成 bean 元数据（nodeType/isArray…），JSON 树本体丢失；修复=PracticeSessionService.detail()/questionAt() 的 snapshot 与 savedAnswer 全部经 plain()（convertValue→普通对象）；SnapshotSerializationTest 2 项（复现+六类块/options/explanation 往返验证）入 check-all | P3→P4 | 已消除 | — | ✅ P4 开工前偿还 |
 | TD-014 | ~~SPECIAL 仅题型/KP~~ P4 已升级为完整 PracticeFilter（schemeId/KP 子树/pattern/题型/年份/难度/count/order）+ SpecialTrainingService 统一入口 + 专项中心页；逐题 reveal 反馈仍留 P5（答案不下发已保证） | P3→P4 | 收窄为 reveal 项 | P5 | 部分偿还 |
-| TD-015 | 做题页 BlockRenderer 与 packages/ui 渲染器为两份实现 | P3 | 双份维护 | web 迁移到 @yanxi/ui（transpilePackages 配置）| P5 初 | 未偿还 |
+| TD-015 | ~~做题页双份渲染器~~ **P5 已收敛**：web 做题页删除本地三份实现，全面接入 @yanxi/ui BlockRenderer（transpilePackages 配置）；一个权威渲染器 | P3→P5 | 已消除 | — | ✅ P5 偿还 |
+
+| TD-016 | 开发数据集仅 1 道 PUBLISHED（P2 75 候选待人工审核批量发布——内容运营）；蓝图 Admin CRUD UI 未做（SQL 插入+IT 覆盖） | P5 | E2E 数据规模受限；蓝图操作门槛 | 候选批量审核（正规链）+ Admin 蓝图管理页 | Phase 6 前 |
+| TD-017 | 随机权重仅未做/最近错/最近对三态（§13 简单版）；分层偏好（KP 均匀覆盖）未实现 | P5 | 权重粒度 | P10 掌握度模型接入后升级 | P10 |

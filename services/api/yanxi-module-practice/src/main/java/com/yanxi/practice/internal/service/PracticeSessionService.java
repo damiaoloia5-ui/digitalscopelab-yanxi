@@ -572,7 +572,104 @@ public class PracticeSessionService {
         return out;
     }
 
+    /**
+     * P5 Reveal（指令 §23-24）：服务端按会话 feedbackPolicy 控制答案/解析下发。
+     * IMMEDIATE：作答后即可 reveal 单题；AFTER_SUBMIT：仅 SUBMITTED 后。
+     * 前端不得自行判断——答案从不出现在 questionAt 视图。
+     */
+    public Map<String, Object> reveal(Long userId, Long sessionId, int order) {
+        PracticeSession session = owned(userId, sessionId);
+        String policy = feedbackPolicyOf(session);
+        boolean submitted = PracticeSession.STATUS_SUBMITTED.equals(session.getStatus())
+                || PracticeSession.STATUS_FINISHED.equals(session.getStatus());
+        if (!submitted && FEEDBACK_AFTER_SUBMIT.equals(policy)) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "本会话为交卷后反馈模式：考试结束前不可查看答案");
+        }
+        QuestionInstance ins = instanceMapper
+                .selectList(Wrappers.<QuestionInstance>lambdaQuery()
+                        .eq(QuestionInstance::getSessionId, sessionId)
+                        .eq(QuestionInstance::getDisplayOrder, order))
+                .stream()
+                .findFirst()
+                .orElse(null);
+        if (ins == null) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "题号越界");
+        }
+        JsonNode snapshot = readTree(ins.getSnapshot());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("displayOrder", order);
+        // 评分结果
+        GradingAttempt attempt = attemptMapper.selectOne(Wrappers.<GradingAttempt>lambdaQuery()
+                .eq(GradingAttempt::getInstanceId, ins.getId())
+                .orderByDesc(GradingAttempt::getId)
+                .last("LIMIT 1"));
+        if (attempt != null) {
+            out.put("result", attempt.getResult());
+            out.put("score", attempt.getScoreAwarded());
+            out.put("maxScore", attempt.getMaxScore());
+            out.put("correctAnswer", extractAnswer(snapshot));
+        } else if (FEEDBACK_IMMEDIATE.equals(policy)) {
+            // 未交卷无评分：仅返回正确答案（练习模式逐题反馈）
+            out.put("correctAnswer", extractAnswer(snapshot));
+        }
+        // 解析（Option Ref 经置换重排——§8）
+        List<String> perm = OptionPermutation.parse(ins.getOptionPermutation());
+        out.put("explanationBlocks", remapRefs(snapshot == null ? null : snapshot.get("explanationBlocks"), perm));
+        return out;
+    }
+
+    private static final String FEEDBACK_IMMEDIATE = "IMMEDIATE";
+    private static final String FEEDBACK_AFTER_SUBMIT = "AFTER_SUBMIT";
+
+    private String feedbackPolicyOf(PracticeSession session) {
+        try {
+            JsonNode cfg = readTree(session.getConfigSnapshot());
+            if (cfg != null && cfg.has("feedbackPolicy")) {
+                return cfg.get("feedbackPolicy").asText(FEEDBACK_IMMEDIATE);
+            }
+        } catch (Exception ignored) {
+            // 快照缺省=IMMEDIATE
+        }
+        return FEEDBACK_IMMEDIATE;
+    }
+
+    private Object extractAnswer(JsonNode snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+        JsonNode answer = snapshot.get("answer");
+        return answer == null ? null : plain(answer);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> remapRefs(JsonNode blocks, List<String> perm) {
+        if (blocks == null || !blocks.isArray()) {
+            return List.of();
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (JsonNode b : blocks) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            b.fields().forEachRemaining(en -> m.put(en.getKey(), plain(en.getValue())));
+            if (perm != null && "OPTION_REF".equals(m.get("ref")) && m.get("key") != null) {
+                m.put("displayLabel", OptionPermutation.displayLabelOf(perm, String.valueOf(m.get("key"))));
+            }
+            out.add(m);
+        }
+        return out;
+    }
+
     // ---------- 隔离与状态 ----------
+
+    /** P5：设置限时（模考组卷后调用）。 */
+    @org.springframework.transaction.annotation.Transactional
+    public void setDuration(Long sessionId, Integer minutes) {
+        PracticeSession s = sessionMapper.selectById(sessionId);
+        if (s == null) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "会话不存在");
+        }
+        s.setDeadlineAt(LocalDateTime.now().plusMinutes(minutes));
+        sessionMapper.updateById(s);
+    }
 
     private PracticeSession owned(Long userId, Long sessionId) {
         PracticeSession session = sessionMapper.selectById(sessionId);
