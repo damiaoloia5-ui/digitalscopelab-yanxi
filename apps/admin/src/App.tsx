@@ -8,6 +8,9 @@ import { TreePage } from './pages/Tree';
 import { DictionariesPage } from './pages/Dictionaries';
 import { PapersPage } from './pages/Papers';
 import { QuestionsPage } from './pages/Questions';
+import { SourcesPage } from './pages/Sources';
+import { PipelinePage } from './pages/Pipeline';
+import { ReviewPage } from './pages/Review';
 
 const ITEMS = [
   { key: '/exams', label: '考试与方案' },
@@ -15,6 +18,9 @@ const ITEMS = [
   { key: '/dictionaries', label: '题型与考法' },
   { key: '/papers', label: '试卷' },
   { key: '/questions', label: '题目' },
+  { key: '/sources', label: '来源与上传' },
+  { key: '/pipeline', label: '采集管线' },
+  { key: '/review', label: '审核工作台' },
 ];
 
 /** 后台布局 + 登录守卫（v0：本地令牌存在即放行） */
@@ -51,6 +57,9 @@ export function App() {
           <Route path="/dictionaries" element={<DictionariesPage />} />
           <Route path="/papers" element={<PapersPage />} />
           <Route path="/questions" element={<QuestionsPage />} />
+          <Route path="/sources" element={<SourcesPage />} />
+          <Route path="/pipeline" element={<PipelinePage />} />
+          <Route path="/review" element={<ReviewPage />} />
           <Route path="*" element={<Navigate to="/exams" replace />} />
         </Routes>
       </Layout.Content>

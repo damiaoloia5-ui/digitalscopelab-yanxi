@@ -15,3 +15,6 @@
 | TD-007 | 题目边界/分值抽取专项评测未做（45 章 F1≥95% 门槛） | D2 | Phase 2 切分管线缺量化门槛 | 10+ 套整卷边界标注 + 规则评测脚本 | Phase 2 切分模块开发前 | 未偿还 |
 | TD-008 | 扫描页 GT 不全（2021-408 p2/p3 未转写，VLM 全文转写不稳） | D2 | 扫描层 OCR 无法量化 | 人工转写或双人校对后入 data/gt/text | Phase 2 扫描卷接入前 | 未偿还 |
 | TD-009 | Paddle Windows GPU 依赖 torch/lib CUDA DLL 注入（Linux 不受影响） | D2 | 开发机部署步骤特殊 | 部署文档记录；生产 Linux 验证 | Phase 2 部署 | 未偿还 |
+| TD-010 | PP-StructureV3 在部分 408 版面漏整块文本（cs408_2017 p3 题 15-23 无文本块）→ 管线切分漏题转人工 | P2 | 408 部分卷需人工切题补齐 | 双引擎版面交叉（RapidOCR 行密度对照）或按页落 NEEDS_MANUAL 提示；边界 F1 评测（TD-007 结果 boundary_td007.json）持续回归 | 下一批 408 导入前 |
+| TD-011 | 管线切分的题号连续性校验仅在识别到 section 时生效（408 卷 section 丢失时缺页不报警） | P2 | 漏题可能静默流入审核（当前靠审核台人肉发现） | QUESTION_SPLIT 增加按页块密度/题号断档启发式 → 自动建 QUESTION_SPLIT 人工任务 | Phase 2 增量导入前 |
+| TD-012 | 选项吸附不足：PP 将“(A)...(B)...”并排文本整块输出，选项未拆分为结构化 options | P2 | 选择题需人工补选项（E2E 已实证 G2408 拦截） | splitter 增加 option 行拆分（A./A．/A） 模式 | Phase 2 增量导入前 |

@@ -24,6 +24,7 @@
     <module>yanxi-infra</module>
     <module>yanxi-module-taxonomy</module>
     <module>yanxi-module-question</module>
+    <module>yanxi-module-ingest</module>
     <module>yanxi-module-practice</module>
     <module>yanxi-module-grading</module>
     <module>yanxi-module-wrongbook</module>
@@ -75,6 +76,7 @@
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-infra</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-taxonomy</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-question</artifactId><version>${project.version}</version></dependency>
+      <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-ingest</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-practice</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-grading</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-wrongbook</artifactId><version>${project.version}</version></dependency>

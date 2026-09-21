@@ -40,6 +40,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Result<Void>> handleUnknown(Exception e) {
+        // 未分类异常必须留痕（不泄漏给客户端，但要能排查）
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class)
+                .error("未处理异常：{}: {}", e.getClass().getName(), e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Result.error(ErrorCode.INTERNAL_ERROR));
     }
 

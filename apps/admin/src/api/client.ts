@@ -40,6 +40,25 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return body.data;
 }
 
+/** multipart 上传（FormData；不设 Content-Type，让浏览器带 boundary） */
+export async function postForm<T>(path: string, form: FormData): Promise<T> {
+  const headers = new Headers();
+  const token = tokenStore.access();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${BASE}${path}`, { method: 'POST', headers, body: form });
+  let body: ApiResult<T> | null = null;
+  try {
+    body = (await response.json()) as ApiResult<T>;
+  } catch {
+    // 非 JSON 响应按状态处理
+  }
+  if (!response.ok || !body || body.code !== 0) {
+    if (response.status === 401) tokenStore.clear();
+    throw new ApiError(body?.code ?? -1, body?.message ?? `HTTP ${response.status}`, response.status);
+  }
+  return body.data;
+}
+
 export const http = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, data: unknown) =>

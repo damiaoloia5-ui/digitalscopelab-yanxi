@@ -12,12 +12,16 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
   flyway:
     enabled: true
-    # 各模块自带迁移目录（计划书 32 章）；编号分段：boot=1 / user=1xx / taxonomy=2xx / question=3xx
-    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question
+    # 各模块自带迁移目录（计划书 32 章）；编号分段：boot=1 / user=1xx / taxonomy=2xx / question=3xx / ingest=4xx
+    locations: classpath:db/migration,classpath:db/migration-user,classpath:db/migration-taxonomy,classpath:db/migration-question,classpath:db/migration-ingest
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+  servlet:
+    multipart:
+      max-file-size: ${YANXI_UPLOAD_MAX_MB:50}MB
+      max-request-size: ${YANXI_UPLOAD_MAX_MB:50}MB
 
 server:
   port: ${SERVER_PORT:8080}
@@ -28,6 +32,11 @@ yanxi:
     secret: ${YANXI_JWT_SECRET:}
   cors:
     allowed-origins: ${YANXI_CORS_ORIGINS:http://localhost:5173}
+  minio:
+    endpoint: ${YANXI_MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${YANXI_MINIO_ACCESS_KEY:}
+    secret-key: ${YANXI_MINIO_SECRET_KEY:}
+    bucket: ${YANXI_MINIO_BUCKET:yanxi}
 
 # MyBatis-Plus（Mapper 位于各模块 internal.mapper）
 mybatis-plus:

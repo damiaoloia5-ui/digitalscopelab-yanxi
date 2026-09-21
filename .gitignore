@@ -51,3 +51,5 @@ benchmarks/d2/data/*.pdf
 benchmarks/d2/engines/*/.venv/
 benchmarks/d2/scripts/katex_env/node_modules/
 **/__pycache__/
+# E2E 临时文件
+.tmp_*

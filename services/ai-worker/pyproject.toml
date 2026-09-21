@@ -1,12 +1,22 @@
 [project]
 name = "yanxi-ai-worker"
-version = "0.1.0"
-description = "研析 YanXi AI Worker（FastAPI；Phase 0 仅 Gateway 接口骨架 + 健康检查，实现自 Phase 8）"
+version = "0.2.0"
+description = "研析 YanXi AI Worker（FastAPI；Phase 2 采集管线：OCR/版面/公式/切分/答案匹配）"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115,<1.0",
     "uvicorn>=0.30,<1.0",
     "pydantic>=2.7,<3.0",
+    "pymysql>=1.1",
+    "cryptography>=43",
+    "redis>=5",
+    "minio>=7.2",
+    "pymupdf>=1.24",
+    "pillow>=10",
+    "rapidocr-onnxruntime>=1.4",
+    "paddleocr>=3.2",
+    "paddlepaddle-gpu>=3.3.1",
+    "paddlex[ocr]>=3.7.2",
 ]
 
 [dependency-groups]
@@ -18,6 +28,14 @@ dev = [
 ]
 
 # 精确版本以 uv.lock 为准（ADR-0001：lockfile 即钉版记录）
+
+[[tool.uv.index]]
+name = "paddle-cu126"
+url = "https://www.paddlepaddle.org.cn/packages/stable/cu126/"
+explicit = true
+
+[tool.uv.sources]
+paddlepaddle-gpu = { index = "paddle-cu126" }
 
 [tool.ruff]
 line-length = 100

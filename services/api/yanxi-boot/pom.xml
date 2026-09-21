@@ -20,6 +20,7 @@
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-infra</artifactId></dependency>
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-taxonomy</artifactId></dependency>
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-question</artifactId></dependency>
+    <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-ingest</artifactId></dependency>
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-practice</artifactId></dependency>
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-grading</artifactId></dependency>
     <dependency><groupId>com.yanxi</groupId><artifactId>yanxi-module-wrongbook</artifactId></dependency>
@@ -84,10 +85,11 @@
       <artifactId>mysql</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- springdoc 运行时需要 YAMLFactory；P2 起 ingest 也依赖（minio 场景同 jar 传递）。
+         历史上此处置为 test scope，导致运行时缺类——改为 compile（版本随 ingest 传入）。 -->
     <dependency>
       <groupId>com.fasterxml.jackson.dataformat</groupId>
       <artifactId>jackson-dataformat-yaml</artifactId>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 

@@ -2,7 +2,7 @@
 
 > 本文件是《项目总体规划与开发计划书》（PROJECT_MASTER_PLAN.md，下称"计划书"）0.3 节强制流程的执行载体。
 > 规则：每个 Phase 结束必须更新本文件；每次重大设计变更（ADR）必须在此登记。
-> 当前状态：**Phase 1 已完成待验收；D2（OCR/公式选型 Gate）已完成（PASS，路线锁定，生产门槛未全面达标→Phase 2 按人机协同设计），见 ADR-0002 与 docs/evaluation/D2_OCR_FORMULA_EVALUATION.md。**
+> 当前状态：**Phase 2（采集流水线 v1+审核质量门禁）开发完成待验收：真实 E2E 双卷全链走通至 HUMAN_VERIFIED，check-all 收尾中；见 Phase 2 开发记录。**
 
 ## 使用说明
 
@@ -17,7 +17,7 @@
 | 0 | 工程地基与规范落地 | ✅ 已验收 | 2026-09-20 | 2026-09-20 | check-all 全链路 ALL GREEN；遗留项见 TD-004（CI 远程执行待仓库推送） |
 | 1 | 账号+考试体系+核心数据模型 | ✅ 已完成（待验收） | 2026-09-20 | 2026-09-20 | check-all ALL GREEN：Java 27 测试 + 前端 11 测试 + Python 5 测试；数二 Scope 数据化排除概率论经测试断言 |
 | D2 | OCR/版面/公式选型 Gate | ✅ 已完成（PASS·有条件） | 2026-09-20 | 2026-09-20 | 32页真题+465公式区域GT实测三引擎；路线锁定 Paddle+RapidOCR 交叉+原图兜底；Mathpix/Surya 分析见评测报告；benchmark 自测 12/12 |
-| 2 | 采集流水线 v1+审核质量门禁 | 未开始 | — | — | 前置 D2 已解除（人机协同设计） |
+| 2 | 采集流水线 v1+审核质量门禁 | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：2017-408 + 2022-数一 全链 Source→Asset→Pipeline(12阶段)→75题候选→审核→HUMAN_VERIFIED；门禁 G24xx 全实证；TD-007 boundary F1: math 1.000 / 408 0.722 |
 | 3 | Web 真题整卷训练 | 未开始 | — | — | |
 | 4 | 专项训练体系 | 未开始 | — | — | |
 | 5 | 随机训练+反记忆+组卷 | 未开始 | — | — | |
@@ -101,6 +101,24 @@
 - **评测资产**（`benchmarks/d2/`）：7 套真实试卷 32 页（4 数学卷 + 3 份 408 含扫描版）；465 公式区域（矢量聚类检测）；GT = 49 项人工核验公式 LaTeX（KaTeX 100%）+ 文本层 GT + 版面题号 GT + 扫描页 p1 转写；评测/跑分脚本全量可复跑；pytest 自测 12/12。
 - **GT 完整性事件（已披露）**：会话图片上传管道存在 CDN 中文路径对象键碰撞 bug，受影响时段 VLM 转写作废重做；VLM 三类失效模式（近因复读/模板幻觉/prompt 诱导）均被多源交叉协议拦截。详见评测报告 §2.3。
 - **实测结论**：见 ADR-0002 与 `docs/evaluation/D2_OCR_FORMULA_EVALUATION.md`。
+
+## Phase 2 开发记录（2026-09-21，待验收）
+
+**计划书重读**：0/10–16/28/29/32–36/39/44–45/48(P2)/49 章 + PROGRESS/TECH_DEBT/ADR-0001/0002/D2 报告。前置确认：P1 DoD ✅ + D2 ✅（勘误：Surya 许可证表述已按验收意见修正——代码/权重分列）。
+
+**交付**：
+- **数据库（V400–V402，ingest 模块迁移目录）**：qb_source / qb_source_asset（sha256 UQ 去重锚点）/ qb_source_asset_evidence / ai_pipeline_run / ai_pipeline_stage（run+stage+attempt UQ）/ ai_formula_candidate / ai_task / ai_review_task / qb_question_revision（before_snapshot 列，避开保留字）/ op_admin_audit_log / op_feedback 骨架。全部真实 MySQL 重放验证。
+- **后端（yanxi-module-ingest，新 Maven 模块）**：SourceAdminService（credibility/license 枚举校验+审计）；AssetIngestService（魔数校验→50MB 上限→SHA256 去重复用不复制对象→MinIO 服务端键→12 阶段预建→Redis Stream 投递）；PipelineAdminService（任务台查询/单阶段重跑新 attempt）；ReviewService（claim/approve/reject/block + 白名单编辑→QuestionRevision 前后快照→审计→approve 硬门禁校验→HUMAN_VERIFIED；发布门禁评估→G24xx 错误码全量输出；公式候选 confirm/fallback 裁决）；QualityGateService（G2401–G2419 十九类错误码）；QuestionApi 扩展（跨模块审核视图/编辑/状态流转，original_* 只读红线保持）。端点 15 个（openapi 46 路径，契约校验 PASS）。
+- **Worker（ai-worker）**：Redis Stream 消费者（group+断点认领）；12 阶段状态机（INGEST→REVIEW_PREP：幂等产物落 MinIO pipeline/{run}/…、断点续跑=STAGE_RETRY 从指定阶段续跑、上游重切后下游强制重算、REVIEW_PREP 按 DB 任务数幂等补建）；引擎适配（PP-StructureV3 GPU 42.9s/190.2s 实测、RapidOCR 交叉、PP-FormulaNet+KaTeX node 批量校验）；保守切分（题号正则+section+跨页归属+非递增 ambiguous→QUESTION_SPLIT 人工任务；paragraph_title 标签修复后 math2m1 边界 F1=1.000）；答案提取/匹配（408 风格 1.B 2.D 解析；多来源冲突→ANSWER_CONFLICT p1，禁多数投票）；worker 侧质量检查（低置信/KaTeX 失败→QUALITY 任务）。
+- **Admin UI（apps/admin 三新页）**：来源与上传（登记+multipart 上传+去重反馈）；采集管线（运行列表+阶段 Steps 可视化+失败重跑）；审核工作台 v1（左原图/中结构化编辑/右公式候选裁决+校验报告，A/R/B/J/K 快捷键，审核耗时记录）。
+- **测试**：IngestFlowIT 4/4（Testcontainers MySQL+Redis+MinIO：枚举校验/去重复用/12阶段/重跑 attempt/伪造 MIME 拒绝/大小不符拒绝/approve→HUMAN_VERIFIED→审计/幂等重复拒绝/G2417/G2418 拦截）；worker 单测 16（切分保守性四案/答案冲突不投票/KaTeX 批量/PP 规整/幂等键/ID 单调）；admin tsc 0 错。
+- **真实 E2E（非 mock）**：2017-408（3页文字版）+ 2022-数一（5页）两份真实 PDF 走完整链——上传→run→12 阶段→75 题候选（408 58 + 数一 17）→ 公式候选落库（KaTeX 状态带出）→ 审核编辑（补选项/答案/修订 stem）→ approve → HUMAN_VERIFIED；公式 confirm/fallback 双路径实证；发布被 G2418（publishable=false）+G2419（公式未裁决）正确拦截——版权未清权停在 HUMAN_VERIFIED+DRAFT（用户指令 §24 允许）。全程审计留痕。
+- **TD-007 边界评测**（boundary_td007.json）：math2m1 P=1.000 R=1.000 F1=1.000；cs408t17 P=1.000 R=0.565 F1=0.722（PP 版面 p3 漏块 → 15-23 转人工切题，登记 TD-010/011/012）。
+- **环境事实**：本机 9000 端口被其他项目 MinIO 占用 → YanXi MinIO 迁 19000（compose+.env）；.env URL 含 & 需引号；boot fat jar 需 jackson-dataformat-yaml compile scope（原 test scope 导致运行时 YAMLFactory 缺失）；GlobalExceptionHandler 增加未处理异常日志。
+
+**执行偏差说明**：无架构偏离。ai_review_task/ai_formula_candidate/ai_task 三表为 35 章之外新增（16.3/14.4/15.1 语义落地的载体，字段与现有表族一致），qb_formula 保持 P7 未提前建（候选存 ai_formula_candidate，P7 治理时迁移）。
+
+**下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
 ## Phase 0 验收记录（2026-09-20）
 

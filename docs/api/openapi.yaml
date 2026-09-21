@@ -741,6 +741,207 @@ paths:
         '200':
           description: 已移出
 
+  # ---------------- Admin Ingest（Phase 2：来源/资产/管线/审核） ----------------
+  /api/v1/admin/sources:
+    post:
+      tags: [admin-ingest]
+      operationId: adminCreateSource
+      summary: 登记来源（无来源文件禁止入库；credibility/licenseStatus 枚举校验）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SourceUpsertRequest' }
+      responses:
+        '200':
+          description: 已创建
+    get:
+      tags: [admin-ingest]
+      operationId: adminListSources
+      summary: 来源列表
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 来源数组
+  /api/v1/admin/sources/{id}:
+    get:
+      tags: [admin-ingest]
+      operationId: adminGetSource
+      summary: 来源详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 来源
+        '404':
+          description: 不存在
+    put:
+      tags: [admin-ingest]
+      operationId: adminUpdateSource
+      summary: 更新来源（含 publishable 开关）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SourceUpsertRequest' }
+      responses:
+        '200':
+          description: 已更新
+  /api/v1/admin/assets/upload:
+    post:
+      tags: [admin-ingest]
+      operationId: adminUploadAsset
+      summary: 上传源文件（魔数校验→大小限制→SHA256 去重复用→对象存储→建 run→投递管线）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [sourceId, file]
+              properties:
+                sourceId: { type: integer, format: int64 }
+                fileType: { type: string, description: 'PDF / IMAGE / ANSWER_SHEET' }
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: 上传结果（duplicated=去重复用；runId=自动创建的管线）
+        '400':
+          description: 魔数校验失败 / 超大小限制 / source 不存在
+  /api/v1/admin/assets:
+    get:
+      tags: [admin-ingest]
+      operationId: adminListAssets
+      summary: 资产列表（含预签名下载 URL）
+      parameters:
+        - { name: sourceId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 资产数组
+  /api/v1/admin/pipeline/runs:
+    get:
+      tags: [admin-ingest]
+      operationId: adminListPipelineRuns
+      summary: 管线运行列表（任务台）
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: assetId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 运行数组
+  /api/v1/admin/pipeline/runs/{id}:
+    get:
+      tags: [admin-ingest]
+      operationId: adminGetPipelineRun
+      summary: 运行详情（含全部阶段/attempt/引擎版本/产物键/错误/耗时）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 运行详情
+        '404':
+          description: 不存在
+  /api/v1/admin/pipeline/runs/{id}/retry:
+    post:
+      tags: [admin-ingest]
+      operationId: adminRetryStage
+      summary: 单阶段重跑（新 attempt；不覆盖旧证据；前序产物需在）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: stageCode, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 已投递
+        '404':
+          description: run/stage 不存在
+  /api/v1/admin/review/tasks:
+    get:
+      tags: [admin-ingest]
+      operationId: adminReviewQueue
+      summary: 审核队列（按优先级排序；答案冲突 priority=1）
+      parameters:
+        - { name: status, in: query, schema: { type: string, default: OPEN } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: runId, in: query, schema: { type: integer, format: int64 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 任务数组
+  /api/v1/admin/review/tasks/{id}:
+    get:
+      tags: [admin-ingest]
+      operationId: adminReviewDetail
+      summary: 审核任务详情（结构化题目+公式候选+校验报告+原图签名 URL）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 详情
+        '404':
+          description: 不存在
+  /api/v1/admin/review/act:
+    post:
+      tags: [admin-ingest]
+      operationId: adminReviewAct
+      summary: 审核动作（claim/approve/reject/block；edits 白名单内修改并记修订+审计；approve→HUMAN_VERIFIED）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewActionRequest' }
+      responses:
+        '200':
+          description: 动作结果
+        '400':
+          description: 硬性门禁未修复或任务已终态（幂等保护）
+  /api/v1/admin/review/formulas/{id}/resolve:
+    post:
+      tags: [admin-ingest]
+      operationId: adminResolveFormula
+      summary: 公式候选裁决（confirm=人工确认 LaTeX / fallback=降级原图块 / reject）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: decision, in: query, required: true, schema: { type: string, enum: [confirm, fallback, reject] } }
+        - { name: latex, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 裁决结果
+        '400':
+          description: confirm 未提供 LaTeX
+  /api/v1/admin/questions/{id}/publish:
+    post:
+      tags: [admin-ingest]
+      operationId: adminPublishQuestion
+      summary: 发布（16.1 门禁：HUMAN_VERIFIED+来源可发布+无未决冲突+内容完整；失败返回全部错误码）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已发布
+        '400':
+          description: 门禁未通过（含 G24xx 错误码明细）
+  /api/v1/admin/audit-logs:
+    get:
+      tags: [admin-ingest]
+      operationId: adminAuditLogs
+      summary: 审计日志查询
+      parameters:
+        - { name: entityType, in: query, schema: { type: string } }
+        - { name: entityId, in: query, schema: { type: integer, format: int64 } }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        '200':
+          description: 日志数组
+
 components:
   securitySchemes:
     bearerAuth:
@@ -946,3 +1147,28 @@ components:
         sectionId: { type: integer, format: int64, nullable: true }
         sortOrder: { type: integer }
         score: { type: number }
+    SourceUpsertRequest:
+      type: object
+      required: [name, credibility, licenseStatus]
+      properties:
+        name: { type: string }
+        url: { type: string, nullable: true }
+        type: { type: string, enum: [URL, UPLOAD] }
+        credibility: { type: string, enum: [OFFICIAL, AUTHORITATIVE, THIRD_PARTY, UNKNOWN] }
+        licenseStatus: { type: string, enum: [PUBLIC_DOMAIN, LICENSED, FAIR_USE_TBD, RESTRICTED, UNKNOWN] }
+        authorizationNote: { type: string, nullable: true }
+        publishable: { type: boolean }
+        note: { type: string, nullable: true }
+    ReviewActionRequest:
+      type: object
+      required: [taskId, action]
+      properties:
+        taskId: { type: integer, format: int64 }
+        action: { type: string, enum: [claim, approve, reject, block] }
+        edits:
+          type: object
+          additionalProperties: true
+          description: 白名单字段编辑（contentBlocks/options/answer/questionTypeId/kpPrimaryId/sourcePage/sourceBbox/stemText/difficulty/expectedSeconds）
+        reason: { type: string, nullable: true }
+        reviewSeconds: { type: integer, nullable: true, description: 审核耗时（效率度量） }
+
