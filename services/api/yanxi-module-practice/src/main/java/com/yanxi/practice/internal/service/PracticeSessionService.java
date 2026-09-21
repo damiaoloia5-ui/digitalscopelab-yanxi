@@ -178,6 +178,44 @@ public class PracticeSessionService {
     }
 
     /**
+     * P4 专项统一入口：由已筛选的题目 ID 集合直接建会话（SpecialTrainingService 调用）。
+     * 与 create() 共享实例化逻辑：快照+洗牌映射+原分值。
+     */
+    @Transactional
+    public Map<String, Object> createFromIds(Long userId, String mode, List<Long> ids, Map<String, Object> config) {
+        List<Map<String, Object>> practiceData = questionApi.getPracticeData(ids);
+        if (practiceData.isEmpty()) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "集合内无可训练的已发布题目");
+        }
+        PracticeSession session = new PracticeSession();
+        session.setUuid(UUID.randomUUID().toString());
+        session.setUserId(userId);
+        session.setMode(mode);
+        session.setStatus(PracticeSession.STATUS_CREATED);
+        session.setConfigSnapshot(toJson(config));
+        session.setQuestionIds("[]");
+        sessionMapper.insert(session);
+        List<Long> orderedIds = new ArrayList<>();
+        int order = 1;
+        for (Map<String, Object> q : practiceData) {
+            Long qid = ((Number) q.get("id")).longValue();
+            orderedIds.add(qid);
+            QuestionInstance instance = new QuestionInstance();
+            instance.setSessionId(session.getId());
+            instance.setQuestionId(qid);
+            instance.setDisplayOrder(order++);
+            instance.setSnapshot(toJson(q));
+            instance.setSnapshotVersion(1);
+            instance.setScoreWeight(BigDecimal.ONE);
+            instance.setStatus(QuestionInstance.STATUS_NOT_VISITED);
+            instanceMapper.insert(instance);
+        }
+        session.setQuestionIds(toJson(orderedIds));
+        sessionMapper.updateById(session);
+        return Map.of("sessionId", session.getId(), "uuid", session.getUuid(), "questionCount", orderedIds.size());
+    }
+
+    /**
      * 洗牌映射（19.3 执行防线）：仅当 shuffleOptions 开启 且 题目 optionShuffleAllowed
      * 且 shuffleRule 非 FORBIDDEN 时生成随机置换；否则 null=原序。映射 {display:[原始key...]}。
      */
@@ -236,7 +274,7 @@ public class PracticeSessionService {
             m.put("scoreWeight", ins.getScoreWeight());
             m.put("optionPermutation", ins.getOptionPermutation());
             m.put("status", ins.getStatus());
-            m.put("snapshot", readTree(ins.getSnapshot()));
+            m.put("snapshot", plain(readTree(ins.getSnapshot())));
             items.add(m);
         }
         out.put("questions", items);
@@ -264,8 +302,8 @@ public class PracticeSessionService {
         m.put("scoreWeight", ins.getScoreWeight());
         m.put("optionPermutation", ins.getOptionPermutation());
         m.put("status", ins.getStatus());
-        m.put("snapshot", readTree(ins.getSnapshot()));
-        m.put("savedAnswer", finalEvent == null ? null : readTree(finalEvent.getUserAnswer()));
+        m.put("snapshot", plain(readTree(ins.getSnapshot())));
+        m.put("savedAnswer", finalEvent == null ? null : plain(readTree(finalEvent.getUserAnswer())));
         return m;
     }
 
@@ -575,6 +613,18 @@ public class PracticeSessionService {
         }
         try {
             return objectMapper.readTree(json);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** TD-013 修复：JsonNode 直接进响应会被 Jackson3 序列化成 bean 元数据——必须转普通对象。 */
+    private Object plain(JsonNode node) {
+        if (node == null || node.isNull()) {
+            return null;
+        }
+        try {
+            return objectMapper.convertValue(node, Object.class);
         } catch (Exception e) {
             return null;
         }

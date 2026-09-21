@@ -53,3 +53,4 @@ benchmarks/d2/scripts/katex_env/node_modules/
 **/__pycache__/
 # E2E 临时文件
 .tmp_*
+.tmp-*

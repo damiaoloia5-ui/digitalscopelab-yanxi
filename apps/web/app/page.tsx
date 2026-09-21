@@ -55,6 +55,9 @@ export default function HomePage() {
         <button onClick={startTraining}>开始训练</button>
       </section>
       <section>
+        <a href="/special">进入专项训练（分科/章节/知识点/考法）</a>
+      </section>
+      <section>
         <h2>最近训练</h2>
         {sessions.length === 0 && <p>暂无会话</p>}
         {sessions.map((s) => (

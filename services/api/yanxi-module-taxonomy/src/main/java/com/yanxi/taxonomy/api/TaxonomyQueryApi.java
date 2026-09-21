@@ -25,4 +25,13 @@ public interface TaxonomyQueryApi {
 
     /** 节点摘要（跨模块传输的最小字段集）。 */
     record NodeBrief(Long id, String name, String nodeType) {}
+
+    /** 子树全部节点 id（含自身；P4 专项抽题按章节/KP 展开用）。 */
+    List<Long> subtreeNodeIds(Long nodeId);
+
+    /** 方案当前版本的 scope 根 id 列表（数二不含概率论=未登记其根）。 */
+    List<Long> currentScopeRootIds(Long schemeId);
+
+    /** 节点及其祖先链（面包屑，根在前）。 */
+    List<NodeBrief> breadcrumb(Long nodeId);
 }

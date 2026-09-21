@@ -38,15 +38,23 @@ public class QuestionApiImpl implements QuestionApi {
 
     private final com.yanxi.question.internal.service.PaperAdminService paperAdminService;
 
+    private final com.yanxi.question.internal.mapper.QuestionPatternLinkMapper patternLinkMapper;
+
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     public QuestionApiImpl(
             QuestionMapper questionMapper,
             QuestionContentMapper contentMapper,
             ObjectMapper objectMapper,
-            com.yanxi.question.internal.service.PaperAdminService paperAdminService) {
+            com.yanxi.question.internal.service.PaperAdminService paperAdminService,
+            com.yanxi.question.internal.mapper.QuestionPatternLinkMapper patternLinkMapper,
+            org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.questionMapper = questionMapper;
         this.contentMapper = contentMapper;
         this.objectMapper = objectMapper;
         this.paperAdminService = paperAdminService;
+        this.patternLinkMapper = patternLinkMapper;
+        this.jdbc = jdbc;
     }
 
     @Override
@@ -202,6 +210,143 @@ public class QuestionApiImpl implements QuestionApi {
             wrapper.apply("id IN (SELECT question_id FROM qb_question_kp WHERE kp_node_id = {0})", kpNodeId);
         }
         return questionMapper.selectList(wrapper).stream().map(Question::getId).toList();
+    }
+
+    @Override
+    public List<Long> selectByFilter(com.yanxi.question.api.QuestionApi.PracticeFilter filter) {
+        // 红线基底：REAL_EXAM + PUBLISHED + DISTINCT（同题多来源证据不重复，指令 §21）
+        StringBuilder sql = new StringBuilder("SELECT DISTINCT q.id FROM qb_question q "
+                + "JOIN qb_paper_question pq ON pq.question_id = q.id "
+                + "JOIN qb_paper p ON p.id = pq.paper_id WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+        sql.append("AND q.origin = 'REAL_EXAM' AND q.publish_status = 'PUBLISHED' ");
+        if (filter.knowledgePointIds() != null && !filter.knowledgePointIds().isEmpty()) {
+            // KP 集合内 OR（展开后的子树节点集合由调用方给出）
+            sql.append("AND q.id IN (SELECT question_id FROM qb_question_kp WHERE kp_node_id IN (");
+            appendPlaceholders(sql, params, filter.knowledgePointIds());
+            sql.append(")) ");
+        }
+        if (filter.patternIds() != null && !filter.patternIds().isEmpty()) {
+            sql.append("AND q.id IN (SELECT question_id FROM tax_question_pattern_link WHERE pattern_id IN (");
+            appendPlaceholders(sql, params, filter.patternIds());
+            sql.append(")) ");
+        }
+        if (filter.questionTypeIds() != null && !filter.questionTypeIds().isEmpty()) {
+            sql.append("AND q.question_type_id IN (");
+            appendPlaceholders(sql, params, filter.questionTypeIds());
+            sql.append(") ");
+        }
+        if (filter.yearFrom() != null) {
+            sql.append("AND p.year >= ? ");
+            params.add(filter.yearFrom());
+        }
+        if (filter.yearTo() != null) {
+            sql.append("AND p.year <= ? ");
+            params.add(filter.yearTo());
+        }
+        if (filter.difficultyMin() != null) {
+            sql.append("AND q.difficulty >= ? ");
+            params.add(filter.difficultyMin());
+        }
+        if (filter.difficultyMax() != null) {
+            sql.append("AND q.difficulty <= ? ");
+            params.add(filter.difficultyMax());
+        }
+        if (filter.schemeId() != null) {
+            sql.append("AND p.scheme_id = ? ");
+            params.add(filter.schemeId());
+        }
+        sql.append("ORDER BY q.id ");
+        sql.append("RANDOM".equals(filter.order()) ? "DESC " : "ASC ");
+        sql.append("LIMIT ").append(Math.min(Math.max(filter.limit() == null ? 200 : filter.limit(), 1), 500));
+        return jdbc.queryForList(sql.toString(), params.toArray()).stream()
+                .map(row -> ((Number) row.get("id")).longValue())
+                .toList();
+    }
+
+    private static void appendPlaceholders(StringBuilder sql, List<Object> params, List<Long> ids) {
+        for (int i = 0; i < ids.size(); i++) {
+            sql.append(i == 0 ? "?" : ",?");
+            params.add(ids.get(i));
+        }
+    }
+
+    @Override
+    public List<Map<String, Object>> similarQuestions(Long questionId, int limit) {
+        Question self = require(questionId);
+        // v1 确定性规则（指令 §10）：同 Primary Pattern → 同 Primary KP，难度 ±1，年份不同优先
+        List<Map<String, Object>> out = new ArrayList<>();
+        List<Map<String, Object>> selfPatterns = patternsOfQuestion(questionId);
+        Long primaryPattern =
+                selfPatterns.isEmpty() ? null : (Long) selfPatterns.get(0).get("patternId");
+        if (primaryPattern != null) {
+            out.addAll(similarBy(
+                    "SELECT DISTINCT q.id, p.year FROM qb_question q "
+                            + "JOIN tax_question_pattern_link l ON l.question_id = q.id AND l.pattern_id = ? AND l.is_primary = 1 "
+                            + "JOIN qb_paper_question pq ON pq.question_id = q.id JOIN qb_paper p ON p.id = pq.paper_id "
+                            + "WHERE q.id != ? AND q.origin='REAL_EXAM' AND q.publish_status='PUBLISHED' "
+                            + "AND q.difficulty BETWEEN ? AND ? ORDER BY p.year DESC, RAND() LIMIT ?",
+                    primaryPattern,
+                    questionId,
+                    difficultyOr(self, -1),
+                    difficultyOr(self, 1),
+                    limit));
+        }
+        if (out.size() < limit && self.getKpPrimaryId() != null) {
+            out.addAll(similarBy(
+                    "SELECT DISTINCT q.id, p.year FROM qb_question q "
+                            + "JOIN qb_question_kp k ON k.question_id = q.id AND k.kp_node_id = ? AND k.is_primary = 1 "
+                            + "JOIN qb_paper_question pq ON pq.question_id = q.id JOIN qb_paper p ON p.id = pq.paper_id "
+                            + "WHERE q.id != ? AND q.origin='REAL_EXAM' AND q.publish_status='PUBLISHED' "
+                            + "AND q.difficulty BETWEEN ? AND ? ORDER BY p.year DESC, RAND() LIMIT ?",
+                    self.getKpPrimaryId(),
+                    questionId,
+                    difficultyOr(self, -1),
+                    difficultyOr(self, 1),
+                    limit - out.size()));
+        }
+        // 去重（同题可能同时命中两路）
+        java.util.LinkedHashMap<Long, Map<String, Object>> uniq = new java.util.LinkedHashMap<>();
+        for (Map<String, Object> m : out) {
+            uniq.putIfAbsent((Long) m.get("id"), m);
+        }
+        return uniq.values().stream().limit(limit).toList();
+    }
+
+    private List<Map<String, Object>> similarBy(String sql, Object... params) {
+        return jdbc.queryForList(sql, params).stream()
+                .map(row -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("id", ((Number) row.get("id")).longValue());
+                    m.put("year", row.get("year") == null ? null : ((Number) row.get("year")).intValue());
+                    return m;
+                })
+                .toList();
+    }
+
+    private static int difficultyOr(Question q, int delta) {
+        return q.getDifficulty() == null ? Math.max(1, 3 + delta) : Math.min(5, Math.max(1, q.getDifficulty() + delta));
+    }
+
+    @Override
+    public List<Map<String, Object>> patternsOfQuestion(Long questionId) {
+        // 复合主键表（无 id 列）——JdbcTemplate 直查（参数绑定）
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT pattern_id, is_primary, confidence, verified FROM tax_question_pattern_link "
+                        + "WHERE question_id = ? ORDER BY is_primary DESC",
+                questionId);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (var row : rows) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("patternId", ((Number) row.get("pattern_id")).longValue());
+            Object primary = row.get("is_primary");
+            Object verified = row.get("verified");
+            m.put("isPrimary", primary instanceof Boolean b ? b : ((Number) primary).intValue() == 1);
+            m.put("confidence", row.get("confidence"));
+            m.put("verified", verified instanceof Boolean b2 ? b2 : ((Number) verified).intValue() == 1);
+            out.add(m);
+        }
+        return out;
     }
 
     private Question require(Long id) {

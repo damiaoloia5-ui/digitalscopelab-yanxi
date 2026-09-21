@@ -1060,6 +1060,111 @@ paths:
         '200':
           description: 收藏数组
 
+  # ---------------- Special Training（Phase 4：专项体系） ----------------
+  /api/v1/special/sessions:
+    post:
+      tags: [special]
+      operationId: createSpecialSession
+      summary: 专项会话创建（统一入口：nodeId=学科/章节/KP 子树展开；patternId=考法专练；Scheme Scope 数据驱动）
+      parameters:
+        - { name: schemeId, in: query, schema: { type: integer, format: int64 } }
+        - { name: nodeId, in: query, schema: { type: integer, format: int64 } }
+        - { name: patternId, in: query, schema: { type: integer, format: int64 } }
+        - { name: count, in: query, schema: { type: integer } }
+        - { name: order, in: query, schema: { type: string, enum: [ASC, RANDOM], default: ASC } }
+      responses:
+        '200':
+          description: 会话创建（复用 P3 引擎）
+        '400':
+          description: 范围内无可训练题（红线过滤后为空）
+  /api/v1/special/nodes/{nodeId}/stats:
+    get:
+      tags: [special]
+      operationId: nodeStats
+      summary: 节点统计（题量/已做/首次正确率+最近正确率双口径——§19）
+      parameters:
+        - { name: nodeId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 统计
+  /api/v1/special/patterns:
+    get:
+      tags: [special]
+      operationId: listPatterns
+      summary: 考法库（按节点祖先链；真实真题统计——不足时如实为空）
+      parameters:
+        - { name: nodeId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 考法数组
+  /api/v1/special/patterns/{id}:
+    get:
+      tags: [special]
+      operationId: patternDetail
+      summary: 考法详情（定义/统计/代表真题）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 详情
+        '404':
+          description: 不存在
+  /api/v1/special/questions/{id}/similar:
+    get:
+      tags: [special]
+      operationId: similarQuestions
+      summary: 相似真题 v1（同 Primary Pattern 优先 → KP 降级；难度±1；不含自身；去重）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: limit, in: query, schema: { type: integer, default: 5 } }
+      responses:
+        '200':
+          description: 相似题数组
+  /api/v1/special/schemes/{schemeId}/disciplines:
+    get:
+      tags: [special]
+      operationId: schemeDisciplines
+      summary: 方案学科列表（Scope 数据自然产生——数二无概率论入口）
+      parameters:
+        - { name: schemeId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 学科数组
+  /api/v1/admin/taxonomy/pattern-links:
+    post:
+      tags: [admin-taxonomy]
+      operationId: adminLinkPattern
+      summary: P4 考法关联治理（一题多 Pattern 唯一 Primary；新主自动降级旧主）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [questionId, patternId]
+              properties:
+                questionId: { type: integer, format: int64 }
+                patternId: { type: integer, format: int64 }
+                isPrimary: { type: boolean }
+                confidence: { type: number }
+                source: { type: string }
+      responses:
+        '200':
+          description: 已关联
+  /api/v1/admin/taxonomy/pattern-links:
+    delete:
+      tags: [admin-taxonomy]
+      operationId: adminUnlinkPattern
+      summary: 移除考法关联（复合主键 questionId+patternId）
+      parameters:
+        - { name: questionId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: patternId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已移除
+        '404':
+          description: 不存在
+
 components:
   securitySchemes:
     bearerAuth:

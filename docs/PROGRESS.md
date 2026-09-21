@@ -2,7 +2,7 @@
 
 > 本文件是《项目总体规划与开发计划书》（PROJECT_MASTER_PLAN.md，下称"计划书"）0.3 节强制流程的执行载体。
 > 规则：每个 Phase 结束必须更新本文件；每次重大设计变更（ADR）必须在此登记。
-> 当前状态：**Phase 2 已验收；Phase 3（训练核心引擎）开发完成待验收：Practice Domain 五表+会话/实例/作答/评分全链+真实题 E2E；见 Phase 3 开发记录。**
+> 当前状态：**Phase 3 已验收；Phase 4（专项训练体系）开发完成待验收：TD-013 修复+PracticeFilter+考法库+Similar v1+专项 E2E；见 Phase 4 开发记录。**
 
 ## 使用说明
 
@@ -19,7 +19,7 @@
 | D2 | OCR/版面/公式选型 Gate | ✅ 已完成（PASS·有条件） | 2026-09-20 | 2026-09-20 | 32页真题+465公式区域GT实测三引擎；路线锁定 Paddle+RapidOCR 交叉+原图兜底；Mathpix/Surya 分析见评测报告；benchmark 自测 12/12 |
 | 2 | 采集流水线 v1+审核质量门禁 | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：2017-408 + 2022-数一 全链 Source→Asset→Pipeline(12阶段)→75题候选→审核→HUMAN_VERIFIED；门禁 G24xx 全实证；TD-007 boundary F1: math 1.000 / 408 0.722 |
 | 3 | 训练核心引擎（Practice Domain） | 🔄 开发完成（收尾验证中） | 2026-09-21 | — | 真实 E2E：P2 产出 HUMAN_VERIFIED→PUBLISHED 题全链（登录→建会话→作答→交卷→评分→结果）；隔离401/幂等dedup实证；PracticeFlowIT 3/3 |
-| 4 | 专项训练体系 | 未开始 | — | — | |
+| 4 | 专项训练体系 | 🔄 开发完成（收尾中） | 2026-09-21 | — | TD-013 已修复（Jackson2→3 序列化）；PracticeFilter 统一模型+Selection+考法库+Similar v1；SpecialTrainingIT 全绿；408 E2E 全链（考法统计真题1/年份2017）+数二 Scope 数据验证（不含概率论） |
 | 5 | 随机训练+反记忆+组卷 | 未开始 | — | — | |
 | 6 | 错题系统+学习记录基础 | 未开始 | — | — | |
 | 7 | 公式与复杂内容高保真 | 未开始 | — | — | |
@@ -119,6 +119,25 @@
 **执行偏差说明**：无架构偏离。ai_review_task/ai_formula_candidate/ai_task 三表为 35 章之外新增（16.3/14.4/15.1 语义落地的载体，字段与现有表族一致），qb_formula 保持 P7 未提前建（候选存 ai_formula_candidate，P7 治理时迁移）。
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
+
+## Phase 4 开发记录（2026-09-21，待验收）
+
+**TD-013 修复（开工阻塞，指令 §1）**：根因=Jackson2 JsonNode 直接进响应 Map 被 SB4 运行时 Jackson3 序列化成 bean 元数据（nodeType/isArray…），JSON 树本体丢失。修复=PracticeSessionService detail()/questionAt() 的 snapshot+savedAnswer 全部经 plain()（convertValue→普通对象）。SnapshotSerializationTest 2 项：jsonNodeDirectIsBrokenUnderJackson3（根因证据）+ plainConversionRoundTripsEveryBlockType（六类块+options+explanation 往返一致）——入 check-all。
+
+**交付**：
+- **PracticeFilter 统一模型**（指令 §12）：QuestionApi.PracticeFilter record（schemeId/knowledgePointIds/patternIds/questionTypeIds/yearFrom-To/difficultyMin-Max/limit/order），selectByFilter 单入口 SQL（各维度 AND、ids 集合 OR、DISTINCT 去重、红线 REAL_EXAM+PUBLISHED、RAND() 随机序）
+- **TaxonomyQueryApi 扩展**：subtreeNodeIds（子树展开）/currentScopeRootIds（方案 scope 根）/breadcrumb（祖先链）
+- **SpecialTrainingService**（指令 §11）：任意层级入口→统一 filter→createFromIds 复用 P3 引擎；nodeStats 双口径统计（首次正确率=每题最早 attempt、最近正确率=最新 attempt——指令 §19）
+- **Pattern 治理**（§9）：PatternGovernanceService（linkPattern 唯一 Primary 自动降级旧主/unlinkPattern）+ AdminTaxonomyController pattern-links 端点；QuestionApi patternsOfQuestion（primary 先出）
+- **考法库**（§7-8）：PatternLibraryService（listByNode 按祖先链查 ACTIVE 考法、detail 含真实统计——真题数/年份列表/难度分布全部单 SQL 聚合防 N+1、representativeQuestions PUBLISHED 代表题）；SpecialTrainingController patterns 端点
+- **Similar v1**（§10）：QuestionApi.similarQuestions——同 Primary Pattern 优先→同 Primary KP 降级，难度±1，不含自身，LinkedHashMap 去重，无 Embedding
+- **专项 API**（7 端点）：special/sessions（统一入口）、special/nodes/{id}/stats（双口径）、special/patterns、special/patterns/{id}、special/questions/{id}/similar、special/schemes/{id}/disciplines（Scope 数据驱动学科列表）、admin pattern-links POST/DELETE——契约 63 路径 PASS
+- **Web 专项中心页**：/special（scheme 选择→学科列表含题量/已做/正确率→开始训练按钮）+ 首页入口
+- **测试**：SpecialTrainingIT 1 测试 6 断言组（Scope 数二无概率论数据驱动/Selection KP+年份+难度 AND/DISTINCT/Pattern 唯一 Primary/Similar Pattern 优先 KP 降级不返自身/统计双口径/AI_GENERATED 排除）；practice 模块累计 6 测试全绿
+
+**E2E（真实数据）**：408 链——408 scheme→数据结构学科→考法创建+挂题（Primary）→考法库统计（真题 1/年份[2017]/难度{3:1} 真实数据）→专项会话→作答→交卷（1.0/1.0 CORRECT）→结果→节点统计双口径（1/1/1.0/1.0）；数学二 Scope 验证——scope 数据=线性代数+高数 6 章、不含概率论子树（数据驱动非代码隐藏）；AI_GENERATED 题不进入真题专项（IT 断言）。
+
+**执行偏差**：pattern 端点挂在已有 AdminTaxonomyController（非新 controller）；web 做题页双份渲染器收敛（TD-015）因 Next transpilePackages 配置复杂度留 P5 初。
 
 ## Phase 3 开发记录（2026-09-21，待验收）
 

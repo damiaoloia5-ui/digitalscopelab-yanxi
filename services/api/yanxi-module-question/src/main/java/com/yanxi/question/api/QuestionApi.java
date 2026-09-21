@@ -41,4 +41,29 @@ public interface QuestionApi {
 
     /** 用户侧可见题目 ID 候选（红线过滤 REAL_EXAM+PUBLISHED；训练抽题入口）。 */
     List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, int limit);
+
+    /**
+     * P4 统一筛选（PracticeFilter 语义：各维度 AND；ids 集合内 OR）。
+     * 红线：仅 REAL_EXAM+PUBLISHED；SELECT DISTINCT（同题多来源证据不重复）。
+     */
+    List<Long> selectByFilter(PracticeFilter filter);
+
+    /** P4 统一筛选模型（指令 §12：字段 AND 语义，未来模式只换参数不换 SQL）。 */
+    record PracticeFilter(
+            Long schemeId,
+            List<Long> knowledgePointIds,
+            List<Long> patternIds,
+            List<Long> questionTypeIds,
+            Integer yearFrom,
+            Integer yearTo,
+            Integer difficultyMin,
+            Integer difficultyMax,
+            Integer limit,
+            String order) {}
+
+    /** P4 相似真题 v1：同 Primary Pattern 优先 → 同 Primary KP 降级（无 Embedding）。 */
+    List<Map<String, Object>> similarQuestions(Long questionId, int limit);
+
+    /** 题目挂载的考法（primary 先出）。 */
+    List<Map<String, Object>> patternsOfQuestion(Long questionId);
 }

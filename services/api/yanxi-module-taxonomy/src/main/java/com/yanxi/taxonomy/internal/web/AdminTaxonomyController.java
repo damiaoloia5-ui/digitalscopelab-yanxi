@@ -1,7 +1,9 @@
 package com.yanxi.taxonomy.internal.web;
 
 import java.util.List;
+import java.util.Map;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,11 +44,17 @@ public class AdminTaxonomyController {
 
     private final PatternService patternService;
 
+    private final com.yanxi.taxonomy.internal.service.PatternGovernanceService patternGovernance;
+
     public AdminTaxonomyController(
-            TaxonomyAdminService adminService, KnowledgeTreeService treeService, PatternService patternService) {
+            TaxonomyAdminService adminService,
+            KnowledgeTreeService treeService,
+            PatternService patternService,
+            com.yanxi.taxonomy.internal.service.PatternGovernanceService patternGovernance) {
         this.adminService = adminService;
         this.treeService = treeService;
         this.patternService = patternService;
+        this.patternGovernance = patternGovernance;
     }
 
     // ---------- 考试 ----------
@@ -224,6 +232,41 @@ public class AdminTaxonomyController {
     public Result<PatternResponse> updatePattern(
             @PathVariable Long id, @Valid @RequestBody PatternUpsertRequest request) {
         return Result.ok(patternService.toResponse(patternService.update(id, request)));
+    }
+
+    // ---------- P4 Pattern Link 治理（指令 §9） ----------
+
+    @org.springframework.web.bind.annotation.PostMapping("/pattern-links")
+    public Result<Map<String, Object>> linkPattern(
+            Authentication auth, @org.springframework.web.bind.annotation.RequestBody PatternLinkRequest request) {
+        return Result.ok(patternGovernance.linkPattern(
+                operator(auth),
+                new com.yanxi.taxonomy.internal.service.PatternGovernanceService.LinkRequest(
+                        request.questionId(),
+                        request.patternId(),
+                        request.isPrimary(),
+                        request.confidence(),
+                        request.source())));
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/pattern-links")
+    public Result<Void> unlinkPattern(
+            Authentication auth,
+            @org.springframework.web.bind.annotation.RequestParam Long questionId,
+            @org.springframework.web.bind.annotation.RequestParam Long patternId) {
+        patternGovernance.unlinkPattern(operator(auth), questionId, patternId);
+        return Result.ok(null);
+    }
+
+    public record PatternLinkRequest(
+            Long questionId, Long patternId, Boolean isPrimary, Double confidence, String source) {}
+
+    private Long operator(Authentication auth) {
+        Object principal = auth.getPrincipal();
+        if (principal instanceof Number n) {
+            return n.longValue();
+        }
+        return Long.valueOf(String.valueOf(principal));
     }
 
     private NodeResponse toFlatNode(KnowledgeNode node) {
