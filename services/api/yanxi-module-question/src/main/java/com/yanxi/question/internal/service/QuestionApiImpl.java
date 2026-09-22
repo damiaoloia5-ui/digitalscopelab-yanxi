@@ -158,14 +158,21 @@ public class QuestionApiImpl implements QuestionApi {
         }
         questions.sort(java.util.Comparator.comparingInt(q -> order.getOrDefault(q.getId(), Integer.MAX_VALUE)));
         List<Map<String, Object>> out = new ArrayList<>();
+        // P7（15.4）：SUSPECT/FAILED 公式 → latex 块注入 fallbackFormulaId（前端内嵌原图）
+        Map<Long, Map<String, Long>> fallbacks =
+                formulaFallbacks(questions.stream().map(Question::getId).toList());
         for (Question q : questions) {
             QuestionContent c = contentMapper.selectById(q.getId());
             Map<String, Object> m = coreMap(q);
-            m.put("contentBlocks", plain(readJson(c == null ? null : c.getContentBlocks())));
-            m.put("options", plain(readJson(c == null ? null : c.getOptions())));
+            Map<String, Long> fb = fallbacks.getOrDefault(q.getId(), Map.of());
+            m.put("contentBlocks", withFormulaFallback(plain(readJson(c == null ? null : c.getContentBlocks())), fb));
+            m.put("options", withFormulaFallback(plain(readJson(c == null ? null : c.getOptions())), fb));
             m.put("answer", plain(readJson(c == null ? null : c.getAnswer())));
             m.put("optionShuffleAllowed", q.getOptionShuffleAllowed());
             m.put("shuffleRule", plain(readJson(q.getShuffleRule())));
+            m.put(
+                    "explanationBlocks",
+                    withFormulaFallback(plain(readJson(c == null ? null : c.getExplanationBlocks())), fb));
             out.add(m);
         }
         return out;
@@ -355,6 +362,56 @@ public class QuestionApiImpl implements QuestionApi {
             throw new ApiException(ErrorCode.NOT_FOUND, "题目不存在：" + id);
         }
         return q;
+    }
+
+    @Override
+    public Map<Long, Map<String, Long>> formulaFallbacks(List<Long> questionIds) {
+        if (questionIds.isEmpty()) {
+            return Map.of();
+        }
+        String in = String.join(",", java.util.Collections.nCopies(questionIds.size(), "?"));
+        List<Object> params = new java.util.ArrayList<>(questionIds);
+        params.add("SUSPECT");
+        params.add("FAILED");
+        Map<Long, Map<String, Long>> out = new java.util.HashMap<>();
+        try {
+            for (Map<String, Object> r : jdbc.queryForList(
+                    "SELECT question_id, id, latex FROM qb_formula WHERE question_id IN (" + in + ") "
+                            + "AND status IN (?, ?)",
+                    params.toArray())) {
+                Long qid = ((Number) r.get("question_id")).longValue();
+                String latex = String.valueOf(r.get("latex"));
+                if (latex != null && !latex.isBlank()) {
+                    out.computeIfAbsent(qid, k -> new java.util.HashMap<>())
+                            .putIfAbsent(latex, ((Number) r.get("id")).longValue());
+                }
+            }
+        } catch (org.springframework.dao.DataAccessException e) {
+            // 表未建（低配环境）不阻断题目输出——治理链部署后自然生效
+            return Map.of();
+        }
+        return out;
+    }
+
+    /** 递归为 latex 块（含 options/groups 内嵌块）注入 fallbackFormulaId。 */
+    @SuppressWarnings("unchecked")
+    private Object withFormulaFallback(Object blocks, Map<String, Long> fb) {
+        if (fb.isEmpty() || !(blocks instanceof List<?> list)) {
+            return blocks;
+        }
+        for (Object o : list) {
+            if (o instanceof Map<?, ?> m && "latex".equals(m.get("type"))) {
+                Object latex = m.get("latex");
+                Long fid = latex == null ? null : fb.get(String.valueOf(latex));
+                if (fid != null) {
+                    ((Map<String, Object>) m).put("fallbackFormulaId", fid);
+                }
+            } else if (o instanceof Map<?, ?> m && m.get("blocks") instanceof List<?> inner) {
+                // group 块（blocks 子数组）与 options（key + blocks）两种容器
+                withFormulaFallback(inner, fb);
+            }
+        }
+        return blocks;
     }
 
     private Map<String, Object> coreMap(Question q) {

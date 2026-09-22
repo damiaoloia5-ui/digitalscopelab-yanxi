@@ -120,6 +120,30 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 7 开发记录（2026-09-22，待验收）
+
+**计划书重读**：48(P7)/15.1-15.5（公式管线/降级红线/408 图示）/44.6-44.7（公式保真与还原测试）/45.2（公式识别 ≥90% 门槛）+ PROGRESS/TECH_DEBT/ADR-0002。前置确认：P6 Gate ✅（b117010）。
+
+**范围决策（重要披露）**：15.1 的「视觉模型比对」依赖多模态模型 = D1 延迟决策域（P8 前置）；P7 以**信号分层 + 人工抽检**兑现人机协同（ADR-0002 路线）：A=KaTeX 服务端可渲染（管线已验）、B=raw/normalized 3-gram Jaccard、C=引擎置信，conf=0.5A+0.3B+0.2C；KaTeX 失败→FAILED（15.4 红线：原图兜底）、≥0.90→AUTO VALIDATED、0.55-0.90→SUSPECT（人工抽检队列）、HUMAN 裁决永不被 AUTO 覆盖。像素级视觉比对登记 TD-021（P8 Gateway 随渲染服务一起）。
+
+**交付**：
+- **V710（question 迁移，真库 flyway 回放）**：qb_formula——15.1 四件套（latex/mathml 可延迟/source_image_key/ocr_raw）+ status VALIDATED/SUSPECT/FAILED + confidence + signals JSON（可解释）+ verdict_source AUTO/HUMAN + candidate UQ 溯源
+- **FormulaGovernanceService（ingest）**：governAll（幂等批量初判）/verdict（HUMAN 覆盖+候选状态回写 FAILED→FALLBACK_IMAGE）/list（SUSPECT 优先低置信靠前）/report（VALIDATED 比例+按题分布——48.P7 验收口径）/fallbacksByQuestion
+- **降级注入双路径（15.4）**：① getPracticeData（新会话快照）② questionAt 实时（治理状态是质量信息非内容——历史快照内容固化，降级标记随治理结果变化）；QuestionApi.formulaFallbacks 跨模块暴露；latex 块注入 fallbackFormulaId（contentBlocks/options/explanationBlocks/group 递归）
+- **签名端点**：GET /questions/{qid}/attachments（原题截图视图，kind 白名单+键服务端解析）/ GET /questions/{qid}/formula-image/{fid}（SUSPECT/FAILED 内嵌原图，归属校验）；POST /admin/questions/{qid}/attachments（15.5 REDRAWN 上传：sha256 键+10MB+仅图片）
+- **ui 包**：Latex 组件 fallbackUrl 原图优先渲染（KaTeX 失败保留原文不变）+ htmlCache 2000 条 FIFO 渲染缓存（性能）+ FormulaZoom 点击放大（全屏遮罩/滚轮缩放 0.5-4x/ESC）；BlockRenderer fontSize/lineHeight 偏好
+- **web 做题页**：阅读设置工具栏（现代排版/原题截图切换 + 字号 12-24px + 行距 1.3-2.4，localStorage 全局 + storage 事件同步）；原题视图渲染 ORIGINAL_CROP 图列（页码角标）；formulaImageUrls 预取注入
+- **admin 公式治理台**：统计卡（总量/VALIDATED 比例）+ 批量治理按钮 + 列表（raw/KaTeX 详情 tooltip）+ 三键裁决 + 已发布题公式状态表 + REDRAWN 上传卡片
+- **金集 203 条（44.6）**：13 类构造全覆盖（上下标/分式/根式/极限/积分含重积分/求和/连乘/矩阵/行列式/cases/向量/希腊/多层定界+特殊符号），4 测试全绿：数量与覆盖/KaTeX 全量渲染+确定性/视觉 hash 快照（KaTeX 版本变化显式暴露）/空白归一化不变性；快照文件入库
+- **还原校验（44.7）**：eval/paper_fidelity.py——已发布卷（publishedCount>0）题目数/题号连续/分值合计/溯源三件套；未发布卷全量报告（发现金集种子卷 8002/8003 题号不连续——内容运营修复，登记 TD-022）
+- **渲染性能（48.P7 LCP 代理）**：perf_50.mjs——50 金集公式冷渲染 12ms（阈值 400ms）/缓存后 0ms（阈值 20ms）；真实 LCP 需浏览器端到端（P11 Windows 端验收，登记 TD-023）
+- **FormulaGovernanceIT（Testcontainers）1/1**：三类候选信号判定（高置信 VALIDATED/漂移 SUSPECT/KaTeX 失败 FAILED+signals 断言）→ HUMAN 覆盖且后续 governAll 不动 → verdict 回写候选 → questionApi.formulaFallbacks 注入断言 → 非法状态拒绝
+- **契约**：+7 端点（admin formula 4 + attachments 3）→ 85 路径 108 操作
+
+**E2E（真实 boot+MySQL+MinIO，7 步全过）**：REVIEWER 提升 → governAll 93 真实候选（92 VALIDATED+漂移样例 SUSPECT）→ 报告 0.989 比例 → HUMAN 裁决 → PUBLISHED 题注入 latex 块+SUSPECT 候选 → questionAt 视图 fallbackFormulaId（含 questionId 字段新增）→ formula-image presign（MinIO 签名 URL 真实生成）+ 他题 404 → attachments 真实 ORIGINAL_CROP 签名。治理数据恢复原状（E2E 注入块/候选清理，题目内容 3 块复原）
+
+**执行偏差**：视觉比对以信号分层替代（见范围决策，TD-021）；MathML 延迟生成（15.1 允许）；qb_formula 建在 question 迁移目录但治理服务在 ingest（表族归属 question 域、写入方 ingest——与 qb_attachment 同模式）。
+
 ## Phase 6 开发记录（2026-09-22，待验收）
 
 **计划书重读**：48(P6)/20（错题系统与 SM-2）/21（掌握度规则版边界）/17.I-J-M（错题重练/薄弱点/收藏）/35.5（DDL）/36.2（WRONGBOOK+PROFILE API 组）+ PROGRESS/TECH_DEBT/ADR-0001/0002。前置确认：P5 Gate ✅（dd88b70，check-all ALL GREEN）。

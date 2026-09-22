@@ -1375,6 +1375,94 @@ paths:
         '200':
           description: 模考会话摘要数组
 
+  # ---------------- Formula Governance（Phase 7：公式高保真 15.1/15.4） ----------------
+  /api/v1/admin/formula:
+    get:
+      tags: [admin-question]
+      operationId: listFormulas
+      summary: 公式治理列表（SUSPECT 优先+低置信靠前；含候选 raw/KaTeX 校验信息）
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [VALIDATED, SUSPECT, FAILED] } }
+        - { name: page, in: query, default: 1, schema: { type: integer, minimum: 1 } }
+        - { name: size, in: query, default: 20, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: 公式治理数组（latex/status/confidence/signals/verdict_source）
+  /api/v1/admin/formula/govern:
+    post:
+      tags: [admin-question]
+      operationId: governFormulas
+      summary: 批量治理（存量候选信号初判：KaTeX 可渲染+raw/normalized 相似+引擎置信 → VALIDATED/SUSPECT/FAILED；HUMAN 裁决不被覆盖）
+      responses:
+        '200':
+          description: 扫描/新建/更新/判定分布
+  /api/v1/admin/formula/{id}/verdict:
+    post:
+      tags: [admin-question]
+      operationId: formulaVerdict
+      summary: 人工裁决（VALIDATED/SUSPECT/FAILED；覆盖 AUTO；FAILED 回写候选 FALLBACK_IMAGE）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: status, in: query, required: true, schema: { type: string, enum: [VALIDATED, SUSPECT, FAILED] } }
+      responses:
+        '200':
+          description: 裁决结果
+        '404':
+          description: 公式不存在
+  /api/v1/admin/formula/report:
+    get:
+      tags: [admin-question]
+      operationId: formulaReport
+      summary: VALIDATED 比例报告（48.P7 验收：已发布题公式状态分布）
+      responses:
+        '200':
+          description: 总量/比例/按状态/按已发布题
+  /api/v1/admin/questions/{questionId}/attachments:
+    post:
+      tags: [admin-question]
+      operationId: uploadAttachment
+      summary: 附件上传（15.5 REDRAWN 人工重绘主路径；键服务端 sha256 派生；10MB/仅图片）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: kind, in: query, required: true, schema: { type: string, enum: [STEM, SUB_STEM, OPTION, REDRAWN] } }
+        - { name: sourcePage, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: 附件 ID 与存储键
+        '404':
+          description: 题目不存在
+  /api/v1/questions/{questionId}/attachments:
+    get:
+      tags: [practice]
+      operationId: questionAttachments
+      summary: 原题视图附件（15.4 现代排版/原题截图切换）：短时签名 URL（键服务端解析）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: kind, in: query, schema: { type: string, enum: [STEM, SUB_STEM, OPTION, ORIGINAL_CROP, REDRAWN] } }
+      responses:
+        '200':
+          description: 附件数组（kind/url/sourcePage）
+  /api/v1/questions/{questionId}/formula-image/{formulaId}:
+    get:
+      tags: [practice]
+      operationId: formulaFallbackImage
+      summary: SUSPECT/FAILED 公式内嵌原图（15.4 红线：不硬转文本）；formulaId 必须归属该题
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: formulaId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 签名 URL 与状态
+        '404':
+          description: 公式不存在或不属于该题
+
 components:
   securitySchemes:
     bearerAuth:

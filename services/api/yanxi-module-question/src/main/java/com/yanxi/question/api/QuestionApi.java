@@ -48,6 +48,9 @@ public interface QuestionApi {
      */
     List<Long> selectByFilter(PracticeFilter filter);
 
+    /** P7（15.4）：SUSPECT/FAILED 公式降级键 questionId → (latex → formulaId)。 */
+    java.util.Map<Long, java.util.Map<String, Long>> formulaFallbacks(java.util.List<Long> questionIds);
+
     /** P4 统一筛选模型（指令 §12：字段 AND 语义，未来模式只换参数不换 SQL）。 */
     record PracticeFilter(
             Long schemeId,

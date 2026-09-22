@@ -302,13 +302,48 @@ public class PracticeSessionService {
                 .last("LIMIT 1"));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("instanceId", ins.getId());
+        m.put("questionId", ins.getQuestionId());
         m.put("displayOrder", ins.getDisplayOrder());
         m.put("scoreWeight", ins.getScoreWeight());
         m.put("optionPermutation", ins.getOptionPermutation());
         m.put("status", ins.getStatus());
-        m.put("snapshot", plain(readTree(ins.getSnapshot())));
+        m.put("snapshot", withLiveFormulaFallback(ins.getQuestionId(), plain(readTree(ins.getSnapshot()))));
         m.put("savedAnswer", finalEvent == null ? null : plain(readTree(finalEvent.getUserAnswer())));
         return m;
+    }
+
+    /** P7（15.4）：治理状态实时注入视图（快照固化内容，降级标记随治理结果变化）。 */
+    private Object withLiveFormulaFallback(Long questionId, Object snapshot) {
+        try {
+            Map<String, Long> fb =
+                    questionApi.formulaFallbacks(List.of(questionId)).getOrDefault(questionId, Map.of());
+            if (!fb.isEmpty() && snapshot instanceof Map<?, ?> m) {
+                injectFallback(m.get("contentBlocks"), fb);
+                injectFallback(m.get("options"), fb);
+                injectFallback(m.get("explanationBlocks"), fb);
+            }
+        } catch (Exception ignored) {
+            // 治理链未部署环境不阻断做题
+        }
+        return snapshot;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void injectFallback(Object blocks, Map<String, Long> fb) {
+        if (!(blocks instanceof List<?> list)) {
+            return;
+        }
+        for (Object o : list) {
+            if (o instanceof Map<?, ?> m) {
+                if ("latex".equals(m.get("type")) && m.get("latex") != null) {
+                    Long fid = fb.get(String.valueOf(m.get("latex")));
+                    if (fid != null) {
+                        ((Map<String, Object>) m).put("fallbackFormulaId", fid);
+                    }
+                }
+                injectFallback(m.get("blocks"), fb);
+            }
+        }
     }
 
     // ---------- 生命周期 ----------

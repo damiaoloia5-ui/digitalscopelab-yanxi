@@ -27,3 +27,6 @@
 | TD-018 | P6 quality 映射为三态（CORRECT→4/PARTIAL→3/WRONG→1），20.3 的 q=5（独立做对且耗时<期望×0.8）/q=0（连错≥2 已在 upsertWrong 强制）/q=2（看解析自评懂了）细分未接 | P6 | 复习调度精度（高/Q 低/Q 未区分；连错强制 0 已实现） | expectedSeconds 已在 qb_question（快照携带）——按 dwellMs 与期望比决定 4/5；"看解析懂了"自评入口随 P8 学习解释接 | P8 | 未偿还 |
 | TD-019 | SM-2 梯度/EF/阈值常量在 Sm2.java（20.3 要求"系统配置后台可调"）；op_config 表已建仅用于每日上限/默认题数 | P6 | 参数调优需发版 | Sm2 参数从 op_config 读取（启动缓存+刷新钩子）+ P14 运营后台编辑页 | P10 校准前 | 未偿还 |
 | TD-020 | 错题重练会话为 WRONGBOOK/FAVORITE/WEAKNESS 三 mode 值入 pr_session.mode（计划书 mode 枚举未列）；模考历史用 config_snapshot $.mode=MOCK 判别 | P6 | mode 语义分散（列+config 双处） | 统一 mode 目录常量类 + 文档化（或 mode 细化迁移） | P10/P14 报表前 | 未偿还 |
+| TD-021 | 公式视觉比对为信号分层（KaTeX 可渲染+raw/normalized 相似+引擎置信），15.1 的多模态模型比对未实现 | P7 | VALIDATED 判定置信弱于视觉比对（当前 AUTO 阈值 0.90 收紧 + SUSPECT 人工兜底） | P8 Gateway 接多模态模型（D1 决策后）+ KaTeX 渲染位图化（headless）做像素级 SSIM；qb_formula.signals 已留扩展位 | P8 D1 后 | 未偿还 |
+| TD-022 | 金集种子卷题号不连续（8002/8003，44.7 校验发现：sort_order 缺号）；P2 候选批量审核（TD-016 关联）未推进——内容运营线 | P7 | 未发布卷不影响用户，但数据质量债 | 种子 SQL 修正迁移 + 候选批量审核 | P8 前内容运营窗口 | 未偿还 |
+| TD-023 | LCP 为代理指标（node 侧 50 公式渲染 12ms），真实浏览器 LCP<1.5s 未端到端验证 | P7 | 验收口径弱于计划书 | P11 Windows 端（WebView2/浏览器）lighthouse 实测 | P11 | 未偿还 |

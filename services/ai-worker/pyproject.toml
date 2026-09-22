@@ -44,5 +44,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# 公式金集为数据文件（单条矩阵/行列式 LaTeX 天然超长）
+"eval/formula_golden.py" = ["E501"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

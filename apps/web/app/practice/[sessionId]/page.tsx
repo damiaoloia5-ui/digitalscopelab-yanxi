@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { http } from '../../../lib/api';
 import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
+import { loadPrefs, savePrefs, type ReadingPrefs } from '../../../lib/prefs';
+
+interface Attachment { id: number; kind: string; url: string; sourcePage: number | null; }
 
 /**
  * 统一做题页（P3，26.1 /practice/[sessionId]）：
@@ -13,6 +16,7 @@ import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
 
 interface QuestionView {
   instanceId: number;
+  questionId: number;
   displayOrder: number;
   scoreWeight: number;
   status: string;
@@ -39,8 +43,18 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   const [answer, setAnswer] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [error, setError] = useState('');
+  const [prefs, setPrefs] = useState<ReadingPrefs | null>(null);
+  const [formulaUrls, setFormulaUrls] = useState<Record<number, string>>({});
+  const [originals, setOriginals] = useState<Attachment[]>([]);
   const enterAt = useRef<number>(Date.now());
   const dirty = useRef(false);
+
+  useEffect(() => {
+    setPrefs(loadPrefs());
+    const onStorage = () => setPrefs(loadPrefs());
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     params.then((p) => setSessionId(Number(p.sessionId)));
@@ -62,6 +76,30 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
       dirty.current = false;
       enterAt.current = Date.now();
       setError('');
+      // P7：SUSPECT/FAILED 公式原图预取（15.4 内嵌） + 原题截图附件
+      const fids = collectFallbackIds(view.snapshot);
+      if (view.questionId && fids.length > 0) {
+        Promise.all(
+          fids.map(async (fid) => {
+            try {
+              const r = await http.get<{ url: string }>(
+                `/api/v1/questions/${view.questionId}/formula-image/${fid}`);
+              return [fid, r.url] as const;
+            } catch {
+              return null;
+            }
+          }),
+        ).then((pairs) => {
+          setFormulaUrls(Object.fromEntries(pairs.filter((x): x is [number, string] => x !== null)));
+        });
+      } else {
+        setFormulaUrls({});
+      }
+      if (view.questionId) {
+        http.get<Attachment[]>(`/api/v1/questions/${view.questionId}/attachments?kind=ORIGINAL_CROP`)
+          .then(setOriginals)
+          .catch(() => setOriginals([]));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : '加载失败');
     }
@@ -126,14 +164,66 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   return (
     <main style={{ display: 'flex', gap: 16, padding: 16, maxWidth: 1100, margin: '0 auto' }}>
       <section style={{ flex: 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <strong>
             第 {q.displayOrder} 题（{q.scoreWeight} 分）
           </strong>
           <span>{saveState === 'saving' ? '保存中…' : saveState === 'saved' ? '已保存' : ''}</span>
         </div>
         {error && <p style={{ color: '#cf1322' }}>{error}</p>}
-        <BlockRenderer blocks={(q.snapshot.contentBlocks ?? []) as ContentBlock[]} />
+        {prefs && (
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #f0f0f0' }} role="toolbar" aria-label="阅读设置">
+            <button
+              aria-pressed={prefs.viewMode === 'modern'}
+              onClick={() => setPrefs(updatePrefs(prefs, { viewMode: 'modern' }))}
+            >
+              现代排版
+            </button>
+            <button
+              aria-pressed={prefs.viewMode === 'original'}
+              onClick={() => setPrefs(updatePrefs(prefs, { viewMode: 'original' }))}
+            >
+              原题截图
+            </button>
+            <label style={{ marginLeft: 'auto', fontSize: 12 }}>
+              字号
+              <input
+                type="range" min={12} max={24} step={1} value={prefs.fontSize}
+                aria-label="字号"
+                onChange={(e) => setPrefs(updatePrefs(prefs, { fontSize: Number(e.target.value) }))}
+              />
+              {prefs.fontSize}px
+            </label>
+            <label style={{ fontSize: 12 }}>
+              行距
+              <input
+                type="range" min={1.3} max={2.4} step={0.1} value={prefs.lineHeight}
+                aria-label="行距"
+                onChange={(e) => setPrefs(updatePrefs(prefs, { lineHeight: Number(e.target.value) }))}
+              />
+              {prefs.lineHeight.toFixed(1)}
+            </label>
+          </div>
+        )}
+        {prefs?.viewMode === 'original' ? (
+          <section aria-label="原题截图" style={{ padding: '12px 0' }}>
+            {originals.length === 0 ? (
+              <p>该题没有原始试卷截图（可能为人工录入题）。</p>
+            ) : (
+              originals.map((a) => (
+                <figure key={a.id} style={{ margin: '8px 0' }}>
+                  <img src={a.url} alt="原题截图" style={{ maxWidth: '100%', border: '1px solid #eee' }} />
+                  {a.sourcePage != null && <figcaption style={{ fontSize: 12, color: '#888' }}>原卷第 {a.sourcePage} 页</figcaption>}
+                </figure>
+              ))
+            )}
+          </section>
+        ) : (
+          <BlockRenderer
+            blocks={(q.snapshot.contentBlocks ?? []) as ContentBlock[]}
+            config={{ formulaImageUrls: formulaUrls, fontSize: prefs?.fontSize, lineHeight: prefs?.lineHeight }}
+          />
+        )}
         {q.snapshot.options && (
           <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
             {q.snapshot.options.map((opt) => (
@@ -186,4 +276,30 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
       </aside>
     </main>
   );
+}
+
+function collectFallbackIds(snapshot: QuestionView['snapshot'] | undefined): number[] {
+  const out = new Set<number>();
+  function walk(blocks: unknown): void {
+    if (Array.isArray(blocks)) {
+      for (const b of blocks) {
+        if (b && typeof b === 'object') {
+          const m = b as Record<string, unknown>;
+          if (m.type === 'latex' && typeof m.fallbackFormulaId === 'number') out.add(m.fallbackFormulaId);
+          walk(m.blocks);
+        }
+      }
+    }
+  }
+  if (snapshot) {
+    walk(snapshot.contentBlocks);
+    walk(snapshot.options);
+  }
+  return [...out];
+}
+
+function updatePrefs(prev: ReadingPrefs, patch: Partial<ReadingPrefs>): ReadingPrefs {
+  const next = { ...prev, ...patch };
+  savePrefs(next);
+  return next;
 }

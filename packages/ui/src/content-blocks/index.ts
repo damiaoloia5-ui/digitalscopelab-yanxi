@@ -6,7 +6,7 @@
 
 export type ContentBlock =
   | { type: 'text'; text: string }
-  | { type: 'latex'; latex: string }
+  | { type: 'latex'; latex: string; fallbackFormulaId?: number }
   | { type: 'image'; storageKey: string; width?: number; height?: number; alt?: string }
   | { type: 'table'; header: string[]; rows: string[][] }
   | { type: 'code'; lang?: string; code: string }
@@ -15,7 +15,13 @@ export type ContentBlock =
 export type RenderConfig = {
   /** 图片签名 URL 解析器（各端注入：Web=API 签名端点；PC=本地缓存键）。 */
   resolveImageUrl?: (storageKey: string) => string;
+  /** P7 公式降级原图（15.4）：formulaId → 短时签名 URL（页面层批量预取后注入）。 */
+  formulaImageUrls?: Record<number, string>;
+  /** P7 字号/行距（用户偏好）：默认 16px/1.7。 */
+  fontSize?: number;
+  lineHeight?: number;
 };
 
 export { BlockRenderer } from './BlockRenderer';
 export { Latex } from './Latex';
+export { FormulaZoom } from './FormulaZoom';

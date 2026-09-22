@@ -7,7 +7,13 @@ import { Latex } from './Latex';
  */
 export function BlockRenderer({ blocks, config }: { blocks: ContentBlock[]; config?: RenderConfig }) {
   return (
-    <div className="yx-blocks">
+    <div
+      className="yx-blocks"
+      style={{
+        fontSize: config?.fontSize ? `${config.fontSize}px` : undefined,
+        lineHeight: config?.lineHeight,
+      }}
+    >
       {blocks.map((b, i) => (
         <BlockView key={i} block={b} config={config} />
       ))}
@@ -22,7 +28,14 @@ function BlockView({ block, config }: { block: ContentBlock; config?: RenderConf
     case 'latex':
       return (
         <div className="yx-block yx-latex-block">
-          <Latex latex={block.latex} />
+          <Latex
+            latex={block.latex}
+            fallbackUrl={
+              block.fallbackFormulaId != null && config?.formulaImageUrls
+                ? config.formulaImageUrls[block.fallbackFormulaId]
+                : undefined
+            }
+          />
         </div>
       );
     case 'image':
