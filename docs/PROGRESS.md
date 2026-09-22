@@ -120,6 +120,24 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 8 开发记录（2026-09-22，部分完成 → 命中停止条件暂停）
+
+**停止原因（用户自动模式指令 §停止条件）**：P8 前置依赖 D1（LLM 厂商与模型路由组合，54 章）——D1 的评测驱动决策需要真实 API 调用（各家结构化输出稳定性/公式理解/价格实测对比）= 外部账号/密钥/付费服务。按指令执行「接口+Mock 后停止」：不购买、不注册、不使用未知密钥。D3（向量库选型）同因阻塞（Embedding 需真实模型）。
+
+**已完成（D1 无关部分，全部零外呼）**：
+- **V720（ingest 迁移，真库验证）**：ai_model_route（purpose UQ/provider/model/温度/预算/缓存TTL/降级链）、ai_call_log（OK/CACHE_HIT/SCHEMA_INVALID/PROVIDER_ERROR/FALLBACK 全状态账本 + purpose/user 双索引）、prompt_template（purpose+version UQ，23.5 版本化）
+- **Gateway 实现（app/gateway/）**：
+  - router.py：RouteDecision + 内存默认路由（8 用途白名单 23.2 全量 MOCK）+ DbRouteRepository（ai_model_route 表读取，缺表回落默认不阻断）
+  - providers.py：注册制适配器——MockProvider（确定性输出+JSON Schema 遵从生成器+16 维确定性向量）；OpenAICompatProvider（OpenAI 兼容协议=智谱/通义/DeepSeek/vLLM 通用；**endpoint 仅 https + 私网/环回 IP 解析阻断（SSRF 边界）+ 自托管需显式 YANXI_LLM_ALLOW_PRIVATE=1**；密钥仅环境变量，未配置不可用）
+  - gateway.py：DefaultAIModelGateway——路由（白名单外拒绝）→ 预算熔断（BudgetExceeded 日累计 vs daily_budget_cents）→ request_hash 幂等缓存（TTL>0 用途命中直接返回+CACHE_HIT 日志零成本）→ Provider 调用 → 最小 Schema 校验（required/类型/枚举）失败带错误重试 ≤2 → 降级链（fallback_provider → 显式失败不静默）；全部调用落 LogRepository
+  - 依赖注入设计：路由/日志/缓存三接口可替换（生产 MySQL/Redis，测试内存）——Gateway 逻辑零外部依赖可测
+- **测试 6/6（48.P8 四类行为全覆盖）**：路由白名单与默认/mock Schema 遵从与缓存命中（OK×1+CACHE_HIT×1+TTL=0 不缓存）/预算熔断（BudgetExceeded.budget_cents 断言）/降级链（BrokenProvider 3 次重试→FALLBACK→mock；无 fallback 重试耗尽显式失败）/embed 确定性/OpenAICompat 未配置+非 https 拒绝
+- Python 全量 26 测试 + ruff clean
+
+**未开始（全部阻塞于 D1/D3，需用户提供决策与密钥）**：真实厂商适配验证、知识点/考法 AI 初标、相似题 Embedding+聚类（D3）、解析辅助起草、学习解释按钮、错题标签建议、变式题生成（Flag）、成本看板真实数据、评测报告（45 章门槛需真实模型跑评测集）。
+
+**恢复路径**：用户提供 ①厂商选择或自托管 vLLM 端点 ②API key（环境变量注入）→ 改 ai_model_route 表 provider=openai-compat + 真实 model → 跑评测集出 D1 报告（ADR）→ 继续 P8 剩余范围。
+
 ## Phase 7 开发记录（2026-09-22，待验收）
 
 **计划书重读**：48(P7)/15.1-15.5（公式管线/降级红线/408 图示）/44.6-44.7（公式保真与还原测试）/45.2（公式识别 ≥90% 门槛）+ PROGRESS/TECH_DEBT/ADR-0002。前置确认：P6 Gate ✅（b117010）。

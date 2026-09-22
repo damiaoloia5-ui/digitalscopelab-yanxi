@@ -1,10 +1,10 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-09-22T02:41:33.040Z",
+  "recordedAt": "2026-09-22T02:51:16.757Z",
   "sessionId": "sess_d201e490-364e-4939-84c0-1fe3768dfa80",
   "event": "PostToolUse",
-  "toolName": "Write",
-  "file": "C:/Users/Lenovo/AppData/Local/Temp/fixruff.py",
+  "toolName": "Edit",
+  "file": "tests/test_gateway_impl.py",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,

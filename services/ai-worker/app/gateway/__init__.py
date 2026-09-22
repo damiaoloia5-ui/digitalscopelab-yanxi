@@ -10,6 +10,14 @@ from app.gateway.base import (
     EmbedResult,
     Usage,
 )
+from app.gateway.gateway import (
+    BudgetExceeded,
+    DefaultAIModelGateway,
+    MemoryCacheStore,
+    MemoryLogRepository,
+)
+from app.gateway.providers import MockProvider, OpenAICompatProvider, register, resolve
+from app.gateway.router import DbRouteRepository, RouteDecision, RouteRepository, route
 
 __all__ = [
     "AIModelGateway",
@@ -20,4 +28,16 @@ __all__ = [
     "EmbedRequest",
     "EmbedResult",
     "Usage",
+    "BudgetExceeded",
+    "DefaultAIModelGateway",
+    "MemoryCacheStore",
+    "MemoryLogRepository",
+    "MockProvider",
+    "OpenAICompatProvider",
+    "RouteDecision",
+    "RouteRepository",
+    "DbRouteRepository",
+    "register",
+    "resolve",
+    "route",
 ]
