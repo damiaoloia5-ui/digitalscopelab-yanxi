@@ -1151,7 +1151,6 @@ paths:
       responses:
         '200':
           description: 已关联
-  /api/v1/admin/taxonomy/pattern-links:
     delete:
       tags: [admin-taxonomy]
       operationId: adminUnlinkPattern
@@ -1256,6 +1255,125 @@ paths:
       responses:
         '200':
           description: 已删除
+
+  # ---------------- Wrong Book（Phase 6：错题系统 20 章） ----------------
+  /api/v1/wrongbook:
+    get:
+      tags: [wrongbook]
+      operationId: listWrongbook
+      summary: 错题本列表（错误档案 20.1；筛选：状态/错误类型 JSON_SEARCH；排序 RECENT/FREQ 高频错题榜）
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [UNMASTERED, MASTERED] } }
+        - { name: errorType, in: query, schema: { type: string } }
+        - { name: sort, in: query, default: RECENT, schema: { type: string, enum: [RECENT, FREQ] } }
+        - { name: page, in: query, default: 1, schema: { type: integer, minimum: 1 } }
+        - { name: size, in: query, default: 20, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: 错题档案数组（wrong_count/consecutive_wrong/error_types/sm 状态/next_review_at）
+  /api/v1/wrongbook/today-review:
+    get:
+      tags: [wrongbook]
+      operationId: todayReview
+      summary: 今日待复习（next_review_at<=now 且 UNMASTERED；上限 op_config wrongbook.review_daily_limit，溢出自然顺延次日）
+      responses:
+        '200':
+          description: 到期错题数组
+  /api/v1/wrongbook/{questionId}:
+    get:
+      tags: [wrongbook]
+      operationId: wrongbookDetail
+      summary: 错题详情（档案 + 复习日志 + 重做记录 + 相似题占位——题目本体走单题重练渲染）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 错误档案详情
+        '404':
+          description: 非本人的错题记录
+  /api/v1/wrongbook/{questionId}/error-types:
+    patch:
+      tags: [wrongbook]
+      operationId: updateErrorTypes
+      summary: 错误类型自评标注（20.1：概念/计算/审题/记忆/方法/步骤遗漏/粗心/时间不足）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: 已更新
+        '404':
+          description: 错题记录不存在
+  /api/v1/wrongbook/review-session:
+    post:
+      tags: [wrongbook]
+      operationId: createReviewSession
+      summary: 错题重练（17.I）：今日复习队列（默认，受每日上限）或显式题集（限本人档案）→ WRONGBOOK 会话（复用 P3 引擎）
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questionIds: { type: array, items: { type: integer, format: int64 } }
+                limit: { type: integer, minimum: 1 }
+                durationMinutes: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 会话创建结果
+        '400':
+          description: 无待复习错题/选中题不在档案中
+  /api/v1/favorites/session:
+    post:
+      tags: [wrongbook]
+      operationId: createFavoriteSession
+      summary: 收藏训练（17.M）：收藏题集（可按分组）→ FAVORITE 会话
+      parameters:
+        - { name: groupName, in: query, schema: { type: string } }
+        - { name: durationMinutes, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: 会话创建结果
+        '400':
+          description: 收藏夹内无可训练题
+  /api/v1/weakness/session:
+    post:
+      tags: [wrongbook]
+      operationId: createWeaknessSession
+      summary: 薄弱点训练规则版（17.J 简化：mastery_display 最薄弱 K 个 KP → 错题优先抽题；P10 升级完整模型）
+      parameters:
+        - { name: kpCount, in: query, default: 3, schema: { type: integer, minimum: 1, maximum: 10 } }
+        - { name: questionCount, in: query, default: 15, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: 会话创建结果
+        '400':
+          description: 暂无薄弱点数据（不伪造）
+
+  # ---------------- Profile Stats（Phase 6：学习数据页 v1） ----------------
+  /api/v1/stats/overview:
+    get:
+      tags: [profile]
+      operationId: statsOverview
+      summary: 学习数据概览 v1（总量/正确率/错题数/今日待复习数/近 30 天每日/掌握度 Top+Weak，规则版）
+      responses:
+        '200':
+          description: 概览数据（与库内重算一致——对账测试固化）
+  /api/v1/stats/mock-history:
+    get:
+      tags: [profile]
+      operationId: mockHistory
+      summary: 模考历史（mode=RANDOM 且 config.mode=MOCK 的会话摘要，新→旧）
+      parameters:
+        - { name: page, in: query, default: 1, schema: { type: integer, minimum: 1 } }
+        - { name: size, in: query, default: 20, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: 模考会话摘要数组
 
 components:
   securitySchemes:

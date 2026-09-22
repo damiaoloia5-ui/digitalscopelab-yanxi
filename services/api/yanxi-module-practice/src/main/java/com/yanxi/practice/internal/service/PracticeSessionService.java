@@ -49,6 +49,8 @@ public class PracticeSessionService {
 
     private final GradingApi gradingApi;
 
+    private final org.springframework.beans.factory.ObjectProvider<WrongBookService> wrongBookProvider;
+
     private final ObjectMapper objectMapper;
 
     public PracticeSessionService(
@@ -58,7 +60,8 @@ public class PracticeSessionService {
             GradingAttemptMapper attemptMapper,
             QuestionApi questionApi,
             GradingApi gradingApi,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            org.springframework.beans.factory.ObjectProvider<WrongBookService> wrongBookProvider) {
         this.sessionMapper = sessionMapper;
         this.instanceMapper = instanceMapper;
         this.answerMapper = answerMapper;
@@ -66,6 +69,7 @@ public class PracticeSessionService {
         this.questionApi = questionApi;
         this.gradingApi = gradingApi;
         this.objectMapper = objectMapper;
+        this.wrongBookProvider = wrongBookProvider;
     }
 
     // ---------- 创建 ----------
@@ -463,7 +467,49 @@ public class PracticeSessionService {
             item.put("result", grade.result());
             item.put("score", grade.score());
             item.put("maxScore", grade.maxScore());
+            item.put("timeSpentMs", finalEvent == null ? null : finalEvent.getDwellMs());
             items.add(item);
+        }
+        // P6 错题闭环：attempt → 错题档案 + SM-2 + 统计（延迟调用避免事务循环）
+        try {
+            var wrongBook = wrongBookProvider.getIfAvailable();
+            if (wrongBook != null) {
+                for (var item : items) {
+                    Long qid = (Long) item.get("questionId");
+                    JsonNode snap = null;
+                    for (var ins : instances) {
+                        if (ins.getQuestionId().equals(qid)) {
+                            snap = readTree(ins.getSnapshot());
+                            break;
+                        }
+                    }
+                    Long primaryKp = snap != null && snap.hasNonNull("kpPrimaryId")
+                            ? snap.get("kpPrimaryId").asLong()
+                            : null;
+                    Integer dwellRaw = (Integer) item.get("timeSpentMs");
+                    Long dwell = dwellRaw == null ? null : dwellRaw.longValue();
+                    int quality =
+                            switch (String.valueOf(item.get("result"))) {
+                                case "CORRECT" -> 4;
+                                case "PARTIAL" -> 3;
+                                default -> 1;
+                            };
+                    Long attemptId = jdbcLikeAttemptId((Long) item.get("instanceId"));
+                    wrongBook.recordAttempt(
+                            userId,
+                            qid,
+                            attemptId,
+                            String.valueOf(item.get("result")),
+                            quality,
+                            dwell,
+                            null,
+                            primaryKp);
+                }
+            }
+        } catch (Exception e) {
+            // 错题闭环不阻塞交卷主流程，但必须留痕——对账/E2E 依赖可见性（禁止静默吞）
+            org.slf4j.LoggerFactory.getLogger(PracticeSessionService.class)
+                    .warn("wrongbook record failed for session {}: {}", sessionId, e.getMessage());
         }
         session.setStatus(PracticeSession.STATUS_SUBMITTED);
         session.setSubmittedAt(LocalDateTime.now());
@@ -735,5 +781,10 @@ public class PracticeSessionService {
             }
         }
         return out;
+    }
+
+    private Long jdbcLikeAttemptId(Long instanceId) {
+        // gr_attempt 无独立业务 id 暴露给前端，用 instanceId 引用即可
+        return instanceId;
     }
 }

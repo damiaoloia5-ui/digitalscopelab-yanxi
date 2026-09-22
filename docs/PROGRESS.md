@@ -120,6 +120,24 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 6 开发记录（2026-09-22，待验收）
+
+**计划书重读**：48(P6)/20（错题系统与 SM-2）/21（掌握度规则版边界）/17.I-J-M（错题重练/薄弱点/收藏）/35.5（DDL）/36.2（WRONGBOOK+PROFILE API 组）+ PROGRESS/TECH_DEBT/ADR-0001/0002。前置确认：P5 Gate ✅（dd88b70，check-all ALL GREEN）。
+
+**交付**：
+- **数据库（V700/V701，practice 迁移目录，真库 flyway 正式回放）**：wb_entry（错误档案：wrong_count/consecutive_wrong/error_types JSON/status/SM-2 四字段，UK user+question）/ wb_review_log（quality/interval_before/after 全轨迹）/ pf_kp_mastery（规则版 mastery_display=round(100×(对+1)/(总+2)) 平滑）/ pf_daily_stat / op_config（运营 KV：review_daily_limit=50 + default_question_count=15，溢出自然顺延）
+- **Sm2.java（20.3 纯算法）**：q 0-5 映射、EF'=max(1.3, EF+(0.1-(5-q)(0.08+(5-q)0.02)))、I(1)=1/I(2)=3/I(n)=I(n-1)×EF' 吸附 {1,3,7,14,30,60,120}、q<3 重置回归、连续 3 次 q≥4 → MASTERED；梯度/EF 参数常量化（op_config 扩展点已留）
+- **WrongBookService**：recordAttempt（WRONG 建档/PARTIAL q=2 建档/CORRECT 仅已有档案复习/UNGRADED 不建档——口径测试固化）→ wb_review_log 全轨迹（建档即首笔）→ pf_kp_mastery/pf_daily_stat 增量；todayReview（op_config 上限）；list（status/errorType JSON_SEARCH 筛选 + RECENT/FREQ 高频榜排序）；detail（档案+复习日志+重做记录+相似题占位）；reviewSession（今日队列或显式题集限本人档案 → WRONGBOOK 会话）；favoriteSession（17.M）；weaknessSession（17.J 规则版：mastery ASC 最弱 K 个 KP，冷启动退化错题 KP，错题优先排序）；mockHistory（RANDOM+config.mode=MOCK）；statsOverview（总量/正确率/时长/近30天/掌握度 Top+Weak，与库内重算一致）
+- **submit 接线**：PracticeSessionService 注入 ObjectProvider<WrongBookService>（无构造环）；交卷遍历 graded items → quality 映射（CORRECT→4/PARTIAL→3/WRONG→1）→ recordAttempt；dwellMs 累计进 study_ms；失败 warn 留痕不阻塞主流程（E2E 曾借此定位 Integer/Long 转型 bug——留痕价值实证）
+- **CORS 补丁**：SecurityConfig 增加 PATCH 方法（error-types 端点浏览器可达）
+- **契约**：openapi.yaml +8 端点（wrongbook 5 + favorites/session + weakness/session + stats 2）→ 78 路径 101 操作；顺手修复 P4 遗留 pattern-links 重复路径键（js-yaml 严格模式暴露）
+- **Web UI**：/wrongbook（今日待复习区+一键重练/单题重练、状态+错误类型+排序筛选、错误类型自评标注 8 类多选）、/stats（概览卡片/近30天/掌握度双栏+薄弱点训练入口/模考历史表）、首页入口；api.ts 增加 http.patch
+- **测试**：Sm2Test 9/9（新错题起点/q=4 梯度 1,3,7,14,30 精确复现/连续 3 次 q=4 掌握但 q=3 不掌握/MASTERED 再错回归 reps=0 interval=1/q<3 恒重置/EF 衰减 9 次触底 1.3 不再降/q=5 EF 升至 2.6 加速/吸附饱和 120/非法 q 拒绝）；WrongBookFlowIT 3/3（① 闭环：建档→到期→3连对 MASTERED(interval 7)→再错回归→日志链 5 笔轨迹 1,1,3,7,1→pf_daily_stat 6题4对/mastery_display 63 对账→错误类型筛选→他人隔离 404；② 入口：FREQ 排序/显式题集+非本人拒绝/今日队列会话/详情/薄弱点(≥2+空数据报错)/收藏(空报错)/模考历史(RANDOM+MOCK 命中,普通会话不入)；③ 口径：对/半对/未判分 → 3题1对，PARTIAL 建档，UNGRADED 不建档）
+
+**E2E（真实 boot+MySQL+HTTP，11 步全过）**：注册登录→PAPER 做错→建档 UNMASTERED→当日队列空(明天到期)→SQL 到期→今日队列 1 条→review-session 3 连对→MASTERED→再错→回归 UNMASTERED wrong=2→SM-2 日志轨迹 1,1,3,7,1→中文错误类型标注+URL 编码筛选→详情 5 日志+重做记录→overview 对账(5题3对 accuracy 0.60 studyMs 13200)→mock-history 空→未登录 401。Git Bash 中文 body 乱码以 UTF-8 文件+--data-binary 绕开；mysql 客户端显示 ???? 实为 utf8mb4 存储正确（HEX 验证 E6A682…）
+
+**执行偏差**：无架构偏离。pf_kp_mastery 为 35.5 计划内规则版（P10 升级衰减公式时保留 sample/correct 基础数据）；quality 映射暂无提示使用/耗时维度（hint 体系 P8、期望耗时字段已有 expectedSeconds 可后续接入 q=5/0 细分）；op_config 管理界面属 P14 运营后台（应用侧只读已实现）。
+
 ## Phase 5 开发记录（2026-09-21，待验收）
 
 **交付**：
