@@ -46,11 +46,17 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   const [prefs, setPrefs] = useState<ReadingPrefs | null>(null);
   const [formulaUrls, setFormulaUrls] = useState<Record<number, string>>({});
   const [originals, setOriginals] = useState<Attachment[]>([]);
+  const [aiStatus, setAiStatus] = useState<{ flags: Record<string, boolean>; realProviderConfigured: boolean } | null>(null);
+  const [aiPanel, setAiPanel] = useState<string | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
   const enterAt = useRef<number>(Date.now());
   const dirty = useRef(false);
 
   useEffect(() => {
     setPrefs(loadPrefs());
+    http.get<{ flags: Record<string, boolean>; realProviderConfigured: boolean }>('/api/v1/ai/status')
+      .then(setAiStatus)
+      .catch(() => setAiStatus(null));
     const onStorage = () => setPrefs(loadPrefs());
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -151,6 +157,27 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
     await save(sessionId, q.instanceId, key);
   }
 
+  async function askExplain(kind: string) {
+    if (!q?.questionId) return;
+    setAiBusy(true);
+    setAiPanel(null);
+    try {
+      const r = await http.post<{ structured: { explanation?: string; keySteps?: string[] }; mock: boolean }>(
+        `/api/v1/questions/${q.questionId}/explain`,
+        { kind, userAnswer: answer ?? undefined },
+      );
+      const body = r.structured?.explanation ?? '（无内容）';
+      const steps = (r.structured?.keySteps ?? []).map((st, i) => `${i + 1}. ${st}`).join('\n');
+      const prefix = r.mock ? '【MOCK 输出】\n' : '';
+      const stepsBlock = steps ? `\n\n${steps}` : '';
+      setAiPanel(`${prefix}${body}${stepsBlock}`);
+    } catch (e) {
+      setAiPanel(`AI 讲解不可用：${e instanceof Error ? e.message : '未知错误'}`);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
   async function submitPaper() {
     if (sessionId == null) return;
     if (dirty.current && q != null && answer != null) await save(sessionId, q.instanceId, answer);
@@ -241,6 +268,22 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
               </button>
             ))}
           </div>
+        )}
+        {aiStatus && aiStatus.flags.AI_ENABLED && aiStatus.flags.AI_EXPLANATION_ENABLED ? (
+          <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
+            <button disabled={aiBusy || !q.questionId} onClick={() => askExplain('CONCEPT')}>AI 讲解</button>
+            <button disabled={aiBusy || !q.questionId} onClick={() => askExplain(answer ? 'WHY_WRONG' : 'WHY_CORRECT')}>
+              {answer ? '为什么我错了' : '为什么是这个答案'}
+            </button>
+            {aiBusy && <span>AI 生成中…</span>}
+          </div>
+        ) : (
+          <p style={{ marginTop: 12, fontSize: 12, color: '#999' }}>AI 功能暂未配置（可在设置中开启）</p>
+        )}
+        {aiPanel && (
+          <section aria-label="AI 讲解" style={{ border: '1px solid #e6f4ff', background: '#f7fbff', borderRadius: 8, padding: 12, marginTop: 8 }}>
+            {aiPanel}
+          </section>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
           <button disabled={order <= 1} onClick={() => setOrder(order - 1)}>

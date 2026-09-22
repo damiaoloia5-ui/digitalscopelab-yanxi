@@ -50,6 +50,9 @@ _DEFAULT_ROUTES: dict[str, RouteDecision] = {
     "EMBED_QUESTION": RouteDecision(
         "EMBED_QUESTION", "mock", "mock-embed", None, None, 100, 86400, source="default"
     ),
+    "ANNOTATE_PATTERN": RouteDecision(
+        "ANNOTATE_PATTERN", "mock", "mock-pattern", 0.0, 512, 300, 86400, source="default"
+    ),
 }
 
 

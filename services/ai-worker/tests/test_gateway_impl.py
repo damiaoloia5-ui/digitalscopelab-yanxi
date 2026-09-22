@@ -47,7 +47,9 @@ async def test_route_whitelist_and_default() -> None:
     # 未知用途在网关层被拒（白名单语义 23.2）
     gw = DefaultAIModelGateway()
     forbidden = ChatRequest(purpose="FORBIDDEN", messages=[ChatMessage(role="user", content="x")])
-    with pytest.raises(ValueError):
+    from app.gateway.errors import AiUnknownPurposeError
+
+    with pytest.raises(AiUnknownPurposeError):
         await gw.chat(forbidden)
 
 
@@ -119,7 +121,9 @@ async def test_fallback_chain_on_provider_error() -> None:
         def lookup(self, purpose: str) -> RouteDecision | None:
             return RouteDecision(purpose, "broken", "m")
 
-    with pytest.raises(RuntimeError, match="重试耗尽"):
+    from app.gateway.errors import AiRetriesExhaustedError
+
+    with pytest.raises(AiRetriesExhaustedError, match="重试耗尽"):
         await DefaultAIModelGateway(
             route_repo=NoFallback(), log_repo=MemoryLogRepository(), cache=MemoryCacheStore()
         ).chat(_req())
@@ -135,6 +139,80 @@ async def test_embed_deterministic() -> None:
     r2 = await gw.embed(EmbedRequest(texts=["题干一", "题干二"]))
     assert r.vectors == r2.vectors
     assert r.vectors[0] != r.vectors[1]
+
+
+@pytest.mark.anyio
+async def test_timeout_wraps_slow_provider() -> None:
+    import asyncio
+
+    from app.gateway.providers import MockProvider
+
+    class SlowProvider(MockProvider):
+        name = "slow"
+
+        async def chat(self, request):  # type: ignore[override]
+            await asyncio.sleep(5)
+            return await super().chat(request)
+
+    from app.gateway import RouteDecision, RouteRepository, register
+
+    register(SlowProvider())
+
+    class SlowRepo(RouteRepository):
+        def lookup(self, purpose: str) -> RouteDecision | None:
+            return RouteDecision(purpose, "slow", "m", 0.0, 16, None, 0)
+
+    logs = MemoryLogRepository()
+    gw = DefaultAIModelGateway(
+        route_repo=SlowRepo(), log_repo=logs, cache=MemoryCacheStore(), timeout_seconds=0.05
+    )
+    from app.gateway.errors import AiRetriesExhaustedError
+
+    with pytest.raises(AiRetriesExhaustedError):
+        await gw.chat(_req())
+    assert [e["status"] for e in logs.entries] == ["TIMEOUT"] * 3
+
+
+def test_circuit_breaker_states() -> None:
+    from app.gateway import CircuitBreaker
+
+    cb = CircuitBreaker(failure_threshold=3, open_seconds=0.4)
+    assert cb.allow("p") and cb.state("p") == "CLOSED"
+    for _ in range(3):
+        cb.record_failure("p")
+    assert not cb.allow("p") and cb.state("p") == "OPEN"
+    import time
+
+    time.sleep(0.5)
+    assert cb.allow("p")  # 冷静期满放行探测
+    cb.record_success("p")
+    assert cb.state("p") == "CLOSED" and cb.allow("p")
+
+
+@pytest.mark.anyio
+async def test_circuit_open_fast_fails_to_fallback() -> None:
+    from app.gateway import RouteDecision, RouteRepository, register
+
+    class Repo(RouteRepository):
+        def lookup(self, purpose: str) -> RouteDecision | None:
+            return RouteDecision(purpose, "mock", "m", 0.0, 16, None, 0, fallback_provider="mock2")
+
+    class AnotherMock(MockProvider):
+        name = "mock2"
+
+    register(AnotherMock())
+    from app.gateway import CircuitBreaker
+
+    cb = CircuitBreaker(failure_threshold=1)
+    cb.record_failure("mock")  # 直接置于 OPEN
+    logs = MemoryLogRepository()
+    gw = DefaultAIModelGateway(
+        route_repo=Repo(), log_repo=logs, cache=MemoryCacheStore(), breaker=cb
+    )
+    r = await gw.chat(_req())
+    assert r.provider == "mock2"
+    assert any(e["status"] == "CIRCUIT_OPEN" for e in logs.entries)
+    assert any(e["status"] == "FALLBACK" for e in logs.entries)
 
 
 def test_openai_compat_unconfigured_and_private_blocked() -> None:

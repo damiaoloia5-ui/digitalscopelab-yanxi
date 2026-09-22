@@ -30,3 +30,5 @@
 | TD-021 | 公式视觉比对为信号分层（KaTeX 可渲染+raw/normalized 相似+引擎置信），15.1 的多模态模型比对未实现 | P7 | VALIDATED 判定置信弱于视觉比对（当前 AUTO 阈值 0.90 收紧 + SUSPECT 人工兜底） | P8 Gateway 接多模态模型（D1 决策后）+ KaTeX 渲染位图化（headless）做像素级 SSIM；qb_formula.signals 已留扩展位 | P8 D1 后 | 未偿还 |
 | TD-022 | 金集种子卷题号不连续（8002/8003，44.7 校验发现：sort_order 缺号）；P2 候选批量审核（TD-016 关联）未推进——内容运营线 | P7 | 未发布卷不影响用户，但数据质量债 | 种子 SQL 修正迁移 + 候选批量审核 | P8 前内容运营窗口 | 未偿还 |
 | TD-023 | LCP 为代理指标（node 侧 50 公式渲染 12ms），真实浏览器 LCP<1.5s 未端到端验证 | P7 | 验收口径弱于计划书 | P11 Windows 端（WebView2/浏览器）lighthouse 实测 | P11 | 未偿还 |
+| TD-024 | D1-LIVE DEFERRED BY USER：真实 LLM Provider Benchmark/Embedding/成本实测未执行（全程 Mock，API 成本 0） | P8 | AI 内容质量未经真实模型验证；ai_call_log 内存账本未落 DB | 用户配置 YANXI_LLM_* 后：python -m eval.d1_live --mode live → 评测归档 → ADR → 开 ai.flag.*；LogRepository 换 MySQL 实现 | 用户主动配置 Provider 时 | DEFERRED_EXTERNAL_CONFIGURATION |
+| TD-025 | 变式题生成仅预览形态（返回结果不落 qb_question）；ai_explanation_draft 的 ADOPTED→题目采纳流未接 revision | P8 | Mock 阶段无真实内容可采纳 | 变式题入库（origin=AI_VARIANT DRAFT）+ 草稿采纳走 qb_question_revision 审核流 | D1-LIVE 后内容侧完善 | 未偿还 |

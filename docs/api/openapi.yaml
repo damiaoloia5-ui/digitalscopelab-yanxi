@@ -1463,6 +1463,117 @@ paths:
         '404':
           description: 公式不存在或不属于该题
 
+  # ---------------- AI Assist（Phase 8：Provider-neutral + Mock；真实 Provider 属 D1-LIVE DEFERRED） ----------------
+  /api/v1/ai/status:
+    get:
+      tags: [ai]
+      operationId: aiStatus
+      summary: AI 能力状态（Provider 配置/Flag 快照；前端据此显示「AI 功能暂未配置」，不 500）
+      responses:
+        '200':
+          description: workerUp/realProviderConfigured/mockAllowed/flags
+  /api/v1/questions/{questionId}/explain:
+    post:
+      tags: [ai]
+      operationId: explainQuestion
+      summary: 学习解释（为什么错/为什么对/概念/思路；受限上下文；用户作答不落库）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind: { type: string, enum: [WHY_WRONG, WHY_CORRECT, CONCEPT, STEPS] }
+                userAnswer: { type: string }
+      responses:
+        '200':
+          description: 讲解（provider/mock 标记）
+        '1601':
+          description: AI 功能未启用（Flag 关闭）
+        '1600':
+          description: AI Provider 未配置
+  /api/v1/questions/{questionId}/wrong-reason-suggest:
+    post:
+      tags: [ai]
+      operationId: wrongReasonSuggest
+      summary: 错因标签建议（错题本；AI 仅建议，用户可改）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userAnswer: { type: string }
+                timeSpentMs: { type: integer }
+      responses:
+        '200':
+          description: 建议标签
+  /api/v1/admin/questions/{questionId}/ai-tag/kp:
+    post:
+      tags: [admin-question]
+      operationId: aiTagKp
+      summary: 知识点 AI 初标（结果只写 candidate：source=AI + verified=0——永不到 Verified）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: array, items: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 标注结果 + candidate 行数
+  /api/v1/admin/questions/{questionId}/ai-tag/pattern:
+    post:
+      tags: [admin-question]
+      operationId: aiTagPattern
+      summary: 考法 AI 初标（candidate 语义同上）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: array, items: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 标注结果
+  /api/v1/admin/questions/{questionId}/explanation-draft:
+    post:
+      tags: [admin-question]
+      operationId: draftExplanation
+      summary: 解析起草（ai_explanation_draft DRAFT 独立表；人工审核采纳，永不覆盖人工解析）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 草稿 ID + 内容
+  /api/v1/admin/questions/{questionId}/variants:
+    post:
+      tags: [admin-question]
+      operationId: generateVariant
+      summary: 变式题生成预览（AI_VARIANT_ENABLED Flag 默认关；入库待审核流完善，Mock 生成不冒充真实题）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 变式题预览
+  /api/v1/admin/ai/costs:
+    get:
+      tags: [admin-question]
+      operationId: aiCostDashboard
+      summary: 成本看板（按用途/状态聚合——与 ai_call_log 汇总一致）+ Flag 快照
+      responses:
+        '200':
+          description: 聚合数据
+
 components:
   securitySchemes:
     bearerAuth:

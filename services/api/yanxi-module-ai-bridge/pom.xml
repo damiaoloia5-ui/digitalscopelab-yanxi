@@ -19,5 +19,9 @@
       <groupId>com.yanxi</groupId>
       <artifactId>yanxi-common</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.yanxi</groupId>
+      <artifactId>yanxi-infra</artifactId>
+    </dependency>
   </dependencies>
 </project>

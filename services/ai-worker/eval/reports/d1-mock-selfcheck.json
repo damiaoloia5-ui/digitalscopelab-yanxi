@@ -1,0 +1,92 @@
+{
+ "mode": "mock",
+ "status": "OK",
+ "capabilities": {
+  "KP_CLASSIFY_408": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 77.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "PATTERN_CLASSIFY": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 68.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "EXPLANATION_DRAFT": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 60.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "ERROR_ANALYSIS": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 62.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "JSON_STRUCTURED": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 103.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "MATH_FORMULA": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 103.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  },
+  "VARIANT_GEN": {
+   "samples": 1,
+   "schema_success_rate": 1.0,
+   "content_accuracy": null,
+   "hallucination_rate": null,
+   "latency_ms_avg": 0.0,
+   "tokens_avg": 106.0,
+   "cost_cents_total": 0,
+   "retry_rate": 0.0,
+   "fallback_rate": 0.0,
+   "errors": []
+  }
+ },
+ "note": "mock 模式为工程自检（content_accuracy/hallucination_rate 需 live 模式 + 评测集 GT）",
+ "generated_at": "2026-09-22T11:31:57"
+}

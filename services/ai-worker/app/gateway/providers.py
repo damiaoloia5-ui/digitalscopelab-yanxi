@@ -69,8 +69,93 @@ def _schema_default(schema: dict | None) -> object:
     return None
 
 
+MOCK_PAYLOADS: dict[str, dict] = {
+    # 各用途的固定中文内容（§八：Mock 返回固定但符合 Schema 的结果；明示 MOCK 前缀）
+    "LEARN_EXPLAIN": {
+        "explanation": (
+            "【MOCK】本题考查对应知识点的定义与基本应用。解题关键在于识别题目条件"
+            "与所求之间的联系，套用标准方法即可。配置真实 AI Provider 后，"
+            "此处将生成基于本题上下文的个性化讲解。"
+        ),
+        "keySteps": [
+            "【MOCK】第一步：审题，标记已知条件",
+            "【MOCK】第二步：选择对应定理/公式",
+            "【MOCK】第三步：代入计算并核对量纲",
+        ],
+        "relatedKp": "MOCK-KP",
+    },
+    "ANNOTATE_KP": {
+        "kpNames": ["MOCK-KP-A", "MOCK-知识点A"],
+        "confidence": 0.5,
+        "reason": "【MOCK】规则标注建议，等待人工确认（AI 结果只能是 Candidate）",
+    },
+    "ANNOTATE_PATTERN": {
+        "patternNames": ["MOCK-考法A"],
+        "confidence": 0.5,
+        "reason": "【MOCK】候选考法，等待人工确认",
+    },
+    "WRONG_REASON_SUGGEST": {
+        "errorTypes": ["概念错误"],
+        "reason": "【MOCK】基于错误模式的建议标签，可在错题本中修改",
+    },
+    "EXPLANATION_DRAFT": {
+        "draft": (
+            "【MOCK】解析草稿：本题的考点与标准解法概述"
+            "（人工审核后才会进入题目——AI 草稿永不覆盖人工解析）。"
+        ),
+    },
+    "VARIANT_GENERATE": {
+        "stem": "【MOCK】变式题干：与母题同考点、更换数值与情境的练习题。",
+        "answer": {"type": "choice", "correctKeys": ["A"]},
+        "options": [
+            {"key": "A", "text": "【MOCK】选项 A"},
+            {"key": "B", "text": "【MOCK】选项 B"},
+            {"key": "C", "text": "【MOCK】选项 C"},
+            {"key": "D", "text": "【MOCK】选项 D"},
+        ],
+        "originNote": "AI_VARIANT — 由 Mock 生成，不得伪装为真实题目",
+    },
+    "SUBJECTIVE_GRADE": {
+        "score": 0,
+        "perRubric": [],
+        "confidence": 0,
+        "note": "【MOCK】P9 批改域；真实批改需 Provider 配置",
+    },
+    "FILL_BLANK_JUDGE": {"verdict": "WRONG", "confidence": 0.5, "note": "【MOCK】"},
+    "EMBED_QUESTION": {},
+}
+
+
+def _merge_mock(purpose: str, schema: dict | None) -> object:
+    """purpose 固定内容 + Schema 遵从裁剪（类型不符的键丢弃，缺失必填用默认）。"""
+    base = dict(MOCK_PAYLOADS.get(purpose, {}))
+    if not isinstance(schema, dict):
+        return base or {"mock": True}
+    props = schema.get("properties") or {}
+    required = set(schema.get("required") or [])
+    out: dict = {}
+    for key, sub in props.items():
+        expected = sub.get("type") if isinstance(sub, dict) else None
+        if key in base:
+            value = base[key]
+            ok = {
+                "string": isinstance(value, str),
+                "integer": isinstance(value, int) and not isinstance(value, bool),
+                "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+                "boolean": isinstance(value, bool),
+                "array": isinstance(value, list),
+                "object": isinstance(value, dict),
+            }.get(expected, True)
+            if ok:
+                out[key] = value
+                continue
+        if key in required:
+            out[key] = _schema_default(sub)
+    return out
+
+
 class MockProvider(AIProvider):
-    """确定性 Mock：同请求同输出（可测可缓存）；结构化输出永远过 Schema。"""
+    """确定性 Mock：同请求同输出（可测可缓存）；固定中文内容 + Schema 遵从；零外呼。"""
 
     name = "mock"
 
@@ -81,12 +166,17 @@ class MockProvider(AIProvider):
             sort_keys=True,
         )
         digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
-        structured = _schema_default(request.response_schema) if request.response_schema else None
-        content = (
-            json.dumps(structured, ensure_ascii=False)
-            if structured is not None
-            else json.dumps({"mock": True, "digest": digest}, ensure_ascii=False)
-        )
+        if request.response_schema is not None:
+            structured = _merge_mock(request.purpose, request.response_schema)
+            content = json.dumps(structured, ensure_ascii=False)
+        else:
+            structured = None
+            content = json.dumps(
+                MOCK_PAYLOADS.get(request.purpose, {}).get(
+                    "explanation", json.dumps({"mock": True, "digest": digest}, ensure_ascii=False)
+                ),
+                ensure_ascii=False,
+            )
         return ChatResult(
             content=content,
             structured=structured,

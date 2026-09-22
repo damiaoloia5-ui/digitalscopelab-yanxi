@@ -1,20 +1,33 @@
-"""统一网关实现（计划书 23.4）：路由 → 预算 → 缓存 → Provider → Schema 校验重试 → 日志。
+"""统一网关实现（计划书 23.4 + 用户指令 §二）：路由 → 熔断 → 预算 → 缓存 → Provider
+→ 超时 → Schema 校验重试 → 降级链 → 结构化错误映射 → 日志。
 
 依赖注入：路由仓库/调用日志/缓存全部为可替换接口（生产=MySQL/Redis；测试=内存实现）——
-Gateway 单测覆盖 48.P8 要求的四类行为：路由 / 降级 / 预算熔断 / 缓存命中。
+Gateway 单测覆盖：路由 / 降级 / 预算熔断 / 缓存命中 / 超时 / 熔断器 / 错误映射。
+真实厂商调用为 0：默认路由全 MOCK（D1-LIVE DEFERRED BY USER）。
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import time
 from typing import Protocol
 
 from .base import AIModelGateway, ChatRequest, ChatResult, EmbedRequest, EmbedResult
-from .providers import MockProvider, resolve
+from .breaker import CircuitBreaker
+from .errors import (
+    AiCircuitOpenError,
+    AiRetriesExhaustedError,
+    AiSchemaInvalidError,
+    AiTimeoutError,
+    AiUnknownPurposeError,
+)
+from .providers import resolve
 from .router import RouteDecision, RouteRepository
 from .router import route as route_lookup
+
+DEFAULT_TIMEOUT_SECONDS = 30.0
 
 
 class BudgetExceeded(Exception):
@@ -61,7 +74,7 @@ class MemoryCacheStore:
     def get(self, key: str) -> str | None:
         return self._data.get(key)
 
-    def put(self, key: str, value: str, ttl_seconds: int) -> None:
+    def put(self, key: str, value: str, ttl_seconds: int) -> None:  # noqa: ARG002
         self._data[key] = value
 
 
@@ -113,15 +126,19 @@ class DefaultAIModelGateway(AIModelGateway):
         route_repo: RouteRepository | None = None,
         log_repo: LogRepository | None = None,
         cache: CacheStore | None = None,
+        breaker: CircuitBreaker | None = None,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     ) -> None:
         self.route_repo = route_repo
         self.log_repo = log_repo or MemoryLogRepository()
         self.cache = cache or MemoryCacheStore()
+        self.breaker = breaker or CircuitBreaker()
+        self.timeout_seconds = timeout_seconds
 
     async def chat(self, request: ChatRequest) -> ChatResult:
         decision = route_lookup(request.purpose, self.route_repo)
         if decision is None:
-            raise ValueError(f"未登记的 AI 用途：{request.purpose}（白名单语义，23.2）")
+            raise AiUnknownPurposeError(f"未登记的 AI 用途：{request.purpose}（白名单语义，23.2）")
 
         # 预算熔断（调用方捕获 BudgetExceeded → 降级/排队）
         if decision.daily_budget_cents is not None:
@@ -135,19 +152,27 @@ class DefaultAIModelGateway(AIModelGateway):
             hit = self.cache.get(cache_key)
             if hit is not None:
                 cached = json.loads(hit)
-                cached["cache_hit"] = True
                 base = self._log_base(request, decision)
                 self.log_repo.record({**base, "status": "CACHE_HIT", "cost_est_cents": 0})
                 fields = ChatResult.model_fields
                 return ChatResult(**{k: v for k, v in cached.items() if k in fields})
 
-        # Schema 校验失败带错误重试 ≤2（23.4 可靠性）
-        provider = resolve(decision.provider)
+        # 熔断：OPEN 时 fast-fail（直接走降级链或抛结构化错误）
+        if not self.breaker.allow(decision.provider):
+            self.log_repo.record(
+                {**self._log_base(request, decision), "status": "CIRCUIT_OPEN", "cost_est_cents": 0}
+            )
+            return await self._fallback_or_raise(request, decision, AiCircuitOpenError("熔断打开"))
+
+        # Schema 校验失败带错误重试 ≤2（23.4 可靠性）+ 超时包裹
         last_error: str | None = None
         for attempt in range(3):
             started = time.monotonic()
             try:
-                result = await provider.chat(request)
+                provider = resolve(decision.provider)
+                result = await asyncio.wait_for(
+                    provider.chat(request), timeout=self.timeout_seconds
+                )
                 if request.response_schema is not None:
                     errors = _validate_schema(result.structured, request.response_schema)
                     if errors:
@@ -162,8 +187,9 @@ class DefaultAIModelGateway(AIModelGateway):
                             }
                         )
                         continue
+                self.breaker.record_success(decision.provider)
                 latency_ms = int((time.monotonic() - started) * 1000)
-                cost_cents = 0  # Mock/未接厂商；真实接入后按模型单价表计算
+                cost_cents = 0  # Mock/未接厂商；真实接入后按 cost_profile 单价表计算
                 self.log_repo.record(
                     {
                         **self._log_base(request, decision),
@@ -176,16 +202,27 @@ class DefaultAIModelGateway(AIModelGateway):
                     }
                 )
                 if decision.cache_ttl_seconds > 0:
-                    self.cache.put(
-                        cache_key,
-                        result.model_dump_json(),
-                        decision.cache_ttl_seconds,
-                    )
+                    self.cache.put(cache_key, result.model_dump_json(), decision.cache_ttl_seconds)
                 return result
-            except BudgetExceeded:
+            except TimeoutError as exc:
+                last_error = f"timeout after {self.timeout_seconds}s"
+                self.breaker.record_failure(decision.provider)
+                self.log_repo.record(
+                    {
+                        **self._log_base(request, decision),
+                        "status": "TIMEOUT",
+                        "attempt": attempt + 1,
+                        "error": last_error,
+                        "cost_est_cents": 0,
+                    }
+                )
+                last_exc: Exception = AiTimeoutError(last_error)
+                last_exc.__cause__ = exc
+            except (BudgetExceeded, AiCircuitOpenError):
                 raise
             except Exception as exc:  # noqa: BLE001 - 网关层必须记录全部失败再降级
                 last_error = str(exc)
+                self.breaker.record_failure(decision.provider)
                 self.log_repo.record(
                     {
                         **self._log_base(request, decision),
@@ -195,25 +232,37 @@ class DefaultAIModelGateway(AIModelGateway):
                         "cost_est_cents": 0,
                     }
                 )
-        # 降级链：路由 fallback_provider → 兜底 MOCK（保证链路可用性，日志留痕）
+        return await self._fallback_or_raise(request, decision, None, last_error)
+
+    async def _fallback_or_raise(
+        self,
+        request: ChatRequest,
+        decision: RouteDecision,
+        fatal: Exception | None,
+        detail: str | None = None,
+    ) -> ChatResult:
+        """降级链：路由 fallback_provider → 兜底抛结构化错误（不静默）。"""
         if decision.fallback_provider and decision.fallback_provider != decision.provider:
             fallback = resolve(decision.fallback_provider)
             result = await fallback.chat(request)
-            self.log_repo.record(
-                {**self._log_base(request, decision), "status": "FALLBACK", "cost_est_cents": 0}
-            )
-            return result
-        raise RuntimeError(f"AI 调用失败（重试耗尽）：{last_error}")
+            if request.response_schema is not None:
+                errors = _validate_schema(result.structured, request.response_schema)
+                if not errors:
+                    base = self._log_base(request, decision)
+                    self.log_repo.record({**base, "status": "FALLBACK", "cost_est_cents": 0})
+                    return result
+        if fatal is not None:
+            raise fatal
+        if detail and ("字段" in detail or "必填" in detail or "顶层" in detail):
+            raise AiSchemaInvalidError(f"结构化输出不符合 Schema（重试耗尽）：{detail}")
+        raise AiRetriesExhaustedError(f"AI 调用失败（重试耗尽）：{detail or '未知错误'}")
 
     async def embed(self, request: EmbedRequest) -> EmbedResult:
         decision = route_lookup("EMBED_QUESTION", self.route_repo)
         if decision is None:
-            raise ValueError("未登记的向量化用途")
+            raise AiUnknownPurposeError("未登记的向量化用途")
         provider = resolve(decision.provider)
-        if isinstance(provider, MockProvider):
-            return await provider.embed(request)
-        # OpenAICompatProvider.embed(model=...) 关键字注入路由模型
-        return await provider.embed(request)  # type: ignore[call-arg]
+        return await asyncio.wait_for(provider.embed(request), timeout=self.timeout_seconds)
 
     @staticmethod
     def _log_base(request: ChatRequest, decision: RouteDecision) -> dict:

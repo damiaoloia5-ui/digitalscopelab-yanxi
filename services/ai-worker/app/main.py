@@ -1,14 +1,35 @@
-"""FastAPI 入口（Phase 0：健康检查 + 应用工厂）。
+"""FastAPI 入口（Phase 0 健康检查 + P8 AI 端点：status/task/embed）。
 
 启动（开发）：
     uv run uvicorn app.main:app --reload --port 8100
+
+P8 语义（用户指令）：
+- /ai/status：Provider 配置状态 + Feature Flags 快照（Java ai-bridge 代理给前端）；
+- /ai/task：业务统一入口 {purpose, variables} → PromptRegistry 渲染 → Gateway；
+  生产环境未配置真实 Provider → 409 AI_PROVIDER_NOT_CONFIGURED（不 500）；
+  开发环境（YANXI_AI_ALLOW_MOCK=1，默认开）→ Mock 固定内容；
+- /ai/embed：向量接口（Mock 默认；真实 Embedding 属 D1-LIVE 后）。
 """
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
 
 from app import APP_DESCRIPTION
+from app.flags import real_provider_configured, snapshot
+from app.gateway import DefaultAIModelGateway, errors
+from app.gateway.base import ChatMessage, ChatRequest, EmbedRequest
+from app.prompts import UnknownPurposeError, output_schema_for, prompt_for, render
+
+
+class TaskRequest(BaseModel):
+    """业务统一任务请求（模块级：FastAPI 才能识别为 body 参数）。"""
+
+    purpose: str
+    variables: dict[str, object] = Field(default_factory=dict)
 
 
 def create_app() -> FastAPI:
@@ -18,10 +39,85 @@ def create_app() -> FastAPI:
         version="0.1.0",
         description=APP_DESCRIPTION,
     )
+    gateway = DefaultAIModelGateway()
+
+    allow_mock = os.environ.get("YANXI_AI_ALLOW_MOCK", "1") == "1"
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "UP", "service": "yanxi-ai-worker"}
+
+    @app.get("/ai/status")
+    def ai_status() -> dict[str, object]:
+        return {
+            "realProviderConfigured": real_provider_configured(),
+            "mockAllowed": allow_mock,
+            "flags": snapshot(),
+        }
+
+    @app.post("/ai/task")
+    async def ai_task(req: TaskRequest) -> dict[str, object]:
+        # §九：生产未配置真实 Provider → 结构化「未配置」而非系统错误
+        if not real_provider_configured() and not allow_mock:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "AI_PROVIDER_NOT_CONFIGURED",
+                    "message": "AI 功能暂未配置（Provider 未启用）",
+                },
+            )
+        try:
+            spec = prompt_for(req.purpose)
+        except UnknownPurposeError:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "AI_PURPOSE_NOT_ALLOWED", "message": "未知 AI 用途"},
+            ) from None
+        try:
+            prompt_text = render(spec["template"], req.variables)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "AI_PROMPT_VARIABLE_MISSING", "message": str(exc)},
+            ) from None
+        request = ChatRequest(
+            purpose=req.purpose,
+            messages=[ChatMessage(role="user", content=prompt_text)],
+            response_schema=output_schema_for(req.purpose),
+        )
+        try:
+            result = await gateway.chat(request)
+        except errors.BudgetExceeded:
+            raise HTTPException(
+                status_code=429, detail={"code": "AI_BUDGET_EXCEEDED", "message": "AI 预算已用尽"}
+            ) from None
+        except errors.AiError as exc:
+            detail = {"code": exc.code, "message": str(exc)}
+            raise HTTPException(status_code=502, detail=detail) from None
+        return {
+            "content": result.content,
+            "structured": result.structured,
+            "provider": result.provider,
+            "model": result.model,
+            "mock": result.provider == "mock",
+            "promptVersion": spec["version"],
+        }
+
+    @app.post("/ai/embed")
+    async def ai_embed(req: EmbedRequest) -> dict[str, object]:
+        if not real_provider_configured() and not allow_mock:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "AI_PROVIDER_NOT_CONFIGURED", "message": "向量能力暂未配置"},
+            )
+        result = await gateway.embed(req)
+        return {
+            "vectors": result.vectors,
+            "dim": result.dim,
+            "provider": result.provider,
+            "model": result.model,
+            "mock": result.provider == "mock",
+        }
 
     return app
 

@@ -10,6 +10,16 @@ from app.gateway.base import (
     EmbedResult,
     Usage,
 )
+from app.gateway.breaker import CircuitBreaker
+from app.gateway.errors import (
+    AiCircuitOpenError,
+    AiError,
+    AiProviderNotConfigured,
+    AiRetriesExhaustedError,
+    AiSchemaInvalidError,
+    AiTimeoutError,
+    AiUnknownPurposeError,
+)
 from app.gateway.gateway import (
     BudgetExceeded,
     DefaultAIModelGateway,
@@ -20,6 +30,14 @@ from app.gateway.providers import MockProvider, OpenAICompatProvider, register, 
 from app.gateway.router import DbRouteRepository, RouteDecision, RouteRepository, route
 
 __all__ = [
+    "CircuitBreaker",
+    "AiCircuitOpenError",
+    "AiError",
+    "AiProviderNotConfigured",
+    "AiRetriesExhaustedError",
+    "AiSchemaInvalidError",
+    "AiTimeoutError",
+    "AiUnknownPurposeError",
     "AIModelGateway",
     "AIProvider",
     "ChatMessage",

@@ -120,23 +120,31 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
-## Phase 8 开发记录（2026-09-22，部分完成 → 命中停止条件暂停）
+## Phase 8 开发记录（2026-09-22，ENGINEERING PASS；LIVE PROVIDER = NOT RUN — USER DEFERRED）
 
-**停止原因（用户自动模式指令 §停止条件）**：P8 前置依赖 D1（LLM 厂商与模型路由组合，54 章）——D1 的评测驱动决策需要真实 API 调用（各家结构化输出稳定性/公式理解/价格实测对比）= 外部账号/密钥/付费服务。按指令执行「接口+Mock 后停止」：不购买、不注册、不使用未知密钥。D3（向量库选型）同因阻塞（Embedding 需真实模型）。
+**策略变更（用户指令 2026-09-22）**：不接入任何真实付费 LLM API；D1 改判 **DEFERRED — WAITING FOR USER PROVIDER CONFIGURATION**（记录名 D1-LIVE）；现阶段完成 Provider-neutral 基础设施 + Mock + 接口契约 + 本地测试 + 真实接入位；开发全程 LLM API Token 消耗 = 0。
 
-**已完成（D1 无关部分，全部零外呼）**：
-- **V720（ingest 迁移，真库验证）**：ai_model_route（purpose UQ/provider/model/温度/预算/缓存TTL/降级链）、ai_call_log（OK/CACHE_HIT/SCHEMA_INVALID/PROVIDER_ERROR/FALLBACK 全状态账本 + purpose/user 双索引）、prompt_template（purpose+version UQ，23.5 版本化）
-- **Gateway 实现（app/gateway/）**：
-  - router.py：RouteDecision + 内存默认路由（8 用途白名单 23.2 全量 MOCK）+ DbRouteRepository（ai_model_route 表读取，缺表回落默认不阻断）
-  - providers.py：注册制适配器——MockProvider（确定性输出+JSON Schema 遵从生成器+16 维确定性向量）；OpenAICompatProvider（OpenAI 兼容协议=智谱/通义/DeepSeek/vLLM 通用；**endpoint 仅 https + 私网/环回 IP 解析阻断（SSRF 边界）+ 自托管需显式 YANXI_LLM_ALLOW_PRIVATE=1**；密钥仅环境变量，未配置不可用）
-  - gateway.py：DefaultAIModelGateway——路由（白名单外拒绝）→ 预算熔断（BudgetExceeded 日累计 vs daily_budget_cents）→ request_hash 幂等缓存（TTL>0 用途命中直接返回+CACHE_HIT 日志零成本）→ Provider 调用 → 最小 Schema 校验（required/类型/枚举）失败带错误重试 ≤2 → 降级链（fallback_provider → 显式失败不静默）；全部调用落 LogRepository
-  - 依赖注入设计：路由/日志/缓存三接口可替换（生产 MySQL/Redis，测试内存）——Gateway 逻辑零外部依赖可测
-- **测试 6/6（48.P8 四类行为全覆盖）**：路由白名单与默认/mock Schema 遵从与缓存命中（OK×1+CACHE_HIT×1+TTL=0 不缓存）/预算熔断（BudgetExceeded.budget_cents 断言）/降级链（BrokenProvider 3 次重试→FALLBACK→mock；无 fallback 重试耗尽显式失败）/embed 确定性/OpenAICompat 未配置+非 https 拒绝
-- Python 全量 26 测试 + ruff clean
+**AI Live Provider: DEFERRED BY USER**
+Reason: User chooses to keep Provider interface only and configure API credentials later.
+Current: Gateway / Mock / Contract / Evaluation Harness implemented.
+Cost: No paid LLM API calls during current development.
 
-**未开始（全部阻塞于 D1/D3，需用户提供决策与密钥）**：真实厂商适配验证、知识点/考法 AI 初标、相似题 Embedding+聚类（D3）、解析辅助起草、学习解释按钮、错题标签建议、变式题生成（Flag）、成本看板真实数据、评测报告（45 章门槛需真实模型跑评测集）。
+**ENGINEERING 交付**：
+- **Gateway 完整（python app/gateway/）**：errors.py（AiError 层次：AI_PROVIDER_NOT_CONFIGURED/AI_TIMEOUT/AI_CIRCUIT_OPEN/AI_SCHEMA_INVALID/AI_RETRIES_EXHAUSTED/AI_PURPOSE_NOT_ALLOWED——错误码与 Java ErrorCode 1600-1604 对齐）；breaker.py（CLOSED/OPEN/冷静期探测，按 Provider 维度）；gateway 集成 timeout（asyncio.wait_for）+ 熔断 fast-fail→降级链 + Schema 重试≤2 + AiSchemaInvalidError 语义区分
+- **Provider 可插拔（§三）**：注册制 resolve/register；MockProvider（各 purpose 固定中文内容 + Schema 遵从裁剪 + 16 维确定性向量，【MOCK】前缀明示）；OpenAICompatProvider（协议无厂商绑定；https-only + 私网/环回 IP 解析阻断 + YANXI_LLM_ALLOW_PRIVATE 显式开关 + 密钥仅环境变量，未配置不可用——零外呼）
+- **Feature Flags（§二十三）**：op_config ai.flag.*（V722 种子默认全关）；python flags.py（env>DB>默认）+ Java AiFlagService（60s 缓存 + AI_ENABLED 总闸语义）；.env.example Key 占位（空值，不入库不打印）
+- **降级语义（§九）**：AiBridgeClient（Worker 不可达→1600 非 500；409/429/400 结构化透传）；worker /ai/task 生产模式未配置→409 AI_PROVIDER_NOT_CONFIGURED（YANXI_AI_ALLOW_MOCK=0 时）；GET /api/v1/ai/status（workerUp/realProvider/flags）
+- **AI 功能域（§八，Mock 全链）**：V721 ai_explanation_draft（DRAFT/ADOPTED/DISCARDED + is_mock 标记）；AiAssistService——explain（受限上下文：答案要点 brief，用户作答不落库）/wrong-reason-suggest（AI 仅建议）/ai-tag kp+pattern（candidate：qb_question_kp/tax_question_pattern_link source='AI'+verified=0，AI 名不在候选内丢弃——不凭空造节点）/explanation-draft（独立表永不覆盖人工解析）/variants（AI_VARIANT_ENABLED Flag 默认关，返回预览不落 qb_question）/costDashboard（ai_call_log 聚合口径）
+- **Prompt/Schema 管理（§二十四）**：app/prompts.py PromptRegistry（6 purpose：ANNOTATE_KP/ANNOTATE_PATTERN/LEARN_EXPLAIN/WRONG_REASON_SUGGEST/EXPLANATION_DRAFT/VARIANT_GENERATE；模板+变量白名单+输出 Schema；{{var}} 渲染缺失显式报错）+ V722 prompt_template 种子（DRAFT，DB 优先内置兜底）
+- **向量层（§十一/§十二/§十三/§十四）**：app/vector/（VectorDocument/MetadataFilter/SearchRequest/SearchResult/VectorStore 协议 + MockVectorStore 内存余弦）+ 4 测试（排序/过滤含 PUBLISHED 红线/阈值/确定性/in_set）；Similar v1 完全不动（无 Embedding 时确定性 v1 继续——增强层原则）；Qdrant 非硬依赖
+- **D1-LIVE Harness（§七）**：eval/d1_live.py——7 能力（KP/PATTERN/DRAFT/ERROR/JSON/MATH/VARIANT）×8 指标（schema 成功率/内容正确率/幻觉率/延迟/token/成本/重试率/fallback 率）；mock 模式全链自检（7×schema 100% 成本 0）；live 模式无 Provider 显式拒绝（PROVIDER_NOT_CONFIGURED，零请求）；报告固定 eval/reports/（文件名白名单防穿越）+ 2 测试
+- **web/admin**：做题页 AI 讲解按钮（「为什么我错了/为什么是这个答案」；未配置显示「AI 功能暂未配置」不报错）；admin AI 管理页（Flags 快照/调用账本/启用 Provider 四步指引）
+- **测试**：python 35 全绿（gateway 9：路由白名单/缓存命中/预算熔断/降级链/超时×3+熔断器状态/熔断降级/embed 确定性/未配置+私网阻断 + harness 2 + vector 4 + 既有 20）；Java AiAssistDegradationIT 3/3（flag 默认关 1601/总闸语义/Worker 不可达 1600 非 500/空账本看板）；契约 93 路径 116 操作
+- **E2E（真实 worker+boot，9 步全过）**：状态默认全关→flag 关 1601→开 Flag Mock 讲解明示【MOCK】→错因建议→ai-tag candidate（source=AI verified=0 实库断言）→解析起草 DRAFT（人工解析未触碰）→变式 Flag 关 1601→成本看板→普通功能照常（sessions/wrongbook）
 
-**恢复路径**：用户提供 ①厂商选择或自托管 vLLM 端点 ②API key（环境变量注入）→ 改 ai_model_route 表 provider=openai-compat + 真实 model → 跑评测集出 D1 报告（ADR）→ 继续 P8 剩余范围。
+**DEFERRED_EXTERNAL_CONFIGURATION（真实 Provider 项——不标假 PASS）**：D1-LIVE Benchmark（评测集真实跑分/内容正确率/幻觉率/成本实测）；真实 Embedding + 相似题 Vector v2（规则+向量+过滤+Rerank 融合）；qb_question_cluster/similarity/embedding 三表（真实向量后建）；变式题入库审核流；prompt eval_score（评测过门槛后置 ACTIVE）；生产 Redis/MySQL LogRepository 落账（当前内存账本）。
+
+**恢复路径（§二十二，无需改业务代码）**：.env 填 YANXI_LLM_ENDPOINT/KEY → ai_model_route 启用 openai-compat → python -m eval.d1_live --mode live → PASS → op_config 开 ai.flag.*。
 
 ## Phase 7 开发记录（2026-09-22，待验收）
 
