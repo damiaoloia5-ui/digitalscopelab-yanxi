@@ -120,6 +120,28 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 9 开发记录（2026-09-22，ENGINEERING PASS；AI 批改=Mock，LIVE DEFERRED）
+
+**策略（用户指令 §十六/§十七）**：非 AI 部分全量（作答/人工评分/rubric/复核/申诉/hint）；AI 批改走接口+Mock（AI_GRADING_ENABLED Flag 默认关）。
+
+**交付**：
+- **V730（grading 迁移，boot 迁移链补 migration-grading；真库回放）**：qb_answer_alias（L2 别名+normalized 索引）/qb_scoring_rubric（评分点+critical+Σ校验域）/gr_subjective_review（复核：LOW_CONFIDENCE/APPEAL + ai_total 区间估计）/gr_score_revision（改判版本链）/qb_question_hint（分层 1-4 级）；gr_attempt 补 answer_image_key/transcription_confirmed
+- **填空三级判定（22.7）**：BlankNormalizer 纯函数（全半角/大小写/空白/中文数字含十进制组合/单位同义/千分位/百分号/数值容差 1e-9/分数解析）；BlankJudgeService 三级链 L1→L2(schema accepted+qb_answer_alias 由调用方合并)→L3（Flag 门控 Mock；confidence<0.9→INDETERMINATE 存疑不给负反馈）；aiCallCount 账本；BlankJudgeTest 5/5（**L1/L2 命中零 AI 调用断言**——48.P9 验收红线）；RuleGradingService 填空分支升级（INDETERMINATE 新结果形态）
+- **主观 Rubric 批改（22.2-22.6）**：SubjectiveGradingService——22.3 红线（无 rubric→NEEDS_RUBRIC 不自动批改）/22.4 Schema（worker prompts.py SUBJECTIVE_GRADE 契约：items/total_awarded/error_analysis/kp_feedback/confidence/needs_human_review）/clamp 防越界/置信门控 0.85（低→gr_subjective_review PENDING ai_total 区间估计不出分）/manualGrade 人工完整路径（§十七）/resolveReview 复核裁决/appeal 申诉闭环（改判写 gr_score_revision 版本链）/attemptDetail（rubric+revisions+review，本人隔离）；GradingApi.gradeSubjective 跨模块暴露
+- **分层提示（22.8）**：qb_question_hint + HintService（逐级解锁按用户使用进度 hint_used_count≥level-1；计数入 attempt）；**掌握度 q 值联动**：submit 的 quality 映射升级（CORRECT 且 hint_used_count>0 → q=3——21.2 用提示做对按 0.5 次对）
+- **作答形态（22.1 最小）**：web 主观/无选项题 textarea（LaTeX 提示）+ hint 按钮（逐级）；confirm-transcription 端点（OCR 转写确认红线——拍照流 UI 与真实 OCR 属后续内容侧）
+- **submit 接线**：交卷对 UNGRADED attempt 触发 gradeSubjective（try-catch 不阻塞主流程）
+- **admin 复核工作台**（Reviews 页：队列/原因标签/AI 置信与估分/裁决改判）；AI 管理 Page 已有
+- **契约**：+8 端点 → 101 路径 124 操作
+- **测试**：BlankJudgeTest 5/5（L1 规则逐条金集+零 AI 断言）；SubjectiveFlowIT 2/2（人工全链：PENDING_MANUAL→manualGrade 版本链→越界拒绝→NEEDS_RUBRIC 红线→appeal→resolve 版本链 2→detail 隔离；填空 50%=0.5 L1 端到端+hint 阶梯 400/解锁/计数 3）；python 35（+SUBJECTIVE_GRADE/FILL_BLANK_JUDGE prompt 契约）
+- **E2E（真实 worker Mock+boot，7 步全过）**：Flag 关→PENDING_MANUAL/填空 L1 CORRECT→hint 跳级 400+逐级解锁→开 AI_GRADING→Mock 低置信 confidence=0.5→PENDING_REVIEW 入列→resolve 8.5 版本链 1→appeal→re-resolve 9.5 版本链 2→detail 4 rubric+2 revisions→非本人 404
+
+**运维事件（本地开发库）**：调试中误删本地 yanxi 库 gr_attempt.hint_used_count 列（清理脚本误操作；迁移链本身正确——V500 建列），已手动补回；教训登记（迁移列名以 SHOW COLUMNS 为准做清理）。
+
+**DEFERRED_EXTERNAL_CONFIGURATION**：真实 AI 批改质量（45 章门槛：±1 分 ≥85%/评分点 F1≥0.8/幻觉 0 容忍）需 D1-LIVE 后评测；qb_answer_alias 别名治理后台（表+source 字段已备）；拍照 OCR 转写流 UI（端点+确认红线已实现，图像上传管道复用 P2 需内容侧接入）；L3 判定缓存回填别名表（ai_flag VECTOR 之外的人工确认流）。
+
+**L3 命中前两层零 AI（48.P9 验收）**：BlankJudgeTest 账本断言通过（L1/L2 命中路径 aiCallCount 不变）。
+
 ## Phase 8 开发记录（2026-09-22，ENGINEERING PASS；LIVE PROVIDER = NOT RUN — USER DEFERRED）
 
 **策略变更（用户指令 2026-09-22）**：不接入任何真实付费 LLM API；D1 改判 **DEFERRED — WAITING FOR USER PROVIDER CONFIGURATION**（记录名 D1-LIVE）；现阶段完成 Provider-neutral 基础设施 + Mock + 接口契约 + 本地测试 + 真实接入位；开发全程 LLM API Token 消耗 = 0。

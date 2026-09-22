@@ -46,6 +46,44 @@ _OUTPUT_SCHEMA_DRAFT = {
     "properties": {"draft": {"type": "string"}},
 }
 
+_OUTPUT_SCHEMA_SUBJECTIVE = {
+    "type": "object",
+    "required": ["items", "total_awarded", "confidence"],
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["order", "awarded", "max", "verdict"],
+                "properties": {
+                    "order": {"type": "integer"},
+                    "awarded": {"type": "number"},
+                    "max": {"type": "number"},
+                    "verdict": {"type": "string"},
+                    "evidence": {"type": "string"},
+                    "reason": {"type": "string"},
+                },
+            },
+        },
+        "total_awarded": {"type": "number"},
+        "error_analysis": {"type": "object"},
+        "kp_feedback": {"type": "array"},
+        "confidence": {"type": "number"},
+        "needs_human_review": {"type": "boolean"},
+    },
+}
+
+_OUTPUT_SCHEMA_FILL = {
+    "type": "object",
+    "required": ["verdict", "confidence"],
+    "properties": {
+        "verdict": {"type": "string", "enum": ["CORRECT", "WRONG"]},
+        "correct": {"type": "boolean"},
+        "confidence": {"type": "number"},
+        "reason": {"type": "string"},
+    },
+}
+
 _OUTPUT_SCHEMA_VARIANT = {
     "type": "object",
     "required": ["stem", "answer", "options"],
@@ -123,6 +161,30 @@ PURPOSE_PROMPTS: dict[str, dict] = {
         "variables": ["stem", "answer", "kpNames"],
         "output_schema": _OUTPUT_SCHEMA_VARIANT,
     },
+}
+
+PURPOSE_PROMPTS["SUBJECTIVE_GRADE"] = {
+    "version": 1,
+    "template": (
+        "你是考研阅卷老师。严格按评分标准逐项判分（禁止自创标准）\\n"
+        "题目：{{stem}}\\n标准答案：{{answer}}\\n评分标准（Rubric）：{{rubric}}\\n"
+        "学生作答（含步骤）：{{userAnswer}}\\n"
+        "要求：只输出 JSON；items 与 Rubric 逐项对应（order/awarded/max/verdict/evidence）；"
+        "total_awarded ≤ Rubric 总分；confidence 0-1；不确定时 needs_human_review=true。"
+    ),
+    "variables": ["stem", "answer", "rubric", "userAnswer"],
+    "output_schema": _OUTPUT_SCHEMA_SUBJECTIVE,
+}
+
+PURPOSE_PROMPTS["FILL_BLANK_JUDGE"] = {
+    "version": 1,
+    "template": (
+        "判定填空题学生答案与标准答案是否语义一致（L1 规范化与 L2 别名均未命中）。\\n"
+        "题目：{{stem}}\\n标准答案：{{answer}}\\n别名：{{accepted}}\\n学生答案：{{userAnswer}}\\n"
+        "要求：只输出 JSON；verdict ∈ CORRECT/WRONG；confidence 0-1（<0.9 时系统按存疑处理）。"
+    ),
+    "variables": ["stem", "answer", "accepted", "userAnswer"],
+    "output_schema": _OUTPUT_SCHEMA_FILL,
 }
 
 _VAR_PATTERN = re.compile(r"\{\{(\w+)\}\}")

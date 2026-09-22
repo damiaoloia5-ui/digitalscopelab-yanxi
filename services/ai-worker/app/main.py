@@ -22,6 +22,7 @@ from app import APP_DESCRIPTION
 from app.flags import real_provider_configured, snapshot
 from app.gateway import DefaultAIModelGateway, errors
 from app.gateway.base import ChatMessage, ChatRequest, EmbedRequest
+from app.gateway.gateway import BudgetExceeded
 from app.prompts import UnknownPurposeError, output_schema_for, prompt_for, render
 
 
@@ -87,7 +88,7 @@ def create_app() -> FastAPI:
         )
         try:
             result = await gateway.chat(request)
-        except errors.BudgetExceeded:
+        except BudgetExceeded:
             raise HTTPException(
                 status_code=429, detail={"code": "AI_BUDGET_EXCEEDED", "message": "AI 预算已用尽"}
             ) from None

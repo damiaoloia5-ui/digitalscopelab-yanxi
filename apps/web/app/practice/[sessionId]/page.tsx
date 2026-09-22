@@ -49,6 +49,8 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   const [aiStatus, setAiStatus] = useState<{ flags: Record<string, boolean>; realProviderConfigured: boolean } | null>(null);
   const [aiPanel, setAiPanel] = useState<string | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [hintText, setHintText] = useState('');
   const enterAt = useRef<number>(Date.now());
   const dirty = useRef(false);
 
@@ -250,6 +252,41 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
             blocks={(q.snapshot.contentBlocks ?? []) as ContentBlock[]}
             config={{ formulaImageUrls: formulaUrls, fontSize: prefs?.fontSize, lineHeight: prefs?.lineHeight }}
           />
+        )}
+        {!q.snapshot.options && (
+          <div style={{ marginTop: 12, display: 'grid', gap: 8 }}>
+            <textarea
+              aria-label="作答"
+              rows={8}
+              value={answer ?? ''}
+              onChange={(e) => {
+                setAnswer(e.target.value);
+                dirty.current = true;
+              }}
+              placeholder="输入作答（支持 LaTeX：$...$），主观题可分步骤书写"
+              style={{ padding: 10, border: '1px solid #d9d9d9', borderRadius: 6, fontFamily: 'inherit' }}
+            />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                onClick={async () => {
+                  if (!q.questionId) return;
+                  setHintLevel((lv) => lv + 1);
+                  try {
+                    const h = await http.post<{ contentBlocks: unknown }>(
+                      `/api/v1/questions/${q.questionId}/hint`,
+                      { level: hintLevel + 1, attemptId: undefined },
+                    );
+                    setHintText(String(h.contentBlocks));
+                  } catch (e) {
+                    setHintText(e instanceof Error ? e.message : '提示不可用');
+                  }
+                }}
+              >
+                提示 L{hintLevel + 1}
+              </button>
+              {hintText && <span style={{ fontSize: 12, color: '#888' }}>{hintText.slice(0, 120)}</span>}
+            </div>
+          </div>
         )}
         {q.snapshot.options && (
           <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>

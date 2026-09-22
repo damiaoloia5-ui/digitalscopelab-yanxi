@@ -39,7 +39,7 @@ _DEFAULT_ROUTES: dict[str, RouteDecision] = {
         "EXPLANATION_DRAFT", "mock", "mock-draft", 0.2, 4096, 1000, 0, source="default"
     ),
     "SUBJECTIVE_GRADE": RouteDecision(
-        "SUBJECTIVE_GRADE", "mock", "mock-grade", 0.0, 2048, 0, 0, source="default"
+        "SUBJECTIVE_GRADE", "mock", "mock-grade", 0.0, 2048, 500, 0, source="default"
     ),
     "FILL_BLANK_JUDGE": RouteDecision(
         "FILL_BLANK_JUDGE", "mock", "mock-judge", 0.0, 256, 200, 86400, source="default"

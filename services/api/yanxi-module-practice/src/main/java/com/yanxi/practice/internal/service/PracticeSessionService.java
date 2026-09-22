@@ -270,6 +270,7 @@ public class PracticeSessionService {
                 .eq(QuestionInstance::getSessionId, sessionId)
                 .orderByAsc(QuestionInstance::getDisplayOrder));
         List<Map<String, Object>> items = new ArrayList<>();
+        List<GradingAttempt> insertedAttempts = new ArrayList<>();
         for (QuestionInstance ins : instances) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("instanceId", ins.getId());
@@ -458,6 +459,7 @@ public class PracticeSessionService {
         int wrong = 0;
         int ungraded = 0;
         List<Map<String, Object>> items = new ArrayList<>();
+        List<GradingAttempt> insertedAttempts = new ArrayList<>();
         for (QuestionInstance ins : instances) {
             AnswerEvent finalEvent = answerMapper.selectOne(Wrappers.<AnswerEvent>lambdaQuery()
                     .eq(AnswerEvent::getInstanceId, ins.getId())
@@ -486,6 +488,7 @@ public class PracticeSessionService {
             attempt.setGradedBy("RULE");
             attempt.setDetail(toJson(grade.detail()));
             attemptMapper.insert(attempt);
+            insertedAttempts.add(attempt);
             total = total.add(grade.score());
             switch (grade.result()) {
                 case "CORRECT" -> correct++;
@@ -523,9 +526,13 @@ public class PracticeSessionService {
                             : null;
                     Integer dwellRaw = (Integer) item.get("timeSpentMs");
                     Long dwell = dwellRaw == null ? null : dwellRaw.longValue();
+                    // 22.8/21.2 hint 联动：用提示做对 → q 上限 3（按 0.5 次对计入掌握度）
+                    int hintsUsed = attemptById(insertedAttempts, (Long) item.get("instanceId"))
+                            .map(a -> a.getHintUsedCount() == null ? 0 : a.getHintUsedCount())
+                            .orElse(0);
                     int quality =
                             switch (String.valueOf(item.get("result"))) {
-                                case "CORRECT" -> 4;
+                                case "CORRECT" -> hintsUsed > 0 ? 3 : 4;
                                 case "PARTIAL" -> 3;
                                 default -> 1;
                             };
@@ -546,6 +553,28 @@ public class PracticeSessionService {
             org.slf4j.LoggerFactory.getLogger(PracticeSessionService.class)
                     .warn("wrongbook record failed for session {}: {}", sessionId, e.getMessage());
         }
+        // P9：主观题批改触发（Rubric Mock：NEEDS_RUBRIC/PENDING_MANUAL/PENDING_REVIEW/GRADED）。
+        // REQUIRES_NEW 语义下必须等交卷事务提交后触发（批改事务才能看到 attempt 行）
+        var logger = org.slf4j.LoggerFactory.getLogger(PracticeSessionService.class);
+        var pendingGrading = insertedAttempts.stream()
+                .filter(a -> "UNGRADED".equals(String.valueOf(a.getResult())))
+                .toList();
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        for (var attempt : pendingGrading) {
+                            try {
+                                gradingApi.gradeSubjective(attempt.getId());
+                            } catch (Exception e) {
+                                logger.warn(
+                                        "subjective grading failed for attempt {}: {}",
+                                        attempt.getId(),
+                                        e.getMessage());
+                            }
+                        }
+                    }
+                });
         session.setStatus(PracticeSession.STATUS_SUBMITTED);
         session.setSubmittedAt(LocalDateTime.now());
         session.setTotalScore(total);
@@ -816,6 +845,12 @@ public class PracticeSessionService {
             }
         }
         return out;
+    }
+
+    private static java.util.Optional<GradingAttempt> attemptById(List<GradingAttempt> attempts, Long instanceId) {
+        return attempts.stream()
+                .filter(a -> instanceId.equals(a.getInstanceId()))
+                .findFirst();
     }
 
     private Long jdbcLikeAttemptId(Long instanceId) {

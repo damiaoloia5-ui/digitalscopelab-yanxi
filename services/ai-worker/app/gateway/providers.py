@@ -116,10 +116,13 @@ MOCK_PAYLOADS: dict[str, dict] = {
         "originNote": "AI_VARIANT — 由 Mock 生成，不得伪装为真实题目",
     },
     "SUBJECTIVE_GRADE": {
-        "score": 0,
-        "perRubric": [],
-        "confidence": 0,
-        "note": "【MOCK】P9 批改域；真实批改需 Provider 配置",
+        # 22.4 结构：低置信（0.5 < 0.85 阈值）→ 系统进人工复核（Mock 行为即低置信路径）
+        "items": [],
+        "total_awarded": 0,
+        "error_analysis": {"error_types": [], "detail": "【MOCK】低置信输出，进入人工复核"},
+        "kp_feedback": [],
+        "confidence": 0.5,
+        "needs_human_review": True,
     },
     "FILL_BLANK_JUDGE": {"verdict": "WRONG", "confidence": 0.5, "note": "【MOCK】"},
     "EMBED_QUESTION": {},

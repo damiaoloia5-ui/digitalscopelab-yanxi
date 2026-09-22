@@ -22,6 +22,23 @@ import com.yanxi.grading.api.GradingApi;
 @Service
 public class RuleGradingService implements GradingApi {
 
+    private final BlankJudgeService blankJudge;
+
+    private final SubjectiveGradingService subjectiveGrading;
+
+    public RuleGradingService(BlankJudgeService blankJudge, SubjectiveGradingService subjectiveGrading) {
+        this.blankJudge = blankJudge;
+        this.subjectiveGrading = subjectiveGrading;
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public Map<String, Object> gradeSubjective(Long attemptId) {
+        // REQUIRES_NEW：批改失败不污染交卷主事务（rollback-only 隔离）
+        return subjectiveGrading.gradeSubjective(attemptId);
+    }
+
     @Override
     public GradeResult grade(
             String gradingRoute, Map<String, Object> answerSchema, Object userAnswer, BigDecimal maxScore) {
@@ -74,13 +91,32 @@ public class RuleGradingService implements GradingApi {
         if (user.isEmpty()) {
             return new GradeResult("WRONG", BigDecimal.ZERO, max, Map.of("reason", "未作答"));
         }
-        boolean caseSensitive = Boolean.TRUE.equals(schema.get("caseSensitive"));
-        boolean hit =
-                matches(exact, user, caseSensitive) || accepted.stream().anyMatch(a -> matches(a, user, caseSensitive));
-        return hit
-                ? new GradeResult("CORRECT", max, max, Map.of("matched", user))
-                : new GradeResult(
-                        "WRONG", BigDecimal.ZERO, max, Map.of("user", user, "expected", String.valueOf(exact)));
+        // P9 三级判定（22.7）：L1 规范化 → L2 别名 → L3 AI 语义（Mock+置信门控）
+        BlankJudgeService.Outcome outcome =
+                blankJudge.judge(exact == null ? "" : String.valueOf(exact), accepted, user);
+        return switch (outcome.result()) {
+            case "CORRECT" -> new GradeResult("CORRECT", max, max, Map.of("matched", user, "layer", outcome.layer()));
+            case "INDETERMINATE" ->
+                new GradeResult(
+                        "INDETERMINATE",
+                        BigDecimal.ZERO,
+                        max,
+                        Map.of(
+                                "user",
+                                user,
+                                "layer",
+                                outcome.layer(),
+                                "confidence",
+                                outcome.confidence() == null ? 0 : outcome.confidence(),
+                                "reason",
+                                outcome.reason() == null ? "AI 置信不足，待人工确认" : outcome.reason()));
+            default ->
+                new GradeResult(
+                        "WRONG",
+                        BigDecimal.ZERO,
+                        max,
+                        Map.of("user", user, "expected", String.valueOf(exact), "layer", outcome.layer()));
+        };
     }
 
     private static boolean matches(Object expected, String user, boolean caseSensitive) {

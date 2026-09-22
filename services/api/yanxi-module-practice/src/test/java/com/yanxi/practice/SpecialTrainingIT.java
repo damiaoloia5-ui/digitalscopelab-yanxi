@@ -36,7 +36,8 @@ import com.yanxi.taxonomy.internal.service.TaxonomyAdminService;
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(
         properties = "spring.flyway.locations=classpath:db/migration-taxonomy,"
-                + "classpath:db/migration-question,classpath:db/migration-ingest,classpath:db/migration-practice")
+                + "classpath:db/migration-question,classpath:db/migration-ingest,classpath:db/migration-practice,"
+                + "classpath:db/migration-grading")
 class SpecialTrainingIT {
 
     @Container

@@ -13,6 +13,7 @@ import { PipelinePage } from './pages/Pipeline';
 import { ReviewPage } from './pages/Review';
 import { FormulasPage } from './pages/Formulas';
 import { AiAdminPage } from './pages/AiAdmin';
+import { ReviewsPage } from './pages/Reviews';
 
 const ITEMS = [
   { key: '/exams', label: '考试与方案' },
@@ -25,6 +26,7 @@ const ITEMS = [
   { key: '/review', label: '审核工作台' },
   { key: '/formulas', label: '公式治理' },
   { key: '/ai', label: 'AI 管理' },
+  { key: '/reviews', label: '批改复核' },
 ];
 
 /** 后台布局 + 登录守卫（v0：本地令牌存在即放行） */
@@ -66,6 +68,7 @@ export function App() {
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/formulas" element={<FormulasPage />} />
           <Route path="/ai" element={<AiAdminPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="*" element={<Navigate to="/exams" replace />} />
         </Routes>
       </Layout.Content>

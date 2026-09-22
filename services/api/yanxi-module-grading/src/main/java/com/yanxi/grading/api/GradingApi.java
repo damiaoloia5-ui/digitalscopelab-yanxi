@@ -27,6 +27,15 @@ public interface GradingApi {
     /** 批量评分（交卷统一判分用）。 */
     Map<String, GradeResult> gradeBatch(List<BatchItem> items);
 
+    /**
+     * P9：主观题批改触发（Rubric Mock 引擎：无 rubric→NEEDS_RUBRIC；低置信→人工复核；
+     * Flag 关→PENDING_MANUAL）。幂等：重复触发按最新 rubric 重判。
+     *
+     * @param attemptId gr_attempt.id
+     * @return 状态与（若出分）总分
+     */
+    Map<String, Object> gradeSubjective(Long attemptId);
+
     record BatchItem(
             String key,
             String gradingRoute,

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-09-22T03:52:55.483Z",
+  "recordedAt": "2026-09-22T07:02:55.718Z",
   "sessionId": "sess_d201e490-364e-4939-84c0-1fe3768dfa80",
   "event": "PostToolUse",
   "toolName": "Edit",
-  "file": "app/main.py",
+  "file": "app/gateway/router.py",
   "outcome": "clear",
   "coverage": "complete",
   "findingCount": 0,

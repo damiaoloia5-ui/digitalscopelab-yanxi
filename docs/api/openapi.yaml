@@ -1574,6 +1574,133 @@ paths:
         '200':
           description: 聚合数据
 
+  # ---------------- Grading（Phase 9：主观题与填空完整批改） ----------------
+  /api/v1/attempts/{id}:
+    get:
+      tags: [grading]
+      operationId: attemptDetail
+      summary: 作答批改详情（评分点 rubric/改判版本链/复核状态；本人可见）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 批改详情
+        '404':
+          description: 非本人作答
+  /api/v1/attempts/{id}/appeal:
+    post:
+      tags: [grading]
+      operationId: appealAttempt
+      summary: 申诉（22.6：进人工复核；改判写版本并回退/补分）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string } } }
+      responses:
+        '200':
+          description: 已受理
+  /api/v1/attempts/{id}/confirm-transcription:
+    post:
+      tags: [grading]
+      operationId: confirmTranscription
+      summary: 拍照转写确认（22.1 红线：OCR 错误不冤枉用户——确认后才按文本提交）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [text], properties: { text: { type: string } } }
+      responses:
+        '200':
+          description: 已确认
+  /api/v1/questions/{questionId}/hint:
+    post:
+      tags: [grading]
+      operationId: getHint
+      summary: 分层提示（22.8：1 考点/2 思路/3 关键步骤/4 部分解法；逐级解锁；计数联动掌握度）
+      parameters:
+        - { name: questionId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [level]
+              properties:
+                level: { type: integer, minimum: 1, maximum: 4 }
+                attemptId: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: 提示内容块
+        '400':
+          description: 跳级/层级非法
+  /api/v1/admin/attempts/{id}/manual-grade:
+    post:
+      tags: [admin-question]
+      operationId: manualGrade
+      summary: 人工评分（§十七：AI 未配置时完整可用；分数 clamp；写版本链）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [total]
+              properties:
+                total: { type: number }
+                note: { type: string }
+      responses:
+        '200':
+          description: 已评分
+  /api/v1/admin/attempts/{id}/ai-grade:
+    post:
+      tags: [admin-question]
+      operationId: aiGradeAttempt
+      summary: 触发 AI Rubric 批改（Mock：低置信→人工复核；无 rubric→NEEDS_RUBRIC 红线）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 批改状态
+  /api/v1/admin/reviews:
+    get:
+      tags: [admin-question]
+      operationId: listReviews
+      summary: 人工复核队列（LOW_CONFIDENCE/APPEAL）
+      parameters:
+        - { name: status, in: query, default: PENDING, schema: { type: string, enum: [PENDING, RESOLVED] } }
+        - { name: page, in: query, default: 1, schema: { type: integer } }
+        - { name: size, in: query, default: 20, schema: { type: integer } }
+      responses:
+        '200':
+          description: 复核队列
+  /api/v1/admin/reviews/{id}/resolve:
+    post:
+      tags: [admin-question]
+      operationId: resolveReview
+      summary: 复核裁决（改判+版本链+回写状态）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [total]
+              properties:
+                total: { type: number }
+                note: { type: string }
+      responses:
+        '200':
+          description: 已裁决
+
 components:
   securitySchemes:
     bearerAuth:
