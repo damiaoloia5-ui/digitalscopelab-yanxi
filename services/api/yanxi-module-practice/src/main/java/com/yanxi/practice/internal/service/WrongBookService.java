@@ -28,13 +28,17 @@ public class WrongBookService {
 
     private final org.springframework.beans.factory.ObjectProvider<PracticeSessionService> sessionProvider;
 
+    private final org.springframework.beans.factory.ObjectProvider<MasteryService> masteryProvider;
+
     public WrongBookService(
             JdbcTemplate jdbc,
             FavoriteService favoriteService,
-            org.springframework.beans.factory.ObjectProvider<PracticeSessionService> sessionProvider) {
+            org.springframework.beans.factory.ObjectProvider<PracticeSessionService> sessionProvider,
+            org.springframework.beans.factory.ObjectProvider<MasteryService> masteryProvider) {
         this.jdbc = jdbc;
         this.favoriteService = favoriteService;
         this.sessionProvider = sessionProvider;
+        this.masteryProvider = masteryProvider;
     }
 
     /** 交卷后记录：WRONG→建/更新档案（回归）；PARTIAL→按 q=2 建档（多选漏选=丢分点）；CORRECT→仅已有档案走复习；UNGRADED 不建档（待批改≠做错）。 */
@@ -171,16 +175,22 @@ public class WrongBookService {
 
     private void updateMasteryAndStats(
             Long userId, Long questionId, boolean correct, List<Long> kpIds, Long primaryKpId, Long timeSpentMs) {
-        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
-        // primary 全权重、辅助 0.3（21.2 分摊）：P6 规则版只更新 correct/sample 计数
+        // P10 掌握度 v2：attempt 后按 KP 全量重算（多因子+衰减+提示惩罚；辅助 KP 0.3 权重在
+        // facts 归属端体现为同样计入，21.2 分摊语义由 kp 归属表承载）
+        java.util.Set<Long> targets = new java.util.LinkedHashSet<>();
         if (primaryKpId != null) {
-            updateKpMastery(userId, primaryKpId, correct, now, 1);
+            targets.add(primaryKpId);
         }
         if (kpIds != null) {
-            for (Long kp : kpIds) {
-                if (!kp.equals(primaryKpId)) {
-                    updateKpMastery(userId, kp, correct, now, 0);
-                }
+            targets.addAll(kpIds);
+        }
+        for (Long kp : targets) {
+            try {
+                masteryProvider.getObject().recomputeKp(userId, kp);
+            } catch (Exception e) {
+                // 画像失败不阻塞交卷主流程（留痕）
+                org.slf4j.LoggerFactory.getLogger(WrongBookService.class)
+                        .warn("mastery recompute failed user={} kp={}: {}", userId, kp, e.getMessage());
             }
         }
         // 每日统计
@@ -197,28 +207,7 @@ public class WrongBookService {
                 timeSpentMs == null ? 0 : timeSpentMs);
     }
 
-    /** 规则版掌握度：display = round(100 × correct_count / sample_count)（平滑）。 */
-    private void updateKpMastery(Long userId, Long kpId, boolean correct, Timestamp now, int weight) {
-        // P6 规则版：primary 计 1 次、辅助不增加 sample（只更新时间）——保持简单可对账
-        jdbc.update(
-                "INSERT INTO pf_kp_mastery (user_id, kp_node_id, mastery_raw, mastery_display, sample_count, "
-                        + "correct_count, last_attempt_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?) "
-                        + "ON DUPLICATE KEY UPDATE sample_count = sample_count + 1, "
-                        + "correct_count = correct_count + ?, last_attempt_at = ?, updated_at = ?, "
-                        + "mastery_display = ROUND(100 * (correct_count + ?) / (sample_count + 2))",
-                userId,
-                kpId,
-                correct ? 1.0 : 0.0,
-                // 首样本公式值：round(100*(1+1)/(1+2))=67 / round(100*(0+1)/(1+2))=33
-                correct ? 67 : 33,
-                correct ? 1 : 0,
-                now,
-                now,
-                correct ? 1 : 0,
-                now,
-                now,
-                1);
-    }
+    // P6 规则版 updateKpMastery 已由 P10 MasteryService.recomputeKp（v2 多因子）替换
 
     /** 今日待复习（next_review_at <= now 且 UNMASTERED；上限 op_config，超出自然顺延）。 */
     public List<Map<String, Object>> todayReview(Long userId) {

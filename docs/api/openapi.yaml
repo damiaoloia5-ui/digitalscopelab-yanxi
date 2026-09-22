@@ -1701,6 +1701,48 @@ paths:
         '200':
           description: 已裁决
 
+  # ---------------- Profile v2（Phase 10：掌握度多因子模型） ----------------
+  /api/v1/stats/v2/heatmap:
+    get:
+      tags: [profile]
+      operationId: masteryHeatmap
+      summary: 掌握度热力图（21.3 上卷：用户有数据的 KP 节点，薄弱在前）
+      responses:
+        '200':
+          description: 节点×掌握分级数据
+  /api/v1/stats/kp/{kpId}/drilldown:
+    get:
+      tags: [profile]
+      operationId: masteryDrilldown
+      summary: KP 下钻（五因子构成可视化：recentAcc/longAcc/speed/hintPenalty/retention）
+      parameters:
+        - { name: kpId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 因子构成与分级
+        '404':
+          description: 暂无画像数据
+  /api/v1/stats/v2/weak-hotspots:
+    get:
+      tags: [profile]
+      operationId: weakHotspots
+      summary: 高分值薄弱点（21.3：薄弱 ∩ 历年高频 → 备考优先级）
+      parameters:
+        - { name: limit, in: query, default: 10, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: 薄弱热点列表
+  /api/v1/admin/stats/recompute:
+    post:
+      tags: [admin-question]
+      operationId: recomputeMastery
+      summary: 掌握度全量重算（参数校准后执行；幂等）
+      parameters:
+        - { name: userId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 重算 KP 数
+
 components:
   securitySchemes:
     bearerAuth:

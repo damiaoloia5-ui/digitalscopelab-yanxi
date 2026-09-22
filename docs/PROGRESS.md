@@ -120,6 +120,20 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 10 开发记录（2026-09-22，ENGINEERING PASS；校准 DATA_INSUFFICIENT 如实记录）
+
+**交付**：
+- **MasteryFormula（21.2 全公式纯函数）**：recent_acc（90 天窗口指数衰减半衰期 30 天）/long_acc（拉普拉斯平滑 (对+1)/(总+2)）/speed_score（期望/实际 clamp [0,1.15]）/hint_penalty（提示做对 0.5 次对——21.2 红线）/consec_pen（连续 n 错 ×max(0.5,1-0.15n)）/retention（到期复习保持率）/memory_decay（exp(-Δ/45) 下限 0.3）；raw=0.45/0.20/0.15/0.15/0.05 加权 ×consec_pen×decay；分级 UNTOUCHED/WEAK/FAIR/GOOD/STRONG；components() 五因子可解释输出
+- **V740**：pf_mastery_config（11 参数种子——权重/窗口/半衰期/惩罚/衰减全部后台可调，P10 校准后覆盖）
+- **MasteryService**：facts（gr_attempt×qb_question_kp：对错/hint_used_count/expected_seconds/time_spent_ms）→ recomputeKp（幂等全量物化 mastery_raw/display + components JSON）→ recomputeUser（参数变更全量重算）/drilldown（五因子+分级）/heatmap（用户节点聚合薄弱在前）/weakHotspots（薄弱∩PUBLISHED 历年卷频次）
+- **接线**：WrongBookService.updateMasteryAndStats 由规则版 upsert 改为 recomputeKp（v2 替换；失败留痕不阻塞交卷）
+- **ProfileController**：/stats/v2/heatmap、/stats/kp/{id}/drilldown、/stats/v2/weak-hotspots、/admin/stats/recompute
+- **测试**：MasteryFormulaTest 7/7（全对高速高分/hint 惩罚精确 -0.15×0.5/近期错>远期错（半衰期）/连续错 0.7 与 floor 0.5/记忆衰减 200 天触底 0.3/速度 cap 1.15/空 facts 与分级）；MasteryFlowIT 1/1（做对+做错→物化 raw∈[0,1] components 含五因子→下钻→热力图命中→全量重算幂等→无数据 404→参数表读取 0.45）
+- **校准脚本**：eval/mastery_calibration.py（v2 复现与规则版基线的复发点二列相关对比；样本 <30 输出 DATA_INSUFFICIENT 不伪造）——当前库 attempt 已随 E2E 清理为 0 组，**DATA_INSUFFICIENT 如实记录**（随真实数据积累重跑，48.P10 校准门槛待真实用户）
+- 契约 105 路径 128 操作
+
+**执行偏差**：掌握度热力图 UI（21.3 可视化）与协同特征（24.3 默认关不做）留待数据积累后（UI 依赖真实画像数据形态，当前空数据无展示意义——TD-028）；薄弱点训练完整版（考频×薄弱排序已在 weakHotspots 数据面，训练入口复用 P6 weaknessSession）。
+
 ## Phase 9 开发记录（2026-09-22，ENGINEERING PASS；AI 批改=Mock，LIVE DEFERRED）
 
 **策略（用户指令 §十六/§十七）**：非 AI 部分全量（作答/人工评分/rubric/复核/申诉/hint）；AI 批改走接口+Mock（AI_GRADING_ENABLED Flag 默认关）。

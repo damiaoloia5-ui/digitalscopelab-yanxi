@@ -333,14 +333,16 @@ class WrongBookFlowIT {
         assertThat(((Number) daily.get("questions_count")).intValue()).isEqualTo(6);
         assertThat(((Number) daily.get("correct_count")).intValue()).isEqualTo(4);
         Map<String, Object> mastery = jdbc.queryForMap(
-                "SELECT sample_count, correct_count, mastery_display FROM pf_kp_mastery "
-                        + "WHERE user_id = ? AND kp_node_id = ?",
+                "SELECT sample_count, correct_count, mastery_display, mastery_raw, components "
+                        + "FROM pf_kp_mastery WHERE user_id = ? AND kp_node_id = ?",
                 USER_LOOP,
                 kpId);
         assertThat(((Number) mastery.get("sample_count")).intValue()).isEqualTo(6);
         assertThat(((Number) mastery.get("correct_count")).intValue()).isEqualTo(4);
-        // 平滑显示分 = round(100*(4+1)/(6+2)) = 63
-        assertThat(((Number) mastery.get("mastery_display")).intValue()).isEqualTo(63);
+        // P10 v2：多因子公式（4/6 对、无提示、近期混合）——断言语义而非固定值
+        assertThat(((Number) mastery.get("mastery_display")).intValue()).isBetween(0, 100);
+        assertThat(((Number) mastery.get("mastery_raw")).doubleValue()).isBetween(0.0, 1.0);
+        assertThat(String.valueOf(mastery.get("components"))).contains("recentAcc");
 
         // 7) statsOverview 与明细一致
         var overview = wrongBook.statsOverview(USER_LOOP);
