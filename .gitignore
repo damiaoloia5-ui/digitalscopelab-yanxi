@@ -47,3 +47,5 @@ out/
 target/
 tools/
 backups/
+services/docker/api.jar
+infra/docker/staging.env
