@@ -125,5 +125,10 @@ app.on("window-all-closed", () => {
 });
 
 // 渲染层 IPC（preload 白名单转发）
-ipcMain.handle("app:version", () => app.getVersion());
+ipcMain.handle("app:version", () => ({
+  version: app.getVersion(),
+  commit: process.env.YANXI_BUILD_COMMIT || "unknown",
+  buildTime: process.env.YANXI_BUILD_TIME || "unknown",
+  environment: process.env.YANXI_BUILD_ENV || "dev",
+}));
 ipcMain.handle("app:check-update", () => checkForUpdates(true));

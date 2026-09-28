@@ -18,8 +18,11 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 
 if [ "${1:-}" = "--build" ]; then
-  echo "[build] API fat jar"
+  echo "[build] API fat jar（注入版本信息）"
+  COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+  BTIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   (cd services/api && ./mvnw -B -ntp -DskipTests clean package -pl yanxi-boot -am -Dspring-boot.repackage.skip=false \
+    -Dyanxi.build.commit="${COMMIT}" -Dyanxi.build.time="${BTIME}" -Dyanxi.build.env=staging \
     && cp yanxi-boot/target/yanxi-boot-0.1.0-SNAPSHOT.jar ../docker/api.jar)
   echo "[build] api image"
   docker build -t yanxi/api:latest -f infra/docker/api.Dockerfile services/docker

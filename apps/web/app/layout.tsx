@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '@yanxi/tokens/tokens.css';
 import './globals.css';
+import { VersionFooter } from '../components/VersionFooter';
 
 export const metadata: Metadata = {
   title: {
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {children}
+        <VersionFooter />
+      </body>
     </html>
   );
 }

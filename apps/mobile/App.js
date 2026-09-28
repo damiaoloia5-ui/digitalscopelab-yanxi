@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { http, getToken, setToken } from "./api";
+import { http, getToken, setToken, getBase } from "./api";
 
 const TABS = [
   { key: "home", label: "首页" },
@@ -236,9 +236,23 @@ function Stats() {
 }
 
 function Me({ onLogout }) {
+  const [ver, setVer] = useState(null);
+  useEffect(() => {
+    getBase().then((b) =>
+      fetch(b + "/version")
+        .then((r) => r.json())
+        .then(setVer)
+        .catch(() => setVer(null)),
+    );
+  }, []);
   return (
     <View style={{ gap: 12 }}>
       <Text style={s.h1}>我的</Text>
+      {ver && (
+        <Text style={s.dim}>
+          v{ver.version} · {String(ver.commit).slice(0, 8)} · {ver.buildTime} · {ver.environment}
+        </Text>
+      )}
       <Pressable
         style={[s.btn, s.btnWarn]}
         onPress={async () => {

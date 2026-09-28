@@ -6,6 +6,6 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("yanxiDesktop", {
   platform: "win",
-  version: () => ipcRenderer.invoke("app:version"),
+  version: () => ipcRenderer.invoke("app:version"), // → {version,commit,buildTime,environment}
   checkUpdate: () => ipcRenderer.invoke("app:check-update"),
 });
