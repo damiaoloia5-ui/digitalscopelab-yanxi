@@ -32,8 +32,41 @@ export default function HomePage() {
   if (authed === null) return <main>…</main>;
   if (!authed) {
     return (
-      <main style={{ padding: 24 }}>
-        <a href="/login">请先登录</a>
+      <main style={{ maxWidth: 640, margin: '0 auto', padding: 32, display: 'grid', gap: 16 }}>
+        <h1 style={{ marginBottom: 0 }}>研析 YanXi</h1>
+        <p style={{ color: '#555', marginTop: 0 }}>
+          以历年真题为核心的考研智能训练平台——原卷训练 · 专项突破 · 随机组卷 · 错题复习（SM-2）。
+        </p>
+        <section style={{ display: 'flex', gap: 12 }}>
+          <a
+            href="/login"
+            style={{
+              padding: '10px 24px',
+              background: '#1677ff',
+              color: '#fff',
+              borderRadius: 8,
+              textDecoration: 'none',
+            }}
+          >
+            登录 / 注册
+          </a>
+          <a
+            href="/legal"
+            style={{ padding: '10px 24px', border: '1px solid #d9d9d9', borderRadius: 8, textDecoration: 'none' }}
+          >
+            法律信息
+          </a>
+        </section>
+        <section style={{ color: '#888', fontSize: 13, lineHeight: 1.8 }}>
+          登录后可用：
+          <br />
+          · 专项训练（考试 → 学科 → 章节 → 知识点 → 考法逐层进入）
+          <br />
+          · 随机训练（多维筛选 + 反记忆洗牌 + 模拟组卷）
+          <br />
+          · 错题本（自动建档 + 间隔复习 + 错因标注）
+          <br />· 学习数据（掌握度 / 薄弱点 / 模考历史）
+        </section>
       </main>
     );
   }
