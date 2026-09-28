@@ -36,6 +36,7 @@ public class AttachmentViewController {
     @GetMapping("/attachments")
     public Result<List<Map<String, Object>>> attachments(
             @PathVariable Long questionId, @RequestParam(required = false) String kind) {
+        requirePublished(questionId);
         StringBuilder sql = new StringBuilder(
                 "SELECT id, kind, storage_key, width, height, source_page FROM qb_attachment WHERE question_id = ?");
         List<Object> params = new ArrayList<>();
@@ -70,6 +71,7 @@ public class AttachmentViewController {
     /** SUSPECT/FAILED 公式内嵌原图（15.4）：formulaId 必须归属该题——键服务端解析，客户端不可指定。 */
     @GetMapping("/formula-image/{formulaId}")
     public Result<Map<String, Object>> formulaImage(@PathVariable Long questionId, @PathVariable Long formulaId) {
+        requirePublished(questionId);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT source_image_key, status FROM qb_formula WHERE id = ? AND question_id = ?",
                 formulaId,
@@ -86,5 +88,20 @@ public class AttachmentViewController {
             throw new ApiException(ErrorCode.INTERNAL_ERROR, "签名 URL 生成失败");
         }
         return Result.ok(out);
+    }
+
+    /**
+     * RP-2 审计 MEDIUM-2：用户侧附件/公式原图只对 **PUBLISHED** 题开放——
+     * 未发布题（DRAFT/版权未清权）的原图裁剪属于未公开内容，防止越权枚举拉取。
+     * （管理员看原图走 /admin/** 审核台既有链路，不受影响。）
+     */
+    private void requirePublished(Long questionId) {
+        Integer published = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM qb_question WHERE id = ? AND publish_status = 'PUBLISHED'",
+                Integer.class,
+                questionId);
+        if (published == null || published == 0) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "题目不存在或未发布");
+        }
     }
 }

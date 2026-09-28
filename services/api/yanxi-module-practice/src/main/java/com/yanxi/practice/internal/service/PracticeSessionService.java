@@ -279,7 +279,7 @@ public class PracticeSessionService {
             m.put("scoreWeight", ins.getScoreWeight());
             m.put("optionPermutation", ins.getOptionPermutation());
             m.put("status", ins.getStatus());
-            m.put("snapshot", plain(readTree(ins.getSnapshot())));
+            m.put("snapshot", sanitizeSnapshot(plain(readTree(ins.getSnapshot()))));
             items.add(m);
         }
         out.put("questions", items);
@@ -308,7 +308,9 @@ public class PracticeSessionService {
         m.put("scoreWeight", ins.getScoreWeight());
         m.put("optionPermutation", ins.getOptionPermutation());
         m.put("status", ins.getStatus());
-        m.put("snapshot", withLiveFormulaFallback(ins.getQuestionId(), plain(readTree(ins.getSnapshot()))));
+        m.put(
+                "snapshot",
+                withLiveFormulaFallback(ins.getQuestionId(), sanitizeSnapshot(plain(readTree(ins.getSnapshot())))));
         m.put("savedAnswer", finalEvent == null ? null : plain(readTree(finalEvent.getUserAnswer())));
         return m;
     }
@@ -321,10 +323,25 @@ public class PracticeSessionService {
             if (!fb.isEmpty() && snapshot instanceof Map<?, ?> m) {
                 injectFallback(m.get("contentBlocks"), fb);
                 injectFallback(m.get("options"), fb);
-                injectFallback(m.get("explanationBlocks"), fb);
             }
         } catch (Exception ignored) {
             // 治理链未部署环境不阻断做题
+        }
+        return snapshot;
+    }
+
+    /**
+     * 安全视图净化（36.3 红线 / RP-2 审计 HIGH-1）：detail()/questionAt() 下发的快照
+     * **必须剔除 answer（含 correctKeys）与 explanationBlocks**——答案与解析只经
+     * reveal()（feedbackPolicy 服务端控制）或交卷后结果页下发；判分在服务端用库内快照，不受影响。
+     */
+    @SuppressWarnings("unchecked")
+    private static Object sanitizeSnapshot(Object snapshot) {
+        if (snapshot instanceof Map<?, ?> m) {
+            Map<String, Object> copy = new LinkedHashMap<>((Map<String, Object>) m);
+            copy.remove("answer");
+            copy.remove("explanationBlocks");
+            return copy;
         }
         return snapshot;
     }

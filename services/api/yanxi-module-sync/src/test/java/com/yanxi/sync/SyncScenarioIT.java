@@ -57,8 +57,12 @@ class SyncScenarioIT {
 
     @Test
     void scenarioAllRows() {
-        // ① 两设备同题作答（append-only）
+        // ① 两设备同题作答（append-only）——题先登记为 PUBLISHED（RP-2 红线校验）
         Long qid = 123456L;
+        jdbc.update(
+                "INSERT INTO qb_question (id, publish_status, origin) VALUES (?, 'PUBLISHED', 'REAL_EXAM') "
+                        + "AS new ON DUPLICATE KEY UPDATE publish_status = new.publish_status",
+                qid);
         var r1 = sync.push(
                 USER,
                 List.of(change(
@@ -184,6 +188,32 @@ class SyncScenarioIT {
         assertThat(((List<?>) page2.get("changes")).size()).isGreaterThan(0);
         var status = sync.status(USER);
         assertThat(((Number) status.get("latestSeq")).longValue()).isGreaterThanOrEqualTo(nextCursor);
+
+        // RP-2 回归：未发布题 attempt 被红线拒绝
+        Long draftQ = 999001L;
+        jdbc.update("INSERT INTO qb_question (id, publish_status, origin) VALUES (?, 'DRAFT', 'REAL_EXAM')", draftQ);
+        var draftTry = sync.push(
+                USER,
+                List.of(change(
+                        "ATTEMPT",
+                        "q-draft",
+                        Map.of("questionId", draftQ, "answer", "A", "result", "CORRECT"),
+                        "2026-09-28T10:00:00",
+                        "device-A")));
+        assertThat(draftTry.get(0).get("accepted")).isEqualTo(false);
+        // RP-2 回归：非法 deviceId 被拒
+        var spoof = sync.push(
+                USER,
+                List.of(new SyncService.Change(
+                        "ATTEMPT",
+                        "q-spoof",
+                        "APPEND",
+                        Map.of("questionId", qid, "answer", "A", "result", "CORRECT"),
+                        "bad op!",
+                        "2026-09-28T10:00:00",
+                        "../../evil")));
+        assertThat(spoof.get(0).get("accepted")).isEqualTo(false);
+        assertThat((String) spoof.get(0).get("conflictReason")).contains("非法");
 
         // LWW 比较器边界（纯函数语义）
         assertThat(SyncService.compareLww("2026-09-28T12:00:00", "device-A", "2026-09-28T12:00:00", "device-B"))

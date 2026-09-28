@@ -48,6 +48,16 @@ public class SyncService {
         for (Change c : changes) {
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("clientOpId", c.clientOpId());
+            // RP-2 审计 MEDIUM-3a：deviceId/clientOpId 格式校验（防伪造垃圾决胜值/账本键注入）
+            if (!SAFE_ID.matcher(c.deviceId() == null ? "" : c.deviceId()).matches()
+                    || !SAFE_OP.matcher(c.clientOpId() == null ? "" : c.clientOpId())
+                            .matches()) {
+                r.put("accepted", false);
+                r.put("duplicate", false);
+                r.put("conflictReason", "deviceId/clientOpId 非法（8-64 位安全字符）");
+                results.add(r);
+                continue;
+            }
             // 幂等：已应用过的 op 直接返回上次结论
             List<Map<String, Object>> seen = jdbc.queryForList(
                     "SELECT accepted, conflict_reason FROM sync_client_op WHERE client_op_id = ?", c.clientOpId());
@@ -104,6 +114,15 @@ public class SyncService {
         Long questionId = longOf(p.get("questionId"));
         if (questionId == null) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "ATTEMPT 缺 questionId");
+        }
+        // RP-2 审计 MEDIUM-3b：离线 attempt 红线（16.5）——仅 PUBLISHED+REAL_EXAM 题可入事件流
+        Integer eligible = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM qb_question WHERE id = ? AND publish_status = 'PUBLISHED' "
+                        + "AND origin = 'REAL_EXAM'",
+                Integer.class,
+                questionId);
+        if (eligible == null || eligible == 0) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "题目不存在或不可训练（未发布/非真题）");
         }
         long attemptId = nextId();
         jdbc.update(
@@ -345,6 +364,11 @@ public class SyncService {
     private static String str(Object v) {
         return v == null ? "" : String.valueOf(v);
     }
+
+    /** RP-2：同步标识白名单（deviceId 与 AppClientController 注册口径一致）。 */
+    private static final java.util.regex.Pattern SAFE_ID = java.util.regex.Pattern.compile("[A-Za-z0-9-]{8,64}");
+
+    private static final java.util.regex.Pattern SAFE_OP = java.util.regex.Pattern.compile("[A-Za-z0-9-]{4,64}");
 
     private static long seq = 0;
 

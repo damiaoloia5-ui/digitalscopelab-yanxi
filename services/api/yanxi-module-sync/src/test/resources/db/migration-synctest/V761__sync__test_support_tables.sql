@@ -41,3 +41,9 @@ CREATE TABLE IF NOT EXISTS sys_user_favorite (
     deleted_at DATETIME(3) NULL,
     CONSTRAINT uq_favorite UNIQUE (user_id, question_id)
 );
+
+CREATE TABLE IF NOT EXISTS qb_question (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    publish_status VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+    origin VARCHAR(20) NOT NULL DEFAULT 'REAL_EXAM'
+);
