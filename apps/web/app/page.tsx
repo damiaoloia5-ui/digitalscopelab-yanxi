@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { http } from '../lib/api';
 
 interface SessionSummary {
-  sessionId: number;
+  sessionId: string;
   mode: string;
   status: string;
   questionCount: number;
@@ -72,7 +72,7 @@ export default function HomePage() {
   }
 
   async function startTraining() {
-    const created = await http.post<{ sessionId: number }>('/api/v1/sessions', { mode });
+    const created = await http.post<{ sessionId: string }>('/api/v1/sessions', { mode });
     await http.post(`/api/v1/sessions/${created.sessionId}/start`);
     location.href = `/practice/${created.sessionId}`;
   }

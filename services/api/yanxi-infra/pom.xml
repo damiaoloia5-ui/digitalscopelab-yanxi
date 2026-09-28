@@ -34,6 +34,10 @@
     </dependency>
     <!-- 全局异常处理（GlobalExceptionHandler）：infra 为模块级测试也提供一致异常映射 -->
     <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-webmvc</artifactId>
     </dependency>

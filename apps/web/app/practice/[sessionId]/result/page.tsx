@@ -5,8 +5,8 @@ import { http } from '../../../../lib/api';
 
 /** 结果页（P3：得分/正确率/用时/每题状态）。 */
 interface ResultItem {
-  instanceId: number;
-  questionId: number;
+  instanceId: string;
+  questionId: string;
   result: string;
   score: number;
   maxScore: number;

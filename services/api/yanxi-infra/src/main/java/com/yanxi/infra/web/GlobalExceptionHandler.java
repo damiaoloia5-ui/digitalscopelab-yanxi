@@ -30,6 +30,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Result.error(ErrorCode.BAD_REQUEST, "请求体不合法（JSON 结构/类型错误）"));
     }
 
+    /** 方法不支持（如对 POST-only 端点 GET）→ 405 业务错而非 500（UI 检验实测修复）。 */
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Result<Void>> handleMethodNotSupported(
+            org.springframework.web.HttpRequestMethodNotSupportedException e) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(Result.error(ErrorCode.BAD_REQUEST, "请求方法不支持：" + e.getMethod()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> handleValidation(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()

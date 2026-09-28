@@ -41,6 +41,12 @@ public class PracticeController {
         return Result.ok(sessionService.create(operator(auth), req));
     }
 
+    /** 最近会话列表（首页「最近训练」数据面——UI 检验实测补齐：此前该端点缺失返回 500）。 */
+    @GetMapping("/sessions")
+    public Result<List<Map<String, Object>>> list(Authentication auth, @RequestParam(defaultValue = "1") long page) {
+        return Result.ok(sessionService.recentSessions(operator(auth), page));
+    }
+
     @GetMapping("/sessions/{id}")
     public Result<Map<String, Object>> detail(Authentication auth, @PathVariable Long id) {
         return Result.ok(sessionService.detail(operator(auth), id));

@@ -254,6 +254,29 @@ public class PracticeSessionService {
     // ---------- 查询 ----------
 
     /** 会话详情（含实例清单；答案字段永不下发——36.3 reveal 语义，P3 暂不做逐题 reveal）。 */
+    /** 最近会话（新→旧，含题数；首页「最近训练」——UI 检验实测补齐）。 */
+    public List<Map<String, Object>> recentSessions(Long userId, long page) {
+        int size = 10;
+        long offset = (Math.max(1, page) - 1) * size;
+        List<PracticeSession> rows = sessionMapper.selectList(Wrappers.<PracticeSession>lambdaQuery()
+                .eq(PracticeSession::getUserId, userId)
+                .orderByDesc(PracticeSession::getId)
+                .last("LIMIT " + size + " OFFSET " + offset));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (PracticeSession s : rows) {
+            Long cnt = instanceMapper.selectCount(
+                    Wrappers.<QuestionInstance>lambdaQuery().eq(QuestionInstance::getSessionId, s.getId()));
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("sessionId", s.getId());
+            m.put("mode", s.getMode());
+            m.put("status", s.getStatus());
+            m.put("questionCount", cnt == null ? 0 : cnt.intValue());
+            m.put("createdAt", String.valueOf(s.getCreatedAt()));
+            out.add(m);
+        }
+        return out;
+    }
+
     public Map<String, Object> detail(Long userId, Long sessionId) {
         PracticeSession session = owned(userId, sessionId);
         Map<String, Object> out = new LinkedHashMap<>();

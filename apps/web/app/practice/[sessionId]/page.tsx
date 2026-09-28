@@ -15,8 +15,8 @@ interface Attachment { id: number; kind: string; url: string; sourcePage: number
 
 
 interface QuestionView {
-  instanceId: number;
-  questionId: number;
+  instanceId: string;
+  questionId: string;
   displayOrder: number;
   scoreWeight: number;
   status: string;
@@ -30,13 +30,13 @@ interface QuestionView {
 }
 
 interface SessionDetail {
-  sessionId: number;
+  sessionId: string;
   status: string;
-  questions: { instanceId: number; displayOrder: number; status: string }[];
+  questions: { instanceId: string; displayOrder: number; status: string }[];
 }
 
 export default function PracticePage({ params }: { params: Promise<{ sessionId: string }> }) {
-  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [session, setSession] = useState<SessionDetail | null>(null);
   const [q, setQ] = useState<QuestionView | null>(null);
   const [order, setOrder] = useState(1);
@@ -65,18 +65,22 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   }, []);
 
   useEffect(() => {
-    params.then((p) => setSessionId(Number(p.sessionId)));
+    // ID 保真：雪花 ID 超 JS 安全整数——保持字符串，禁止 Number()（UI 检验实测精度缺陷）
+    params.then((p) => setSessionId(p.sessionId));
   }, [params]);
 
-  const loadSession = useCallback(async (sid: number) => {
-    const s = await http.get<SessionDetail>(`/api/v1/sessions/${sid}`);
-    setSession(s);
+  const loadSession = useCallback(async (sid: string) => {
+    let s = await http.get<SessionDetail>(`/api/v1/sessions/${sid}`);
     if (s.status === 'CREATED') {
+      // 直接进入 CREATED 会话（继续链接/刷新）：启动后回读——并行 questionAt 会因
+      // 状态未变 RUNNING 报「不可继续作答」（UI 检验实测竞态）
       await http.post(`/api/v1/sessions/${sid}/start`);
+      s = await http.get<SessionDetail>(`/api/v1/sessions/${sid}`);
     }
+    setSession(s);
   }, []);
 
-  const loadQuestion = useCallback(async (sid: number, ord: number) => {
+  const loadQuestion = useCallback(async (sid: string, ord: number) => {
     try {
       const view = await http.get<QuestionView>(`/api/v1/sessions/${sid}/questions/${ord}`);
       setQ(view);
@@ -118,11 +122,12 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   }, [sessionId, loadSession]);
 
   useEffect(() => {
-    if (sessionId != null) void loadQuestion(sessionId, order);
-  }, [sessionId, order, loadQuestion]);
+    const active = session == null || session.status === 'RUNNING' || session.status === 'PAUSED';
+    if (sessionId != null && session != null && active) void loadQuestion(sessionId, order);
+  }, [sessionId, order, session, loadQuestion]);
 
   const save = useCallback(
-    async (sid: number, instId: number, ans: string | null) => {
+    async (sid: string, instId: string, ans: string | null) => {
       if (ans == null) return;
       setSaveState('saving');
       try {
