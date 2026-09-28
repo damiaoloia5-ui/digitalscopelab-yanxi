@@ -120,6 +120,18 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 12 开发记录（2026-09-28，ENGINEERING PASS；真机验收 DEFERRED_ENVIRONMENT）
+
+**交付**：
+- **apps/mobile（React Native Expo 54 / RN 0.81 / React 19.1）**：App.js——26.2 信息架构（底部五 Tab：首页/训练/错题/数据/我的）；单题流做题（选项选择→自动保存 answers API→交卷）；错题本列表+今日待复习；数据页（概览三卡+薄弱 KP）；登录/退出；公式块 LaTeX 源码显示（保真红线：不丢内容；KaTeX WebView 渲染留迭代）
+- **api.js**：移动 API 客户端（AsyncStorage base/token；默认 10.0.2.2:8080 模拟器回环；站内路径拼接与 Web 同 Result 契约）
+- **构建验证**：`expo export --platform android` **通过**（Metro→Hermes bundle 编译——无 SDK 环境下的最强静态验证）；ESLint 覆盖（CommonJS/RN globals）；依赖装入 workspace（+514 包）
+- 真机验证路径：README 文档化 **Expo Go 扫码**（无需 Android Studio——用户手机直接可试）
+
+**DEFERRED_ENVIRONMENT（不伪造验收）**：
+- 真机 ≥2 型号核心旅程验收（48.P12 DoD）：本机无 Android 真机、无 Android SDK（preflight 全红：adb/emulator/sdkmanager 不存在）；安装 SDK+模拟器约 3GB 下载且**模拟器验收不满足"真机"语义**——登记 TD-031 等用户以 Expo Go 扫码验证或提供真机
+- APK 构建与分发链路（需 Android SDK/Gradle；Expo Go 路径已覆盖可用性验证）；EAS OTA 更新演练（EAS 云构建属外部服务——D 域决策）；拍照答题流（相机/裁剪/转写确认——依赖真机相机）；推送（Deferred 原计划）
+
 ## Phase 11 开发记录（2026-09-28，ENGINEERING PASS；签名 D9 DEFERRED、生产更新源 D4 DEFERRED）
 
 **交付**：
