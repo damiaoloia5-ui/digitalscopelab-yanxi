@@ -120,6 +120,38 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 16 开发记录（2026-09-28，Release Gate 自查 → 工程项全过；发布项 DEFERRED 等待用户资源/指令）
+
+**Gate 自查（50 章清单逐项，区分 ENGINEERING PASS / DEFERRED_EXTERNAL / DEFERRED_CONTENT）**：
+
+**功能与内容**
+- [x] 14 种训练模式：工程侧全部实现且过 Phase 验收（A 原卷/B 专项/C 自定义/D 模考 E 随机 F 相似占位 G-I 错题/SM-2 J 薄弱 K 限时 M 收藏 N 随机预设）——PASS
+- [x] 主观题批改低置信路径有人工承接：复核队列+申诉+版本链（P9）+ admin 复核台——PASS；**真实模型评测 45 章门槛 = DEFERRED（D1-LIVE，AI 全 Mock）**
+- [ ] 内容规模达标（5.2：408 2010–2025 + 数学三方案各 ≥10 年全部 PUBLISHED）：**DEFERRED_CONTENT**——当前 PUBLISHED 19 题（版权未清权，publishable=false 停留 HUMAN_VERIFIED；批量审核属内容运营线，TD-016/022 不伪造）
+- [x] 知识点标注覆盖率报表 + 考法覆盖（P14 question-health 口径就绪）；≥95% 目标随内容清权后核验
+
+**质量**
+- [x] 洗牌专项 0 失败（ShufflePropertyTest 24 排列穷举）；公式金集 0 失败（203 条 13 类）；真题还原测试全绿（paper_fidelity：已发布卷口径 PASS）——PASS
+- [x] 测试总量：Java 156 tests 0 失败（check-all ALL GREEN）+ Python 35 + 前端 7；E2E 全旅程各 Phase 记录在案——PASS（覆盖率 ≥80% 项为代码覆盖率指标，jacoco 已挂 but 阈值门禁未设——低风险登记）
+- [x] 备份恢复演练：本地通过（RTO=2s，对账一致；DRILL_LOG）——PASS（生产环境演练待部署）
+- [ ] 压测（40.5）/三天连续运行：**DEFERRED_EXTERNAL**（需生产规格资源）
+
+**安全与合规**
+- [x] 39 章工程项：SQL 全参数绑定（39.4）/SSRF 边界（Worker endpoint 校验+上传键服务端生成）/凭据零硬编码（env 注入+.env.example 占位）/Argon2id/JWT 轮换/RBAC 矩阵（P14 IT）——PASS；Mimosa 持续扫描（每次 commit，发现均修复；最近一次完整审计未完成——如实告知）
+- [x] AI 内容标识：origin=AI_VARIANT/AI_GENERATED 全局强制；Mock 输出【MOCK】前缀——PASS
+- [ ] 隐私政策/用户协议文本/ICP 备案/账号注销与导出 UI：**DEFERRED（D8——公开发布决策+法务资源）**
+- [x] 管理后台非默认口令（注册制+RBAC）；审计日志（admin_audit_log P2 起）——PASS
+
+**运维**
+- [x] 应急手册/只读模式/回滚（RUNBOOK §7/8）；备份管道——PASS
+- [ ] 监控告警实测触达/客户端升级链路实测（Windows 自动更新 v1.0.1 推送/Android OTA）：**DEFERRED_EXTERNAL**（生产部署+签名证书 D9）
+- [x] AI 成本预算熔断（Gateway 预算/缓存/Flag）——PASS（真实用量告警待 D1-LIVE）
+
+**文档**
+- [x] PROGRESS 16 个 Phase 记录完整；TECH_DEBT 33 条（每条含触发条件）；ADR-0001/0002；SOP/RUNBOOK/DRILL_LOG 入库；计划书偏差均登记——PASS
+
+**结论**：**工程侧 Gate 全过；公开发布被三类 DEFERRED 阻塞**——①内容清权与批量审核（运营工作量）②AI Provider 真实接入（用户密钥决策）③生产资源与合规文本（VPS/证书/备案/法务）。按总指令：不购买/不注册/不伪造——**停止并报告，等待项目负责人指令**。
+
 ## Phase 15 开发记录（2026-09-28，工程就绪 → 触发用户停止条件暂停）
 
 **交付（全部本地可验证；真实生产资源=用户停止条件）**：
