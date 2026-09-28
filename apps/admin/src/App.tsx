@@ -15,6 +15,7 @@ import { FormulasPage } from './pages/Formulas';
 import { AiAdminPage } from './pages/AiAdmin';
 import { ReviewsPage } from './pages/Reviews';
 import { OpsPage } from './pages/Ops';
+import { ContentCoveragePage } from './pages/ContentCoverage';
 
 const ITEMS = [
   { key: '/exams', label: '考试与方案' },
@@ -29,6 +30,7 @@ const ITEMS = [
   { key: '/ai', label: 'AI 管理' },
   { key: '/reviews', label: '批改复核' },
   { key: '/ops', label: '运营台' },
+  { key: '/coverage', label: '内容覆盖' },
 ];
 
 /** 后台布局 + 登录守卫（v0：本地令牌存在即放行） */
@@ -72,6 +74,7 @@ export function App() {
           <Route path="/ai" element={<AiAdminPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/ops" element={<OpsPage />} />
+          <Route path="/coverage" element={<ContentCoveragePage />} />
           <Route path="*" element={<Navigate to="/exams" replace />} />
         </Routes>
       </Layout.Content>
