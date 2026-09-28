@@ -1,56 +1,49 @@
+# D2 benchmark：源试卷PDF（第三方版权，内部评测用不入库；获取方式见 benchmarks/d2/README.md）
+# E2E 临时文件
 # IDE / OS
-.idea/
-.vscode/
-*.iml
-.DS_Store
-Thumbs.db
-
-# env & secrets（凭据只走环境变量，禁止入库）
-.env
-.env.local
-.env.*.local
-
-# node
-node_modules/
-.pnpm-store/
-coverage/
-*.tsbuildinfo
-
 # builds
-.next/
-out/
-dist/
-build/
-
+# env & secrets（凭据只走环境变量，禁止入库）
 # java
-target/
-*.class
-hs_err_pid*
-
+# logs
+# node
 # python
-__pycache__/
+# 引擎虚拟环境与node_modules
+# 本地安全扫描工具目录
+# 本地工具（Maven 等按需下载，不入库）
+**/__pycache__/
+*.class
+*.iml
+*.log
 *.py[cod]
-.venv/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*.local
+.env.local
+.idea/
+.mimosa/
+.next/
+.pnpm-store/
 .pytest_cache/
 .ruff_cache/
+.tmp-*
+.tmp_*
 .uv-cache/
-
-# 本地工具（Maven 等按需下载，不入库）
-tools/
-
-# logs
-*.log
-logs/
-
-# 本地安全扫描工具目录
-.mimosa/
-
-# D2 benchmark：源试卷PDF（第三方版权，内部评测用不入库；获取方式见 benchmarks/d2/README.md）
+.venv/
+.vscode/
+Thumbs.db
+__pycache__/
+backups/
 benchmarks/d2/data/*.pdf
-# 引擎虚拟环境与node_modules
 benchmarks/d2/engines/*/.venv/
 benchmarks/d2/scripts/katex_env/node_modules/
-**/__pycache__/
-# E2E 临时文件
-.tmp_*
-.tmp-*
+build/
+coverage/
+dist/
+hs_err_pid*
+logs/
+node_modules/
+out/
+target/
+tools/
+backups/

@@ -120,6 +120,19 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 15 开发记录（2026-09-28，工程就绪 → 触发用户停止条件暂停）
+
+**交付（全部本地可验证；真实生产资源=用户停止条件）**：
+- **docker-compose.prod.yml**：mysql（utf8mb4/慢查询日志/binlog 7 天/不暴露宿主端口）+ redis（密码/512MB/LRU）+ minio + api（健康检查/优雅停机 30s/MaxRAMPercentage70）+ ai-worker（生产 YANXI_AI_ALLOW_MOCK=0——未配 Provider 显式 409）+ web + nginx（80/443）——**compose config 语法验证通过**
+- **Nginx（39.3 安全基线）**：auth 入口独立限流 5r/s / API 20r/s / conn 40；CSP/X-Frame-Options/nosniff/Referrer-Policy；client_max_body_size 12m；server_tokens off；TLS server 块就绪（证书占位——用户放入 fullchain/privkey + 填域名后取消注释）
+- **backup.sh（43 章）**：mysqldump --single-transaction + MinIO 兜底 docker cp + sha256 MANIFEST + 保留 14 份——**本地全流程通过**
+- **恢复演练（本地）**：yanxi_restore 导入 + 行数对账一致（67=67/24=24）+ **RTO=2s**（DRILL_LOG.md 记录）
+- **healthcheck.sh（最小告警通道）**：/healthz + 磁盘阈值 + webhook 预留——双路径验证（ALERT/OK）
+- **RUNBOOK.md（DoD：应急手册入库）**：9 章快速索引（5xx/MySQL/磁盘/恢复演练 RTO 标准 <30min/Redis/AI Worker 增强层语义/发布回滚/只读模式/告警）
+- **DRILL_LOG.md**：演练记录表 + 本地验证证据
+
+**触发用户停止条件（如实报告，不伪造验收）**：48.P15 验收项中「域名/Nginx TLS 生产证书/告警通道实测触达/Prometheus+Grafana/Loki 监控栈/压测（40.5，需生产规格机器）」均需真实 VPS+DNS+SSL+部署资源——按总指令 §二十不自动操作生产环境。**工程侧全部就绪**：compose 一键起栈、证书/域名占位即插即用、备份/恢复/告警管道本地验证。
+
 ## Phase 14 开发记录（2026-09-28，ENGINEERING PASS）
 
 **交付**：
