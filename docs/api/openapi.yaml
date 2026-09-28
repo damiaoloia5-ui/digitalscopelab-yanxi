@@ -1743,6 +1743,58 @@ paths:
         '200':
           description: 重算 KP 数
 
+  # ---------------- App Client（Phase 11：桌面端支持） ----------------
+  /api/v1/app/version:
+    get:
+      tags: [system]
+      operationId: checkAppVersion
+      summary: 客户端更新检查（op_app_release 最新版 + mandatory；未发布=无更新；公开——安装前可用）
+      parameters:
+        - { name: platform, in: query, default: WIN, schema: { type: string, enum: [WIN, ANDROID] } }
+        - { name: channel, in: query, default: stable, schema: { type: string, enum: [stable, beta] } }
+        - { name: current, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 最新版信息与是否需更新
+  /api/v1/app/devices:
+    post:
+      tags: [auth]
+      operationId: registerDevice
+      summary: 设备注册/心跳（upsert last_seen；登录设备管理）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceUuid]
+              properties:
+                deviceUuid: { type: string }
+                platform: { type: string, enum: [WIN, ANDROID] }
+                deviceName: { type: string }
+      responses:
+        '200':
+          description: 已注册
+    get:
+      tags: [auth]
+      operationId: listDevices
+      summary: 登录设备列表
+      responses:
+        '200':
+          description: 设备数组
+  /api/v1/app/devices/{id}:
+    delete:
+      tags: [auth]
+      operationId: revokeDevice
+      summary: 下线设备
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已下线
+        '404':
+          description: 设备不存在或已下线
+
 components:
   securitySchemes:
     bearerAuth:

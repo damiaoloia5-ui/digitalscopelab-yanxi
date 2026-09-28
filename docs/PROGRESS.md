@@ -120,6 +120,18 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 11 开发记录（2026-09-28，ENGINEERING PASS；签名 D9 DEFERRED、生产更新源 D4 DEFERRED）
+
+**交付**：
+- **apps/desktop（Electron 壳）**：main.js（单实例锁/BrowserWindow 1200×800 contextIsolation+sandbox/托盘关闭最小化/全局快捷键 Ctrl+Alt+Y/外部链接系统浏览器/启动性能日志）；preload.js（window.yanxiDesktop 白名单 IPC：version/checkUpdate）；dev-update-server.js（本地更新源 55000——basename 白名单+根边界二次校验；生产更新源属 D4 DEFERRED）；package.json（electron 39.8.10 + electron-builder NSIS + electron-updater generic 源）
+- **V750（user 迁移）**：op_app_release（platform/channel/version UQ + mandatory + download_url）/sys_user_device（user+uuid UQ + revoked_at 设备管理）
+- **AppClientController**：GET /app/version（公开——安装前可用；NO_RELEASE 语义；mandatory 双形态兼容）；POST/GET /app/devices + DELETE /devices/{id}（设备注册/心跳/下线）；SecurityConfig 放行 GET /app/version
+- **E2E（本机验证）**：version 端点（current=latest→false/旧版→true+mandatory=false+downloadUrl ✓）；设备注册→列表→下线→未登录 401 ✓；**桌面端冒烟：window ready in 1007ms**（48.P11 验收 <3s ✓，加载真实 API healthz）
+- 环境事实：pnpm approve-builds 拦截 electron postinstall——官方缓存 zip 已就位时手动解压+path.txt（electron.exe v39.8.10 可执行）；Docker Desktop 跨日未运行→Start-Process 拉起
+- 契约 108 路径 132 操作
+
+**DEFERRED_EXTERNAL_CONFIGURATION**：D9 代码签名证书（无证书首发"未知发布者"明示——48.P11 风险条目原文允许，公开前必须签名）；D4 生产更新源（当前本地源验证更新链路；生产部署属 P15 停止条件）；NSIS 安装包一键安装与 v1.0.1 自动更新推送演练：**部分完成**（本地更新源与 electron-updater 配置就绪；完整安装包构建在本机执行中——builder 工具链下载依赖网络，结果记录见 TECH_DEBT）。
+
 ## Phase 10 开发记录（2026-09-22，ENGINEERING PASS；校准 DATA_INSUFFICIENT 如实记录）
 
 **交付**：

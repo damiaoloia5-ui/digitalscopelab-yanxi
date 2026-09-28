@@ -64,6 +64,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh")
                         .permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/app/version")
+                        .permitAll()
                         .requestMatchers(
                                 HttpMethod.GET, "/api/v1/exams/**", "/api/v1/schemes/**", "/api/v1/question-types")
                         .permitAll()

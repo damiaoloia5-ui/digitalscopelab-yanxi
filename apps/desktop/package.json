@@ -1,0 +1,43 @@
+{
+  "name": "@yanxi/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "研析 YanXi Windows 桌面端（Electron 壳，复用 Web 资产；计划书 48.P11）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env YANXI_WEB_URL=http://localhost:3000 electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis",
+    "update-server": "node dev-update-server.js"
+  },
+  "devDependencies": {
+    "cross-env": "^10.0.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.0"
+  },
+  "build": {
+    "appId": "app.yanxi.desktop",
+    "productName": "研析",
+    "directories": { "output": "release" },
+    "files": ["main.js", "preload.js", "updater.js", "assets/**"],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "http://localhost:55000/updates"
+      }
+    ]
+  }
+}

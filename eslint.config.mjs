@@ -29,4 +29,12 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // P11 桌面端：Electron 主进程为 CommonJS（require/module.exports）
+    files: ['apps/desktop/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { require: 'readonly', module: 'readonly', process: 'readonly', __dirname: 'readonly' } },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
 );
