@@ -15,16 +15,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HealthController {
 
-    @Value("${yanxi.build.version:0.1.0-dev}")
+    @Value("${yanxi.build.version:${YANXI_BUILD_VERSION:0.1.0-dev}}")
     private String version;
 
-    @Value("${yanxi.build.commit:unknown}")
+    @Value("${yanxi.build.commit:${YANXI_BUILD_COMMIT:unknown}}")
     private String commit;
 
-    @Value("${yanxi.build.time:unknown}")
+    @Value("${yanxi.build.time:${YANXI_BUILD_TIME:unknown}}")
     private String buildTime;
 
-    @Value("${yanxi.build.env:dev}")
+    @Value("${yanxi.build.env:${YANXI_BUILD_ENV:dev}}")
     private String environment;
 
     @GetMapping("/healthz")

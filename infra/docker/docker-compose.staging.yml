@@ -76,15 +76,14 @@ services:
       YANXI_MINIO_SECRET_KEY: ${YANXI_MINIO_SECRET_KEY}
       YANXI_AI_ALLOW_MOCK: "0"
 
-  web:
-    image: yanxi/web:latest
-    restart: unless-stopped
-    depends_on: [api]
-
+  # Web 在宿主机运行（pnpm --filter @yanxi/web dev :3000）——
+  # workspace 依赖无法容器化（RP 实测）；Nginx 经 host.docker.internal 反代
   nginx:
     image: nginx:1.29-alpine
     restart: unless-stopped
-    depends_on: [api, web]
+    depends_on: [api]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "80:80"
     volumes:
