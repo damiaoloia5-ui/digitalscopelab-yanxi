@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { http } from '../lib/api';
+import {
+  IconArrowRight,
+  IconChart,
+  IconClock,
+  IconLayers,
+  IconShuffle,
+  IconWrongBook,
+} from '../components/icons';
 
 interface SessionSummary {
   sessionId: string;
@@ -10,11 +19,55 @@ interface SessionSummary {
   questionCount: number;
 }
 
-/** 首页 v1（P3：训练入口 + 最近会话续练卡片，26.1 树的最小子集）。 */
+const MODE_LABEL: Record<string, string> = {
+  SPECIAL: '专项',
+  CUSTOM: '自定义',
+  RANDOM: '随机',
+  REVIEW: '复习',
+  WEAKNESS: '薄弱',
+  MOCK: '模考',
+};
+
+const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
+  CREATED: { label: '未开始', cls: '' },
+  RUNNING: { label: '进行中', cls: 'is-primary' },
+  PAUSED: { label: '已暂停', cls: 'is-warning' },
+  SUBMITTED: { label: '已交卷', cls: 'is-success' },
+};
+
+const ENTRIES = [
+  {
+    href: '/special',
+    icon: IconLayers,
+    name: '专项训练',
+    desc: '考试 → 学科 → 章节 → 知识点 → 考法，逐层进入各个击破',
+  },
+  {
+    href: '/random',
+    icon: IconShuffle,
+    name: '随机训练',
+    desc: '多维筛选 + 反记忆洗牌 + 模拟组卷，随时来一组',
+  },
+  {
+    href: '/wrongbook',
+    icon: IconWrongBook,
+    name: '错题本',
+    desc: '自动建档 + 错因标注 + SM-2 间隔复习，错过的不再错',
+  },
+  {
+    href: '/stats',
+    icon: IconChart,
+    name: '学习数据',
+    desc: '掌握度 / 薄弱知识点 / 模考历史，练得明白',
+  },
+];
+
+/** 首页（RP+ 视觉升级）：未登录=品牌落地页；登录后=训练台（快速开始 + 入口 + 最近训练）。 */
 export default function HomePage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [mode, setMode] = useState<'SPECIAL' | 'CUSTOM'>('SPECIAL');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setAuthed(Boolean(localStorage.getItem('yx_access')));
@@ -29,86 +82,202 @@ export default function HomePage() {
     }
   }, [authed]);
 
-  if (authed === null) return <main>…</main>;
+  if (authed === null) {
+    return (
+      <main className="yx-page">
+        <div className="yx-loading">
+          <span className="yx-spin" /> 加载中
+        </div>
+      </main>
+    );
+  }
+
   if (!authed) {
     return (
-      <main style={{ maxWidth: 640, margin: '0 auto', padding: 32, display: 'grid', gap: 16 }}>
-        <h1 style={{ marginBottom: 0 }}>研析 YanXi</h1>
-        <p style={{ color: '#555', marginTop: 0 }}>
-          以历年真题为核心的考研智能训练平台——原卷训练 · 专项突破 · 随机组卷 · 错题复习（SM-2）。
-        </p>
-        <section style={{ display: 'flex', gap: 12 }}>
-          <a
-            href="/login"
-            style={{
-              padding: '10px 24px',
-              background: '#1677ff',
-              color: '#fff',
-              borderRadius: 8,
-              textDecoration: 'none',
-            }}
-          >
-            登录 / 注册
-          </a>
-          <a
-            href="/legal"
-            style={{ padding: '10px 24px', border: '1px solid #d9d9d9', borderRadius: 8, textDecoration: 'none' }}
-          >
-            法律信息
-          </a>
-        </section>
-        <section style={{ color: '#888', fontSize: 13, lineHeight: 1.8 }}>
-          登录后可用：
-          <br />
-          · 专项训练（考试 → 学科 → 章节 → 知识点 → 考法逐层进入）
-          <br />
-          · 随机训练（多维筛选 + 反记忆洗牌 + 模拟组卷）
-          <br />
-          · 错题本（自动建档 + 间隔复习 + 错因标注）
-          <br />· 学习数据（掌握度 / 薄弱点 / 模考历史）
-        </section>
+      <main className="yx-page">
+        <div className="yx-container">
+          <section className="yx-hero">
+            <h1 className="yx-hero-mark">
+              研析
+              <span className="seal" aria-hidden />
+            </h1>
+            <p className="yx-hero-tag">
+              以历年考研真题为核心的智能训练平台。原卷级题库、逐题批改反馈、SM-2 间隔复习与掌握度画像——把「做过的每一道真题」变成看得见的进步。
+            </p>
+            <div className="yx-hero-cta">
+              <Link href="/login" className="yx-btn yx-btn-primary yx-btn-lg">
+                登录 / 注册
+                <IconArrowRight size={16} />
+              </Link>
+              <Link href="/legal" className="yx-btn yx-btn-ghost yx-btn-lg">
+                法律信息
+              </Link>
+            </div>
+          </section>
+
+          <div className="yx-loop" aria-label="训练闭环">
+            <span className="step">真题原卷</span>
+            <span className="arrow">→</span>
+            <span className="step">作答练习</span>
+            <span className="arrow">→</span>
+            <span className="step">即时批改</span>
+            <span className="arrow">→</span>
+            <span className="step">错题建档</span>
+            <span className="arrow">→</span>
+            <span className="step">SM-2 间隔复习</span>
+            <span className="arrow">→</span>
+            <span className="step">掌握度画像</span>
+          </div>
+
+          <section className="yx-section">
+            <div className="yx-features">
+              {ENTRIES.map((e) => (
+                <div key={e.href} className="yx-card yx-feature">
+                  <div className="f-icon">
+                    <e.icon size={19} />
+                  </div>
+                  <div className="f-name">{e.name}</div>
+                  <p className="f-desc">{e.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="yx-section" style={{ paddingBottom: '48px' }}>
+            <div className="yx-card yx-card-pad" style={{ display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 14, color: 'var(--yx-color-text-muted)' }}>
+                已内置数学（一/二/三）真题体系与考法标注，注册即可开始训练。
+              </span>
+              <Link href="/login" className="yx-btn yx-btn-subtle">
+                开始使用
+              </Link>
+            </div>
+          </section>
+        </div>
       </main>
     );
   }
 
   async function startTraining() {
-    const created = await http.post<{ sessionId: string }>('/api/v1/sessions', { mode });
-    await http.post(`/api/v1/sessions/${created.sessionId}/start`);
-    location.href = `/practice/${created.sessionId}`;
+    setBusy(true);
+    try {
+      const created = await http.post<{ sessionId: string }>('/api/v1/sessions', { mode });
+      await http.post(`/api/v1/sessions/${created.sessionId}/start`);
+      location.href = `/practice/${created.sessionId}`;
+    } catch {
+      setBusy(false);
+    }
   }
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: 24, display: 'grid', gap: 16 }}>
-      <h1>研析 · 训练</h1>
-      <section style={{ display: 'flex', gap: 8 }}>
-        <select value={mode} onChange={(e) => setMode(e.target.value as 'SPECIAL' | 'CUSTOM')}>
-          <option value="SPECIAL">专项训练（按已发布题目）</option>
-          <option value="CUSTOM">自定义训练</option>
-        </select>
-        <button onClick={startTraining}>开始训练</button>
-      </section>
-      <section>
-        <a href="/special">进入专项训练（分科/章节/知识点/考法）</a>
-        <br />
-        <a href="/random">随机训练（多维筛选+反记忆+模拟组卷）</a>
-        <br />
-        <a href="/wrongbook">错题本（今日待复习 + 错误档案）</a>
-        <br />
-        <a href="/stats">学习数据（趋势/掌握度/模考历史）</a>
-      </section>
-      <section>
-        <h2>最近训练</h2>
-        {sessions.length === 0 && <p>暂无会话</p>}
-        {sessions.map((s) => (
-          <div key={s.sessionId} style={{ display: 'flex', gap: 8, padding: '4px 0' }}>
-            <span>
-              #{s.sessionId} {s.mode} · {s.status} · {s.questionCount} 题
-            </span>
-            <a href={`/practice/${s.sessionId}`}>继续</a>
-            <a href={`/practice/${s.sessionId}/result`}>结果</a>
+    <main className="yx-page">
+      <div className="yx-container">
+        <div className="yx-pagehead">
+          <div>
+            <h1>训练台</h1>
+            <p className="desc">今天也来练一组——真题训练闭环从这里开始。</p>
           </div>
-        ))}
-      </section>
+        </div>
+
+        <section className="yx-card yx-card-pad" aria-label="快速开始" style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="yx-seg" role="group" aria-label="训练模式">
+            <button
+              className={`yx-seg-btn${mode === 'SPECIAL' ? ' on' : ''}`}
+              aria-pressed={mode === 'SPECIAL'}
+              onClick={() => setMode('SPECIAL')}
+            >
+              专项训练
+            </button>
+            <button
+              className={`yx-seg-btn${mode === 'CUSTOM' ? ' on' : ''}`}
+              aria-pressed={mode === 'CUSTOM'}
+              onClick={() => setMode('CUSTOM')}
+            >
+              自定义训练
+            </button>
+          </div>
+          <button className="yx-btn yx-btn-primary" onClick={startTraining} disabled={busy}>
+            {busy ? '创建中…' : '开始训练'}
+            <IconArrowRight size={15} />
+          </button>
+          <span style={{ fontSize: 13, color: 'var(--yx-color-text-muted)' }}>
+            按已发布题目顺序开练；更多玩法见下方入口。
+          </span>
+        </section>
+
+        <section className="yx-section" aria-label="功能入口">
+          <div className="yx-features">
+            {ENTRIES.map((e) => (
+              <Link key={e.href} href={e.href} className="yx-tile">
+                <span className="tile-icon">
+                  <e.icon size={19} />
+                </span>
+                <span>
+                  <span className="tile-name">{e.name}</span>
+                  <div className="tile-desc">{e.desc}</div>
+                </span>
+                <span className="tile-arrow">
+                  <IconArrowRight size={16} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="yx-section" aria-label="最近训练">
+          <div className="yx-section-title">
+            <h2>最近训练</h2>
+            <span className="sub">最近 10 次会话</span>
+          </div>
+          <div className="yx-card yx-card-pad">
+            {sessions.length === 0 ? (
+              <div className="yx-empty">
+                <span className="glyph">练</span>
+                <span>还没有训练记录——点上方「开始训练」来第一组。</span>
+              </div>
+            ) : (
+              <div className="yx-rows">
+                {sessions.map((s) => {
+                  const st = STATUS_LABEL[s.status] ?? { label: s.status, cls: '' };
+                  return (
+                    <div key={s.sessionId} className="yx-row">
+                      <span className="id">#{s.sessionId}</span>
+                      <span className="yx-badge">{MODE_LABEL[s.mode] ?? s.mode}</span>
+                      <span className={`yx-badge ${st.cls}`}>{st.label}</span>
+                      <span style={{ color: 'var(--yx-color-text-muted)' }}>{s.questionCount} 题</span>
+                      <span className="actions">
+                        {s.status !== 'SUBMITTED' && (
+                          <Link href={`/practice/${s.sessionId}`} className="yx-btn yx-btn-subtle yx-btn-sm">
+                            继续
+                          </Link>
+                        )}
+                        <Link href={`/practice/${s.sessionId}/result`} className="yx-btn yx-btn-ghost yx-btn-sm">
+                          结果
+                        </Link>
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="yx-section" aria-label="复习提醒" style={{ marginBottom: '48px' }}>
+          <Link href="/wrongbook" className="yx-tile yx-due">
+            <span className="tile-icon">
+              <IconClock size={19} />
+            </span>
+            <span>
+              <span className="tile-name">今日待复习</span>
+              <div className="tile-desc">错题按 SM-2 间隔（1/3/7/14/30 天）自动安排——去错题本看看今天有没有到期的。</div>
+            </span>
+            <span className="tile-arrow">
+              <IconArrowRight size={16} />
+            </span>
+          </Link>
+        </section>
+      </div>
     </main>
   );
 }

@@ -22,17 +22,11 @@ export function VersionFooter() {
   }, []);
   if (!v) return null;
   return (
-    <footer
-      style={{
-        marginTop: 48,
-        padding: '12px 0',
-        borderTop: '1px solid #f0f0f0',
-        fontSize: 12,
-        color: '#bbb',
-        textAlign: 'center',
-      }}
-    >
-      {v.product} v{v.version} · {v.commit.slice(0, 8)} · {v.buildTime} · {v.environment}
+    <footer className="yx-footer">
+      <div className="yx-container">
+        {v.product} v{v.version} · {v.commit.slice(0, 8)} · {v.buildTime} · {v.environment} ·{' '}
+        <a href="/legal">法律信息</a>
+      </div>
     </footer>
   );
 }

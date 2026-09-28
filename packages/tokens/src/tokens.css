@@ -2,29 +2,30 @@
  * 研析 YanXi · CSS 设计令牌（与 src/index.ts 的 TS 令牌一一对应）
  * 主题策略（计划书 27.1）：默认跟随系统 prefers-color-scheme；
  * 手动切换通过 [data-theme="dark"] / [data-theme="light"] 覆盖。
+ * RP+ 视觉升级：暖纸色「纸墨」体系——纸色底 / 墨色文字 / 沉静靛蓝 / 语义色降饱和。
  */
 :root {
-  --yx-color-bg: #ffffff;
-  --yx-color-bg-subtle: #f8f9fa;
-  --yx-color-bg-elevated: #ffffff;
-  --yx-color-text: #212529;
-  --yx-color-text-muted: #495057;
-  --yx-color-border: #dee2e6;
-  --yx-color-border-strong: #ced4da;
+  --yx-color-bg: #f6f5f1;
+  --yx-color-bg-subtle: #eeece4;
+  --yx-color-bg-elevated: #fffefb;
+  --yx-color-text: #272b33;
+  --yx-color-text-muted: #646c7c;
+  --yx-color-border: #e3e0d5;
+  --yx-color-border-strong: #cfcaba;
 
-  --yx-color-primary: #4263eb;
-  --yx-color-primary-hover: #3b5bdb;
-  --yx-color-primary-subtle: #edf2ff;
+  --yx-color-primary: #3a58c5;
+  --yx-color-primary-hover: #2d47ad;
+  --yx-color-primary-subtle: #ecf0fa;
   --yx-color-on-primary: #ffffff;
 
-  --yx-color-success: #2f9e44;
-  --yx-color-success-subtle: #ebfbee;
-  --yx-color-danger: #f03e3e;
-  --yx-color-danger-subtle: #fff5f5;
-  --yx-color-warning: #e8590c;
-  --yx-color-warning-subtle: #fff4e6;
-  --yx-color-info: #1c7ed6;
-  --yx-color-info-subtle: #e7f5ff;
+  --yx-color-success: #2e8b57;
+  --yx-color-success-subtle: #e9f4ec;
+  --yx-color-danger: #c2453a;
+  --yx-color-danger-subtle: #faeeec;
+  --yx-color-warning: #b96a1d;
+  --yx-color-warning-subtle: #f9f0e2;
+  --yx-color-info: #2f7fb8;
+  --yx-color-info-subtle: #e9f3f9;
 
   --yx-spacing-1: 4px;
   --yx-spacing-2: 8px;
@@ -63,51 +64,51 @@
 /* 跟随系统暗色（未被手动 [data-theme] 覆盖时） */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --yx-color-bg: #14161a;
-    --yx-color-bg-subtle: #1b1e24;
+    --yx-color-bg: #15171c;
+    --yx-color-bg-subtle: #1c1f25;
     --yx-color-bg-elevated: #22262d;
-    --yx-color-text: #dfe3e8;
-    --yx-color-text-muted: #9aa1ab;
-    --yx-color-border: #33383f;
-    --yx-color-border-strong: #454b54;
+    --yx-color-text: #dde1e8;
+    --yx-color-text-muted: #9aa1ae;
+    --yx-color-border: #323742;
+    --yx-color-border-strong: #454c5a;
 
-    --yx-color-primary: #748ffc;
-    --yx-color-primary-hover: #91a7ff;
-    --yx-color-primary-subtle: #1d2436;
-    --yx-color-on-primary: #101218;
+    --yx-color-primary: #8598f2;
+    --yx-color-primary-hover: #9bacff;
+    --yx-color-primary-subtle: #232b45;
+    --yx-color-on-primary: #12141a;
 
-    --yx-color-success: #51cf66;
-    --yx-color-success-subtle: #12241a;
-    --yx-color-danger: #ff6b6b;
-    --yx-color-danger-subtle: #30171a;
-    --yx-color-warning: #ffa94d;
-    --yx-color-warning-subtle: #301f12;
-    --yx-color-info: #74c0fc;
-    --yx-color-info-subtle: #122431;
+    --yx-color-success: #5fc47f;
+    --yx-color-success-subtle: #16261c;
+    --yx-color-danger: #ef7b6d;
+    --yx-color-danger-subtle: #2f1b19;
+    --yx-color-warning: #e6a355;
+    --yx-color-warning-subtle: #2b2013;
+    --yx-color-info: #6db6e0;
+    --yx-color-info-subtle: #14242e;
   }
 }
 
 /* 手动切换暗色 */
 [data-theme='dark'] {
-  --yx-color-bg: #14161a;
-  --yx-color-bg-subtle: #1b1e24;
+  --yx-color-bg: #15171c;
+  --yx-color-bg-subtle: #1c1f25;
   --yx-color-bg-elevated: #22262d;
-  --yx-color-text: #dfe3e8;
-  --yx-color-text-muted: #9aa1ab;
-  --yx-color-border: #33383f;
-  --yx-color-border-strong: #454b54;
+  --yx-color-text: #dde1e8;
+  --yx-color-text-muted: #9aa1ae;
+  --yx-color-border: #323742;
+  --yx-color-border-strong: #454c5a;
 
-  --yx-color-primary: #748ffc;
-  --yx-color-primary-hover: #91a7ff;
-  --yx-color-primary-subtle: #1d2436;
-  --yx-color-on-primary: #101218;
+  --yx-color-primary: #8598f2;
+  --yx-color-primary-hover: #9bacff;
+  --yx-color-primary-subtle: #232b45;
+  --yx-color-on-primary: #12141a;
 
-  --yx-color-success: #51cf66;
-  --yx-color-success-subtle: #12241a;
-  --yx-color-danger: #ff6b6b;
-  --yx-color-danger-subtle: #30171a;
-  --yx-color-warning: #ffa94d;
-  --yx-color-warning-subtle: #301f12;
-  --yx-color-info: #74c0fc;
-  --yx-color-info-subtle: #122431;
+  --yx-color-success: #5fc47f;
+  --yx-color-success-subtle: #16261c;
+  --yx-color-danger: #ef7b6d;
+  --yx-color-danger-subtle: #2f1b19;
+  --yx-color-warning: #e6a355;
+  --yx-color-warning-subtle: #2b2013;
+  --yx-color-info: #6db6e0;
+  --yx-color-info-subtle: #14242e;
 }

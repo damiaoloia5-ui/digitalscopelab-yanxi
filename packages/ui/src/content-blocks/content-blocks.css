@@ -1,0 +1,115 @@
+/**
+ * 研析 YanXi · Content Block 渲染样式（题目内容：文本/公式/图片/表格/代码）。
+ * 由 Web/PC 端在 tokens.css 之后引入——全部走设计令牌，暗色模式自动跟随。
+ * 保真红线（指令 §9）：任何块不丢内容；未知块保守展示原文。
+ */
+
+.yx-blocks {
+  display: grid;
+  gap: var(--yx-spacing-3);
+  font-size: 1em;
+  line-height: inherit;
+  overflow-wrap: break-word;
+}
+
+.yx-block {
+  min-width: 0;
+}
+
+.yx-text {
+  margin: 0;
+  text-align: justify;
+}
+
+/* 公式块：KaTeX display 模式收敛边距，可点击放大（FormulaZoom） */
+.yx-latex-block {
+  padding: var(--yx-spacing-2) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.yx-latex .katex-display {
+  margin: 0;
+}
+
+.yx-latex .katex {
+  font-size: 1.12em;
+}
+
+.yx-latex-fallback {
+  background: var(--yx-color-bg-elevated);
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-sm);
+}
+
+.yx-zoomable {
+  border-radius: var(--yx-radius-sm);
+}
+
+.yx-zoomable:focus-visible {
+  outline: 2px solid var(--yx-color-primary);
+  outline-offset: 2px;
+}
+
+.yx-image img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-md);
+  background: var(--yx-color-bg-elevated);
+}
+
+.yx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: var(--yx-line-height-ui);
+}
+
+.yx-table th,
+.yx-table td {
+  border: 1px solid var(--yx-color-border);
+  padding: var(--yx-spacing-2) var(--yx-spacing-3);
+  text-align: center;
+}
+
+.yx-table th {
+  background: var(--yx-color-bg-subtle);
+  font-weight: 600;
+}
+
+.yx-table tr:nth-child(odd) td {
+  background: color-mix(in srgb, var(--yx-color-bg-subtle) 45%, transparent);
+}
+
+/* 代码块：终端式深色面（亮暗两态一致，代码场景惯例） */
+.yx-code {
+  margin: 0;
+  padding: var(--yx-spacing-3) var(--yx-spacing-4);
+  background: #1e222b;
+  color: #dbe2ee;
+  border-radius: var(--yx-radius-md);
+  font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.88em;
+  line-height: 1.7;
+  overflow-x: auto;
+  tab-size: 4;
+}
+
+/* 未知块：保守展示原文——虚线弱化但不隐藏（不丢内容红线） */
+.yx-unknown {
+  margin: 0;
+  padding: var(--yx-spacing-3);
+  border: 1px dashed var(--yx-color-border-strong);
+  border-radius: var(--yx-radius-md);
+  background: color-mix(in srgb, var(--yx-color-bg-subtle) 60%, transparent);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.82em;
+  color: var(--yx-color-text-muted);
+  overflow-x: auto;
+}
+
+.yx-group {
+  border-left: 2px solid var(--yx-color-border);
+  padding-left: var(--yx-spacing-4);
+}

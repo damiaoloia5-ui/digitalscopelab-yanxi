@@ -6,7 +6,8 @@
   "description": "研析 YanXi 共享业务组件（Web/PC 同构）：ContentBlock 统一渲染器（计划书 25.2/指令 §9）",
   "exports": {
     ".": "./src/index.ts",
-    "./content-blocks": "./src/content-blocks/index.ts"
+    "./content-blocks": "./src/content-blocks/index.ts",
+    "./content-blocks.css": "./src/content-blocks/content-blocks.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

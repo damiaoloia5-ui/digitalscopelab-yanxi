@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { http } from '../../lib/api';
+import { IconArrowRight, IconTarget } from '../../components/icons';
 
 /** P6 学习数据页 v1（21 章规则版：概览 + 近 30 天趋势 + 掌握度对比 + 模考历史）。 */
 
@@ -37,136 +38,204 @@ export default function StatsPage() {
   }, []);
 
   function studyMinutes(ms: number): string {
-    return ms > 0 ? `${Math.round(ms / 60000)} 分钟` : '—';
+    return ms > 0 ? `${Math.round(ms / 60000)}` : '—';
   }
 
+  const daily = overview ? overview.recentDaily.slice().reverse() : [];
+  const maxCount = Math.max(1, ...daily.map((d) => d.questions_count));
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
-    <main style={{ maxWidth: 860, margin: '0 auto', padding: 24, display: 'grid', gap: 16 }}>
-      <h1>学习数据</h1>
-      <nav style={{ display: 'flex', gap: 12 }}>
-        <a href="/">首页</a>
-        <a href="/wrongbook">错题本</a>
-      </nav>
-      {msg && <p role="status">{msg}</p>}
-      {!overview ? (
-        <p>加载中…</p>
-      ) : (
-        <>
-          <section aria-label="总览" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-            <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, padding: 12 }}>
-              <div>累计做题</div>
-              <div style={{ fontSize: 24 }}>{overview.totalQuestions}</div>
-            </div>
-            <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, padding: 12 }}>
-              <div>正确率</div>
-              <div style={{ fontSize: 24 }}>{Math.round(overview.accuracy * 100)}%</div>
-            </div>
-            <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, padding: 12 }}>
-              <div>累计学习</div>
-              <div style={{ fontSize: 24 }}>{studyMinutes(overview.totalStudyMs)}</div>
-            </div>
-            <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, padding: 12 }}>
-              <div>今日待复习</div>
-              <div style={{ fontSize: 24 }}>{overview.todayReviewCount}</div>
-            </div>
-          </section>
+    <main className="yx-page">
+      <div className="yx-container">
+        <div className="yx-pagehead">
+          <div>
+            <h1>学习数据</h1>
+            <p className="desc">掌握度 / 薄弱点 / 模考历史——练得明白。</p>
+          </div>
+        </div>
 
-          <section aria-label="错题概况">
-            错题档案 {overview.wrongEntries} 条 · 未掌握 {overview.unmasteredCount} 条
-          </section>
+        {msg && (
+          <div className="yx-alert is-error" role="status" style={{ marginBottom: 16 }}>
+            {msg}
+          </div>
+        )}
 
-          <section aria-label="近 30 天做题记录">
-            <h2>近 30 天</h2>
-            {overview.recentDaily.length === 0 ? (
-              <p>暂无记录</p>
-            ) : (
-              <ul>
-                {overview.recentDaily
-                  .slice()
-                  .reverse()
-                  .map((d) => (
-                    <li key={d.stat_date}>
-                      {d.stat_date.slice(0, 10)}：{d.questions_count} 题 · 对 {d.correct_count} ·{' '}
-                      {studyMinutes(d.study_ms)}
-                    </li>
-                  ))}
-              </ul>
-            )}
-          </section>
-
-          <section aria-label="知识点掌握度" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <div>
-              <h2>掌握较好</h2>
-              {overview.masteryTop.length === 0 ? (
-                <p>样本不足（每个知识点至少 3 次作答）</p>
-              ) : (
-                <ul>
-                  {overview.masteryTop.map((m) => (
-                    <li key={m.kp_node_id}>
-                      KP #{m.kp_node_id} · {m.mastery_display} 分（{m.sample_count} 次）
-                    </li>
-                  ))}
-                </ul>
-              )}
+        {!overview ? (
+          <div className="yx-card">
+            <div className="yx-loading">
+              <span className="yx-spin" /> 正在加载学习数据
             </div>
-            <div>
-              <h2>薄弱知识点</h2>
-              {overview.masteryWeak.length === 0 ? (
-                <p>样本不足（每个知识点至少 3 次作答）</p>
-              ) : (
-                <ul>
-                  {overview.masteryWeak.map((m) => (
-                    <li key={m.kp_node_id}>
-                      KP #{m.kp_node_id} · {m.mastery_display} 分（{m.sample_count} 次）
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <button
-                onClick={async () => {
-                  try {
-                    const created = await http.post<{ sessionId: number }>('/api/v1/weakness/session');
-                    await http.post(`/api/v1/sessions/${created.sessionId}/start`);
-                    location.href = `/practice/${created.sessionId}`;
-                  } catch (e) {
-                    setMsg(e instanceof Error ? e.message : '创建失败');
-                  }
-                }}
-              >
-                发起今日薄弱点训练
-              </button>
-            </div>
-          </section>
+          </div>
+        ) : (
+          <>
+            <section className="yx-stat-grid" aria-label="总览">
+              <div className="yx-card yx-stat">
+                <div className="label">累计做题</div>
+                <div className="value">{overview.totalQuestions}</div>
+              </div>
+              <div className="yx-card yx-stat">
+                <div className="label">正确率</div>
+                <div className="value">{Math.round(overview.accuracy * 100)}%</div>
+              </div>
+              <div className="yx-card yx-stat">
+                <div className="label">累计学习</div>
+                <div className="value">
+                  {studyMinutes(overview.totalStudyMs)}
+                  <span className="unit">分钟</span>
+                </div>
+              </div>
+              <div className="yx-card yx-stat">
+                <div className="label">今日待复习</div>
+                <div className="value">{overview.todayReviewCount}</div>
+              </div>
+            </section>
 
-          <section aria-label="模考历史">
-            <h2>模考历史</h2>
-            {mocks.length === 0 ? (
-              <p>暂无模考记录</p>
-            ) : (
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: 'left' }}>时间</th>
-                    <th>蓝图</th>
-                    <th>状态</th>
-                    <th>总分</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mocks.map((m) => (
-                    <tr key={m.id} style={{ borderTop: '1px solid #f0f0f0' }}>
-                      <td>{m.submitted_at ? new Date(m.submitted_at).toLocaleString() : '未提交'}</td>
-                      <td style={{ textAlign: 'center' }}>#{m.blueprint_id ?? '—'}</td>
-                      <td style={{ textAlign: 'center' }}>{m.status}</td>
-                      <td style={{ textAlign: 'center' }}>{m.total_score ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-        </>
-      )}
+            <section className="yx-section" aria-label="错题概况">
+              <div className="yx-alert is-info">
+                错题档案 {overview.wrongEntries} 条 · 未掌握 {overview.unmasteredCount} 条——去
+                <a href="/wrongbook">错题本</a>处理。
+              </div>
+            </section>
+
+            <section className="yx-section" aria-label="近 30 天做题记录">
+              <div className="yx-section-title">
+                <h2>近 30 天</h2>
+                <span className="sub">柱高 = 当日做题数，悬停看明细</span>
+              </div>
+              <div className="yx-card yx-card-pad">
+                {daily.length === 0 ? (
+                  <div className="yx-empty">
+                    <span className="glyph">迹</span>
+                    <span>暂无记录——做完第一组训练后这里会出现你的轨迹。</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="yx-chart">
+                      {daily.map((d) => (
+                        <div key={d.stat_date} className="yx-chart-col" title={`${d.stat_date.slice(0, 10)}：${d.questions_count} 题 · 对 ${d.correct_count} · ${d.study_ms > 0 ? Math.round(d.study_ms / 60000) + ' 分钟' : '—'}`}>
+                          <div
+                            className={`yx-chart-bar${d.stat_date.slice(0, 10) === today ? ' today' : ''}`}
+                            style={{ height: `${Math.max(2, (d.questions_count / maxCount) * 100)}%` }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="yx-chart-axis">
+                      <span>{daily[0]?.stat_date.slice(5, 10)}</span>
+                      <span>{daily[daily.length - 1]?.stat_date.slice(5, 10)}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </section>
+
+            <section className="yx-section" aria-label="知识点掌握度">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+                <div className="yx-card yx-card-pad">
+                  <h2 style={{ marginBottom: 8 }}>掌握较好</h2>
+                  {overview.masteryTop.length === 0 ? (
+                    <p style={{ fontSize: 13, color: 'var(--yx-color-text-muted)', padding: '12px 0' }}>
+                      样本不足（每个知识点至少 3 次作答）
+                    </p>
+                  ) : (
+                    overview.masteryTop.map((m) => (
+                      <div key={m.kp_node_id} className="yx-mastery-row">
+                        <div className="head">
+                          <span>KP #{m.kp_node_id}</span>
+                          <span className="meta">
+                            {m.mastery_display} 分 · {m.sample_count} 次
+                          </span>
+                        </div>
+                        <div className="yx-bar">
+                          <span className="yx-bar-fill is-success" style={{ width: `${Math.min(100, m.mastery_display)}%`, display: 'block' }} />
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <div className="yx-card yx-card-pad">
+                  <h2 style={{ marginBottom: 8 }}>薄弱知识点</h2>
+                  {overview.masteryWeak.length === 0 ? (
+                    <p style={{ fontSize: 13, color: 'var(--yx-color-text-muted)', padding: '12px 0' }}>
+                      样本不足（每个知识点至少 3 次作答）
+                    </p>
+                  ) : (
+                    overview.masteryWeak.map((m) => (
+                      <div key={m.kp_node_id} className="yx-mastery-row">
+                        <div className="head">
+                          <span>KP #{m.kp_node_id}</span>
+                          <span className="meta">
+                            {m.mastery_display} 分 · {m.sample_count} 次
+                          </span>
+                        </div>
+                        <div className="yx-bar">
+                          <span className="yx-bar-fill is-danger" style={{ width: `${Math.min(100, m.mastery_display)}%`, display: 'block' }} />
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  <button
+                    className="yx-btn yx-btn-subtle yx-btn-sm"
+                    style={{ marginTop: 12 }}
+                    onClick={async () => {
+                      try {
+                        const created = await http.post<{ sessionId: number }>('/api/v1/weakness/session');
+                        await http.post(`/api/v1/sessions/${created.sessionId}/start`);
+                        location.href = `/practice/${created.sessionId}`;
+                      } catch (e) {
+                        setMsg(e instanceof Error ? e.message : '创建失败');
+                      }
+                    }}
+                  >
+                    <IconTarget size={14} />
+                    发起今日薄弱点训练
+                    <IconArrowRight size={13} />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section className="yx-section" aria-label="模考历史" style={{ marginBottom: 48 }}>
+              <div className="yx-section-title">
+                <h2>模考历史</h2>
+                <span className="sub">随机训练 · 交卷后反馈模式即模考</span>
+              </div>
+              <div className="yx-card yx-card-pad">
+                {mocks.length === 0 ? (
+                  <div className="yx-empty">
+                    <span className="glyph">卷</span>
+                    <span>暂无模考记录——去随机训练选「交卷后反馈」来一次模考。</span>
+                  </div>
+                ) : (
+                  <table className="yx-datatable">
+                    <thead>
+                      <tr>
+                        <th>时间</th>
+                        <th>蓝图</th>
+                        <th className="num">状态</th>
+                        <th className="num">总分</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mocks.map((m) => (
+                        <tr key={m.id}>
+                          <td style={{ fontSize: 13 }}>{m.submitted_at ? new Date(m.submitted_at).toLocaleString() : '未提交'}</td>
+                          <td className="num" style={{ fontFamily: 'var(--yx-font-mono)', fontSize: 12 }}>#{m.blueprint_id ?? '—'}</td>
+                          <td className="num">
+                            <span className={`yx-badge${m.status === 'SUBMITTED' ? ' is-success' : ''}`}>{m.status}</span>
+                          </td>
+                          <td className="num">{m.total_score ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+      </div>
     </main>
   );
 }
