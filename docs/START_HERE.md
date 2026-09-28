@@ -20,6 +20,11 @@ YANXI_API_ORIGIN=http://localhost:80 npx next dev -p 3200
 
 > 端口说明：本机 3000 被 open-webui 容器占用、3001 被另一项目占用，所以固定用 **3200**。
 
+> 更稳的方式（生产模式、独立进程、关终端不掉）：
+> ```bash
+> bash scripts/start-web-prod.sh            # 首次会自动构建；代码变更后加 --rebuild
+> ```
+
 然后浏览器打开：
 
 | 入口 | 地址 |
