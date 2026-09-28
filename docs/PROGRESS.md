@@ -120,6 +120,20 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 14 开发记录（2026-09-28，ENGINEERING PASS）
+
+**交付**：
+- **V770（user 迁移）**：op_announcement（公告窗口/受众/发布状态）、op_config 补 rule_type/rule_value（灰度）、op_alert（运营告警）
+- **OpsReportService**：Dashboard 聚合（用户今日新增/今日作答/AI 成本/四类积压[审核/主观复核/公式 SUSPECT/管线卡死]/告警/公告）+ 题库健康报表（覆盖率/KP 标注率/HUMAN_VERIFIED/考法关联与 AI 未验证/公式治理分布/门禁 7 天）
+- **OpsCommandService**：公告发布（参数全绑定+LAST_INSERT_ID）/下架；Flag 灰度（SIMPLE/USER_WHITELIST=id,.../USER_PERCENT=n 确定性 hash 分桶——flagEnabledFor 服务端唯一判定）；反馈闭环 RESOLVED；反馈列表
+- **OpsController**：用户侧 GET /announcements（按角色过滤）+ admin 9 端点（dashboard/question-health/announcements CRUD/flags CRUD+check/feedback+resolve）
+- **OpsPermissionIT 1/1（48.P14 验收）**：空库 Dashboard 口径存在/公告发布→生效→下架/灰度三态（关/白名单命中与未命中/百分比确定性同 uid 恒同）/反馈闭环/非法 flag 键拒绝
+- **admin 运营台页面**（/ops：概览卡+积压标签+公告发布+flag 表开关+反馈闭环表）
+- **docs/ops/SOP.md（DoD）**：巡检指标/公告/flag 灰度/反馈/健康报表/审核效率/对账工具集/AI 恢复路径——日常运营全部后台完成
+- 契约 123 路径 148 操作
+
+**执行偏差**：批量低风险审核操作与键盘流完善为既有功能迭代（P2 工作台已有 A/R/B/J/K）未单独加页；App 版本管理（op_app_release CRUD 界面）已在 P11 数据层就绪，界面随发布流程（D4）一起。
+
 ## Phase 13 开发记录（2026-09-28，ENGINEERING PASS；客户端 outbox/断网 E2E 属后续迭代）
 
 **交付**：

@@ -1880,6 +1880,130 @@ paths:
         '404':
           description: 包不存在
 
+  # ---------------- Ops（Phase 14：运营后台强化） ----------------
+  /api/v1/announcements:
+    get:
+      tags: [auth]
+      operationId: activeAnnouncements
+      summary: 生效中公告（用户侧只读；audience 按角色过滤）
+      responses:
+        '200':
+          description: 公告数组
+  /api/v1/admin/ops/dashboard:
+    get:
+      tags: [admin-question]
+      operationId: opsDashboard
+      summary: 运营 Dashboard（用户/训练/AI 成本/积压/告警聚合——26.3）
+      responses:
+        '200':
+          description: 聚合数据
+  /api/v1/admin/ops/question-health:
+    get:
+      tags: [admin-question]
+      operationId: questionHealth
+      summary: 题库健康报表（覆盖率/标注率/考法关联/公式治理/门禁 7 天分布）
+      responses:
+        '200':
+          description: 报表数据
+  /api/v1/admin/ops/announcements:
+    post:
+      tags: [admin-question]
+      operationId: createAnnouncement
+      summary: 发布公告（title/body 必填；level INFO/WARNING/CRITICAL；audience；hours 有效期）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: { type: string }
+                body: { type: string }
+                level: { type: string, enum: [INFO, WARNING, CRITICAL] }
+                audience: { type: string, enum: [ALL, ADMIN, REVIEWER] }
+                hours: { type: integer }
+      responses:
+        '200':
+          description: 已发布
+  /api/v1/admin/ops/announcements/{id}:
+    delete:
+      tags: [admin-question]
+      operationId: unpublishAnnouncement
+      summary: 下架公告
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 已下架
+        '404':
+          description: 公告不存在
+  /api/v1/admin/ops/flags:
+    get:
+      tags: [admin-question]
+      operationId: listOpsFlags
+      summary: Feature Flag 列表（ai.flag.* / feature.*，含灰度规则）
+      responses:
+        '200':
+          description: flag 数组
+    post:
+      tags: [admin-question]
+      operationId: updateOpsFlag
+      summary: 更新 flag（含灰度：USER_WHITELIST=id,... / USER_PERCENT=20——确定性分桶）
+      parameters:
+        - { name: key, in: query, required: true, schema: { type: string } }
+        - { name: enabled, in: query, required: true, schema: { type: boolean } }
+        - { name: rule, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 已更新
+        '400':
+          description: flag 键非法
+  /api/v1/admin/ops/flags/check:
+    get:
+      tags: [admin-question]
+      operationId: checkOpsFlag
+      summary: 灰度判定预览（某用户在某 flag 下的实际生效值）
+      parameters:
+        - { name: key, in: query, required: true, schema: { type: string } }
+        - { name: userId, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 生效与否
+  /api/v1/admin/ops/feedback:
+    get:
+      tags: [admin-question]
+      operationId: listOpsFeedback
+      summary: 用户反馈列表（16.4 反馈回路）
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, default: 1, schema: { type: integer } }
+        - { name: size, in: query, default: 20, schema: { type: integer } }
+      responses:
+        '200':
+          description: 反馈数组
+  /api/v1/admin/ops/feedback/{id}/resolve:
+    post:
+      tags: [admin-question]
+      operationId: resolveOpsFeedback
+      summary: 反馈闭环（RESOLVED + resolution）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resolution]
+              properties:
+                resolution: { type: string }
+      responses:
+        '200':
+          description: 已闭环
+        '404':
+          description: 反馈不存在或已处理
+
 components:
   securitySchemes:
     bearerAuth:
