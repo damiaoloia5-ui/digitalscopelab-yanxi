@@ -23,6 +23,13 @@ public class GlobalExceptionHandler {
                 .body(Result.error(e.getErrorCode(), e.getMessage()));
     }
 
+    /** 请求体不可读（JSON 畸形/类型不匹配/null→原始类型）→ 400 业务错而非 500（冒烟实测修复）。 */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<Result<Void>> handleUnreadable(
+            org.springframework.http.converter.HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(Result.error(ErrorCode.BAD_REQUEST, "请求体不合法（JSON 结构/类型错误）"));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Void>> handleValidation(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()

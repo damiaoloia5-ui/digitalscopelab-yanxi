@@ -17,7 +17,20 @@ export default function SpecialPage() {
   const [stats, setStats] = useState<Record<number, { questionCount: number; attemptedCount: number; firstAttemptAccuracy: number }>>({});
 
   useEffect(() => {
-    http.get<{ id: number; name: string }[]>('/api/v1/schemes').then(setSchemes).catch(() => setSchemes([]));
+    // 正确链路：考试列表 → 各考试的方案（此前误调不存在的 /schemes 端点——专项页方案恒空，冒烟实测修复）
+    http
+      .get<{ id: number; name: string }[]>('/api/v1/exams')
+      .then(async (exams) => {
+        const all = await Promise.all(
+          exams.map((e) =>
+            http
+              .get<{ id: number; name: string }[]>(`/api/v1/exams/${e.id}/schemes`)
+              .catch(() => [] as { id: number; name: string }[]),
+          ),
+        );
+        setSchemes(all.flat());
+      })
+      .catch(() => setSchemes([]));
   }, []);
 
   useEffect(() => {

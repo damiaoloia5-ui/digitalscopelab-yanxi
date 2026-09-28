@@ -62,10 +62,10 @@ public class RandomTrainingService {
             Integer yearTo,
             Integer difficultyMin,
             Integer difficultyMax,
-            int count,
+            Integer count,
             String strategy,
-            boolean shuffleOrder,
-            boolean shuffleOptions,
+            Boolean shuffleOrder,
+            Boolean shuffleOptions,
             Integer cooldownDays,
             String feedbackPolicy,
             Integer durationMinutes,
@@ -103,10 +103,10 @@ public class RandomTrainingService {
                 userId,
                 new SelectionEngine.SelectionConfig(
                         filter,
-                        req.count(),
+                        req.count() == null ? 10 : req.count(),
                         strategy,
-                        req.shuffleOrder(),
-                        req.shuffleOptions(),
+                        Boolean.TRUE.equals(req.shuffleOrder()),
+                        Boolean.TRUE.equals(req.shuffleOptions()),
                         req.cooldownDays(),
                         req.seed()));
         if (selection.selectedIds().isEmpty()) {
@@ -118,8 +118,8 @@ public class RandomTrainingService {
         config.put("mode", "RANDOM");
         config.put("strategy", strategy.name());
         config.put("seed", selection.seed());
-        config.put("shuffleOrder", req.shuffleOrder());
-        config.put("shuffleOptions", req.shuffleOptions());
+        config.put("shuffleOrder", Boolean.TRUE.equals(req.shuffleOrder()));
+        config.put("shuffleOptions", Boolean.TRUE.equals(req.shuffleOptions()));
         config.put("cooldownDays", req.cooldownDays());
         config.put("feedbackPolicy", feedback);
         config.put("poolSize", selection.poolSize());
@@ -137,7 +137,7 @@ public class RandomTrainingService {
             sessionMapper.updateById(s);
         }
         // 反记忆选项洗牌（Runtime 防线：实例级 seeded 置换）
-        if (req.shuffleOptions()) {
+        if (Boolean.TRUE.equals(req.shuffleOptions())) {
             applyShuffles((Long) created.get("sessionId"), selection.seed(), selection.selectedIds());
         }
         Map<String, Object> out = new LinkedHashMap<>(created);
@@ -263,7 +263,13 @@ public class RandomTrainingService {
         return selectionEngine.preview(
                 userId,
                 new SelectionEngine.SelectionConfig(
-                        filter, req.count(), SelectionEngine.Strategy.UNIFORM, false, false, req.cooldownDays(), null));
+                        filter,
+                        req.count() == null ? 10 : req.count(),
+                        SelectionEngine.Strategy.UNIFORM,
+                        false,
+                        false,
+                        req.cooldownDays(),
+                        null));
     }
 
     // ---------- 训练预设（§26：存配置不存题目） ----------
@@ -278,10 +284,10 @@ public class RandomTrainingService {
         config.put("yearTo", req.yearTo());
         config.put("difficultyMin", req.difficultyMin());
         config.put("difficultyMax", req.difficultyMax());
-        config.put("count", req.count());
+        config.put("count", req.count() == null ? 10 : req.count());
         config.put("strategy", req.strategy());
-        config.put("shuffleOrder", req.shuffleOrder());
-        config.put("shuffleOptions", req.shuffleOptions());
+        config.put("shuffleOrder", Boolean.TRUE.equals(req.shuffleOrder()));
+        config.put("shuffleOptions", Boolean.TRUE.equals(req.shuffleOptions()));
         config.put("cooldownDays", req.cooldownDays());
         config.put("feedbackPolicy", req.feedbackPolicy());
         config.put("durationMinutes", req.durationMinutes());
