@@ -35,3 +35,5 @@
 | TD-026 | P9 AI 批改为 Mock（低置信路径已通）；真实批改质量评测（45 章门槛）与 L3 缓存回填别名表未执行 | P9 | 批改质量未经真实模型验证 | D1-LIVE 后：评测集 100+ 份双评答案 → ai-grade 真实跑 → 评测归档；L3 判定入 qb_answer_alias（source=AI_CACHE 人工确认） | D1-LIVE 后 | DEFERRED_EXTERNAL_CONFIGURATION |
 | TD-027 | 拍照 OCR 转写流 UI 与图像上传管道未接（端点/确认红线/存储字段已备）；别名治理后台未做 | P9 | 主观题仅文字作答 | 复用 P2 管线上传 + worker OCR 端点 + web 确认 UI；admin 别名 CRUD | P10 内容运营窗口 | 未偿还 |
 | TD-028 | 掌握度热力图/下钻 UI 未做（API 已就绪）；校准相关性验证 DATA_INSUFFICIENT（attempt 数据 0 组） | P10 | 校准结论缺真实数据支撑（公式参数仍为默认值） | 真实用户数据 ≥30 user×KP 后重跑 mastery_calibration.py；相关性 v2≥基线则固化参数进 pf_mastery_config；UI 随 P11 端一起 | 有真实数据时 | 未偿还 |
+| TD-029 | D9 签名证书 DEFERRED（无证书首发"未知发布者"——48.P11 风险条目允许，公开前必须签名）；完整 NSIS 安装器 + v1.0.1 自动更新推送演练未做（--dir 产物与更新链路组件已验证） | P11 | 公开分发不可；更新闭环未端到端演练 | 用户购买证书（停止条件：不自动花钱）→ electron-builder win sign 配置；两次 NSIS 构建（1.0.0/1.0.1）+ dev-update-server + op_app_release 登记 → 桌面端实测更新 | 用户配置签名时 / 公开前 | DEFERRED_EXTERNAL_CONFIGURATION |
+| TD-030 | 桌面端渲染层加载 Web URL（在线模式）——Web 静态资产未打包进 asar；崩溃上报未接（D6 DEFERRED） | P11 | 离线不可用（P13 范围）；崩溃无遥测 | P13 离线题包 + next 静态导出打包；D6 选型后接 Sentry/GlitchTip | P13 / D6 | 未偿还 |
