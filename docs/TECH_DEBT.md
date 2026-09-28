@@ -39,3 +39,4 @@
 | TD-030 | 桌面端渲染层加载 Web URL（在线模式）——Web 静态资产未打包进 asar；崩溃上报未接（D6 DEFERRED） | P11 | 离线不可用（P13 范围）；崩溃无遥测 | P13 离线题包 + next 静态导出打包；D6 选型后接 Sentry/GlitchTip | P13 / D6 | 未偿还 |
 | TD-031 | P12 真机验收（≥2 型号核心旅程）与 APK/EAS 分发未执行——本机无 Android 真机与 SDK（preflight 全红）；模拟器不满足"真机"语义且 SDK 下载 ~3GB 投入大 | P12 | 移动端验收缺真机证据（代码经 Metro/Hermes bundle 编译验证 + Expo Go 扫码即用） | 用户手机装 Expo Go 扫码跑核心旅程（≥2 型号）记录；或安装 Android SDK 后模拟器冒烟 + 真机补验；APK 构建需 SDK/Gradle（EAS 云构建属外部服务另决策） | 用户验证时 | DEFERRED_ENVIRONMENT |
 | TD-032 | 移动端公式渲染为 LaTeX 源码文本（保真但非排版）；拍照答题流未做（真机相机依赖）；专项/随机/模考移动入口未做（原卷模式已通） | P12 | 数学体验与功能覆盖弱于 Web | KaTeX WebView 复用 Web 渲染；相机流 expo-image-picker + P9 转写确认 API 已备 | P13 移动完善 | 未偿还 |
+| TD-033 | P13 客户端侧未实现：三端 outbox（持久化+指数退避）、离线本地判分（L1/L2 客户端嵌入）、断网 2h E2E、PWA 缓存 | P13 | 服务端协议全量且 E2E 过；客户端离线能力缺位（当前移动/桌面为在线模式） | Web PWA service worker + 移动端本地库（AsyncStorage/SQLite）+ outbox 重放 sync/push；断网 E2E 浏览器 DevTools offline | P14 窗口或用户要求时 | 未偿还 |

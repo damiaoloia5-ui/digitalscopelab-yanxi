@@ -33,7 +33,11 @@ public enum ErrorCode {
     /** AI 预算/配额用尽 */
     AI_BUDGET_EXCEEDED(1603, "AI 预算已用尽"),
     /** AI 调用失败（重试耗尽/熔断等） */
-    AI_CALL_FAILED(1604, "AI 调用失败");
+    AI_CALL_FAILED(1604, "AI 调用失败"),
+
+    // ---- 同步（P13：冲突是业务态——LWW 落败/幂等命中均记录不覆盖） ----
+    /** 同步冲突（LWW 落败或幂等命中——38.3 语义） */
+    SYNC_CONFLICT(1700, "同步冲突（已记录，未覆盖）");
 
     private final int code;
 

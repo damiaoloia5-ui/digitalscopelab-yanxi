@@ -120,6 +120,21 @@
 
 **下一 Phase 前置确认**：Phase 3（Web 真题整卷训练）依赖 = P2 题目数据（HUMAN_VERIFIED+DRAFT 已有 2 题，PUBLISHED 待清权）、原卷结构（paper 挂接待补）、公式/图片块（原图兜底链已通）、可见性过滤（P1 已有）、API（PRACTICE 组待建）。
 
+## Phase 13 开发记录（2026-09-28，ENGINEERING PASS；客户端 outbox/断网 E2E 属后续迭代）
+
+**交付**：
+- **V760（sync 迁移；boot 迁移链补 migration-sync）**：sync_changelog（全局 seq 自增 PK=pull 游标）/sync_client_op（client_op_id PK 幂等账本）/sync_offline_pack（content_sha256 防篡改）
+- **SyncService（38 章协议全量）**：push（批内事务；幂等三重：client_op_id 账本/ATTEMPT append-only/SESSION_CREATE client_session_key 唯一键；LWW：client_updated_at 新者胜+同时间戳 device_id 字典序决胜；返回每条 accepted/conflict+服务端当前值）；pull（cursor+1 探测分页，nextCursor=本批末条）；status；ErrorCode.SYNC_CONFLICT(1700)——冲突是业务态非错误
+- **OfflinePackService**：build（PUBLISHED+REAL_EXAM 红线过滤→快照 JSON→sha256）/list/content（重建内容自校验 shaMatches）
+- **SyncScenarioIT 1/1（44.8 场景表逐条）**：①双设备同题→两 attempt 都入库 ②LWW 新胜旧败（conflict+服务端值=新者）③同时间戳 device 决胜 ④收藏 LWW（取消生效）⑤client_session_key 重放不重建 ⑥client_op_id 重放 duplicate 不新增 ⑦pull 分页+status ⑧compareLww 纯函数边界
+- **E2E（真实 boot，6 步全过）**：双设备 push→append-only 库内断言→重放幂等→LWW（含服务端值校验）→pull 续拉+status→题包 build 19 题 sha 一致→**对账工具全绿**（attempt_append_only 12=12/changelog 对账/幂等 distinct/包可重建）
+- **sync_consistency.py（48.P13 DoD：运维可跑）**：attempt append-only 对账（OFFLINE_SYNC 行数=accepted ops）、幂等账本 distinct、changelog↔attempts 交叉、包完整性——exit code 0/1 可监控
+- 契约 114 路径 138 操作
+
+**实现要点（踩坑记录）**：gr_attempt (session_id,instance_id) 唯一键——离线事件 instance_id 需独立编号；uuid char(36) 截断；answer JSON 列包装；id 无自增需显式；TINYINT Boolean 双形态第四次。
+
+**DEFERRED**：客户端 outbox（三端持久化+指数退避——Web PWA 缓存/移动桌面本地库）；离线本地判分（L1/L2 规则在服务端 grading 可复用，客户端嵌入待移动端完善）；断网 2 小时 E2E（依赖客户端 outbox）；题目修订版本协商 UI（快照版本字段已备）。
+
 ## Phase 12 开发记录（2026-09-28，ENGINEERING PASS；真机验收 DEFERRED_ENVIRONMENT）
 
 **交付**：
