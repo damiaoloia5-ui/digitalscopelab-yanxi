@@ -1,0 +1,98 @@
+# Staging 栈（RP-5 · 总指令 §十三）—— 生产等价配置、本机运行、AI 默认关闭
+# 与 prod compose 差异：端口 80 不变但 web 容器内 dev server（等价链路验证）；
+# 其余（MySQL 内网隔离/Redis 密码/MinIO/Nginx 限流 C SP/优雅停机/AI Worker 禁 Mock）与 prod 相同。
+name: yanxi-staging
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: yanxi
+      MYSQL_USER: ${SPRING_DATASOURCE_USERNAME}
+      MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - staging-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 6
+
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "512mb"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      retries: 6
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z.hotfix.7aa24e772
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${YANXI_MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${YANXI_MINIO_SECRET_KEY}
+    volumes:
+      - staging-minio:/data
+
+  api:
+    image: yanxi/api:latest
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/yanxi?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      YANXI_MINIO_ENDPOINT: http://minio:9000
+      YANXI_MINIO_ACCESS_KEY: ${YANXI_MINIO_ACCESS_KEY}
+      YANXI_MINIO_SECRET_KEY: ${YANXI_MINIO_SECRET_KEY}
+      YANXI_JWT_SECRET: ${YANXI_JWT_SECRET}
+      YANXI_AI_WORKER_URL: http://ai-worker:8100
+      SPRING_PROFILES_ACTIVE: default
+    stop_grace_period: 30s
+
+  ai-worker:
+    image: yanxi/ai-worker:latest
+    restart: unless-stopped
+    environment:
+      YANXI_MYSQL_HOST: mysql
+      YANXI_MYSQL_PORT: "3306"
+      YANXI_MYSQL_USER: ${SPRING_DATASOURCE_USERNAME}
+      YANXI_MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      YANXI_MYSQL_DB: yanxi
+      YANXI_MINIO_ENDPOINT: minio:9000
+      YANXI_MINIO_ACCESS_KEY: ${YANXI_MINIO_ACCESS_KEY}
+      YANXI_MINIO_SECRET_KEY: ${YANXI_MINIO_SECRET_KEY}
+      YANXI_AI_ALLOW_MOCK: "0"
+
+  web:
+    image: yanxi/web:latest
+    restart: unless-stopped
+    depends_on: [api]
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on: [api, web]
+    ports:
+      - "80:80"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../nginx/conf.d:/etc/nginx/conf.d:ro
+      - staging-nginx-logs:/var/log/nginx
+
+volumes:
+  staging-mysql:
+  staging-minio:
+  staging-nginx-logs:
