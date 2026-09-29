@@ -4,9 +4,12 @@
  * - TouchableScale：按压弹性缩放（成熟 App 手感的关键）
  * - ProgressRing：SVG 环形进度（Animated 插值）
  * - Card / Badge / SectionTitle：纸墨视觉原子
+ * - ScreenHeader：安全区顶栏（避开状态栏/刘海——上架级适配）
+ * - Skeleton：骨架屏（内容加载态）
  */
 import React, { useEffect, useRef, memo } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import { C, R, SHADOW } from "../theme";
 
@@ -202,6 +205,51 @@ export function EmptyState({ glyph = "空", text }) {
   );
 }
 
+/**
+ * 安全区顶栏（overlay 屏统一）：自动避开状态栏/刘海；标题 + 左侧可选返回 + 右侧动作。
+ * 替代各屏手写 paddingTop——状态栏重叠问题的统一解。
+ */
+export function ScreenHeader({ title, onClose, closeLabel = "完成", right }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[st.header, { paddingTop: insets.top + 10 }]}>
+      <Text style={st.headerTitle} numberOfLines={1}>{title}</Text>
+      {right ?? (onClose ? (
+        <Text onPress={onClose} style={st.headerAction}>{closeLabel}</Text>
+      ) : null)}
+    </View>
+  );
+}
+
+/** 骨架屏（加载态）：脉冲呼吸的占位块。 */
+export function Skeleton({ width = "100%", height = 16, radius = 8, style }) {
+  const op = useRef(new Animated.Value(0.45)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(op, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(op, { toValue: 0.45, duration: 700, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [op]);
+  return (
+    <Animated.View
+      style={[{ width, height, borderRadius: radius, backgroundColor: C.bgDeep, opacity: op }, style]}
+    />
+  );
+}
+
+/** 列表骨架（整卡占位）。 */
+export function CardSkeleton({ lines = 3 }) {
+  return (
+    <Card style={{ gap: 10 }}>
+      {Array.from({ length: lines }).map((_, i) => (
+        <Skeleton key={i} width={i === lines - 1 ? "60%" : "100%"} height={14} />
+      ))}
+    </Card>
+  );
+}
+
 const st = StyleSheet.create({
   card: {
     backgroundColor: C.bgCard,
@@ -240,4 +288,10 @@ const st = StyleSheet.create({
     backgroundColor: C.bg, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl,
     padding: 20, paddingBottom: 40, maxHeight: "78%", ...SHADOW.float,
   },
+  header: {
+    flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12,
+    backgroundColor: C.bgCard, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.hairline,
+  },
+  headerTitle: { fontSize: 17, fontWeight: "800", color: C.ink, letterSpacing: 0.3, flex: 1 },
+  headerAction: { color: C.primary, fontSize: 14, fontWeight: "600", padding: 6 },
 });

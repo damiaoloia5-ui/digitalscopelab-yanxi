@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useRef } from "react";
 import { Animated, Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { C, SHADOW } from "../theme";
 
@@ -20,6 +21,7 @@ const TABS = [
 export function TabBar({ active, onChange, badges = {} }) {
   const idx = TABS.findIndex((t) => t.key === active);
   const slide = useRef(new Animated.Value(idx)).current;
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     Animated.spring(slide, { toValue: idx, friction: 8, tension: 44, useNativeDriver: true }).start();
   }, [idx, slide]);
@@ -27,7 +29,7 @@ export function TabBar({ active, onChange, badges = {} }) {
   const tabW = (width - 32) / TABS.length;
 
   return (
-    <View style={st.wrap}>
+    <View style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={st.bar}>
         {/* 活跃胶囊背景（滑动） */}
         <Animated.View

@@ -38,7 +38,7 @@ export function LoginScreen({ onDone }) {
   };
 
   return (
-    <View style={{ gap: 18, paddingTop: 36 }}>
+    <View style={{ gap: 18, paddingTop: 12 }}>
       <FadeIn delay={0}>
         <LinearGradient colors={C.gradHero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.brandHero}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

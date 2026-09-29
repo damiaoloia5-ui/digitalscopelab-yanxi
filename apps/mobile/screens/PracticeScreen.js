@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { http, getBase } from "../api";
 import { C, R, SHADOW } from "../theme";
@@ -178,11 +179,12 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
 
   const total = session?.questions?.length ?? 0;
   const answeredCount = (session?.questions ?? []).filter((x) => x.status === "ANSWERED").length;
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={st.root}>
-      {/* 顶栏 */}
-      <View style={st.topbar}>
+      {/* 顶栏（安全区） */}
+      <View style={[st.topbar, { paddingTop: insets.top + 8 }]}>
         <TouchableScale onPress={() => Alert.alert("离开确认", "作答已自动保存，随时可从「最近训练」继续。", [
           { text: "继续做题", style: "cancel" },
           { text: "离开", onPress: onClose },
@@ -420,8 +422,8 @@ function collectFallbackIds(snapshot) {
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   topbar: {
-    flexDirection: "row", alignItems: "center", paddingTop: 54, paddingHorizontal: 16, paddingBottom: 10,
-    backgroundColor: C.bgCard, borderBottomWidth: 1, borderBottomColor: C.line,
+    flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 10,
+    backgroundColor: C.bgCard, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.hairline,
   },
   cardBtn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: R.pill, backgroundColor: C.primarySoft },
   option: {

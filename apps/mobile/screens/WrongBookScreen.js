@@ -7,7 +7,7 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
+import { Badge, Card, CardSkeleton, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
 const ERROR_TYPES = ["概念错误", "计算错误", "审题错误", "记忆错误", "方法错误", "步骤遗漏", "粗心", "时间不足"];
 
@@ -96,7 +96,7 @@ export function WrongBookScreen({ onStartSession }) {
       <FadeIn delay={130}>
         <SectionTitle title="错题档案" action={<Text style={{ fontSize: 12, color: C.inkFaint }}>{rows?.length ?? 0} 条</Text>} />
         {rows === null ? (
-          <Card><Text style={{ color: C.inkSoft, textAlign: "center", padding: 12 }}>加载中…</Text></Card>
+          <CardSkeleton lines={4} />
         ) : rows.length === 0 ? (
           <Card deep><EmptyState glyph="赞" text="暂无错题记录——保持全对也不错" /></Card>
         ) : (

@@ -1,11 +1,13 @@
 /**
- * 研析 YanXi · Android v3（纸墨设计系统 + 动效体系 + Web 全功能对齐）
+ * 研析 YanXi · Android v4（纸墨设计系统 + 动效体系 + Web 全功能对齐 + 安全区适配）
  * Tab：首页 / 训练 / 错题 / 数据 / 我的；overlay 路由栈：做题 / 结果 / 专项 / 随机 / 法律。
  * 在线模式（离线同步 P13）。公式 KaTeX WebView 渲染（保真红线）。
+ * v4：SafeAreaProvider 贯穿——内容避开状态栏/刘海与底部手势条（上架级适配）。
  */
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { http, getToken, setToken, getBase } from "./api";
 import { C } from "./theme";
 import { Screen } from "./components/nav";
@@ -23,6 +25,14 @@ import { RandomScreen } from "./screens/RandomScreen";
 import { LegalScreen } from "./screens/LegalScreen";
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppShell />
+    </SafeAreaProvider>
+  );
+}
+
+function AppShell() {
   const [tab, setTab] = useState("home");
   const [token, setTok] = useState(null);
   const [dueCount, setDueCount] = useState(0);
@@ -108,14 +118,25 @@ export default function App() {
   }
 
   // ---- Tab 壳 ----
+  return <TabShell {...{ tab, setTab, token, dueCount, refreshKey, openRoute, closeRoute, startSession, setRoute, setTok, bumpRefresh }} />;
+}
+
+function TabShell({ tab, setTab, token, dueCount, refreshKey, openRoute, startSession, setRoute, setTok, bumpRefresh }) {
+  const insets = useSafeAreaInsets();
   return (
     <View style={s.root}>
       <StatusBar style="dark" />
-      <ScrollView style={s.body} contentContainerStyle={{ padding: 16, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={s.body}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: insets.top + 12,
+          paddingBottom: 132,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
         {!token ? (
-          <LoginScreen
-            onDone={(t) => { setTok(t); setTab("home"); }}
-          />
+          <LoginScreen onDone={(t) => { setTok(t); setTab("home"); }} />
         ) : (
           <Screen key={tab}>
             {tab === "home" ? (

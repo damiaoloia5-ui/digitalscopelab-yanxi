@@ -7,7 +7,7 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C } from "../theme";
-import { Badge, Card, EmptyState, FadeIn, PrimaryButton, ProgressRing, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Card, CardSkeleton, EmptyState, FadeIn, PrimaryButton, ProgressRing, SectionTitle, TouchableScale } from "../components/ui";
 
 export function StatsScreen({ onStartSession }) {
   const [ov, setOv] = useState(null);
@@ -29,9 +29,11 @@ export function StatsScreen({ onStartSession }) {
 
   if (!ov) {
     return (
-      <Card deep style={{ alignItems: "center", padding: 32, gap: 8, marginTop: 20 }}>
-        <Text style={{ fontSize: 13, color: C.inkSoft }}>加载中或未登录</Text>
-      </Card>
+      <View style={{ gap: 14, marginTop: 4 }}>
+        <CardSkeleton lines={2} />
+        <CardSkeleton lines={3} />
+        <CardSkeleton lines={3} />
+      </View>
     );
   }
   const acc = Math.round((ov.accuracy ?? 0) * 100);

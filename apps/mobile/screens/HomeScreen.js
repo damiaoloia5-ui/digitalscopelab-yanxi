@@ -8,7 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R, SHADOW, STAGGER } from "../theme";
-import { Badge, Card, FadeIn, PrimaryButton, ProgressRing, SectionTitle, Segmented, TouchableScale } from "../components/ui";
+import { Badge, Card, CardSkeleton, FadeIn, PrimaryButton, ProgressRing, SectionTitle, Segmented, TouchableScale } from "../components/ui";
 
 const MODE_LABEL = { SPECIAL: "专项", CUSTOM: "自定义", RANDOM: "随机", REVIEW: "复习", WEAKNESS: "薄弱", MOCK: "模考", PAPER: "原卷" };
 const STATUS_LABEL = { CREATED: { label: "未开始", tone: "neutral" }, RUNNING: { label: "进行中", tone: "primary" }, PAUSED: { label: "已暂停", tone: "warning" }, SUBMITTED: { label: "已交卷", tone: "success" } };
@@ -50,14 +50,18 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
   const acc = data ? Math.round((data.accuracy ?? 0) * 100) : 0;
   const hour = new Date().getHours();
   const greet = hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
+  const now = new Date();
+  const dateLine = `${now.getMonth() + 1}月${now.getDate()}日 ${["周日","周一","周二","周三","周四","周五","周六"][now.getDay()]}`;
   return (
     <View style={{ gap: 16 }}>
       <FadeIn delay={0}>
         <LinearGradient colors={C.gradHero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.hero}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "rgba(255,253,248,0.85)", fontSize: 13 }}>{greet}，继续加油</Text>
-              <Text style={{ color: "#FFFDF8", fontSize: 22, fontWeight: "800", marginTop: 2 }}>
+              <Text style={{ color: "rgba(255,253,248,0.78)", fontSize: 12, letterSpacing: 0.4 }}>
+                {dateLine} · {greet}
+              </Text>
+              <Text style={{ color: "#FFFDF8", fontSize: 23, fontWeight: "800", marginTop: 3, letterSpacing: 0.3 }}>
                 {me?.nickname ?? "研析学员"}
               </Text>
             </View>
@@ -98,6 +102,7 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
 
       <FadeIn delay={STAGGER * 2}>
         <SectionTitle title="快速开始" />
+        {!data ? <CardSkeleton lines={3} /> : (
         <Card style={{ gap: 12 }}>
           <Segmented
             options={[{ value: "SPECIAL", label: "专项训练" }, { value: "CUSTOM", label: "自定义训练" }]}
@@ -112,10 +117,12 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
           <PrimaryButton title={busy ? "创建中…" : "开始训练"} onPress={startTraining} disabled={busy || !schemeId} />
           <Text style={{ fontSize: 11, color: C.inkFaint, textAlign: "center" }}>只练所选科目的已发布真题——数一/数二/数三/408 互不混卷</Text>
         </Card>
+        )}
       </FadeIn>
 
       <FadeIn delay={STAGGER * 3}>
         <SectionTitle title="学习概览" />
+        {!data ? <CardSkeleton lines={3} /> : (
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
           <ProgressRing size={88} stroke={9} ratio={acc / 100} label={`${acc}%`} sub="正确率" color="#FFFDF8" track="rgba(255,253,248,0)" />
           <View style={{ flex: 1, gap: 8 }}>
@@ -124,12 +131,13 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
             <Meter label="累计学习" value={data?.totalStudyMs ? Math.round(data.totalStudyMs / 60000) : 0} max={Math.max(data?.totalStudyMs ? Math.round(data.totalStudyMs / 60000) : 1, 120)} tone="success" unit="分" />
           </View>
         </Card>
+        )}
       </FadeIn>
 
       <FadeIn delay={STAGGER * 4}>
         <SectionTitle title="最近训练" action={<Text style={{ fontSize: 12, color: C.inkFaint }}>最近 10 次</Text>} />
         {sessions === null ? (
-          <Card><Text style={{ color: C.inkSoft, textAlign: "center", padding: 10 }}>加载中…</Text></Card>
+          <CardSkeleton lines={4} />
         ) : sessions.length === 0 ? (
           <Card deep style={{ alignItems: "center", padding: 24, gap: 6 }}>
             <Text style={{ fontSize: 26, color: C.inkFaint, fontFamily: "serif" }}>练</Text>

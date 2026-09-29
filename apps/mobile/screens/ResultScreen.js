@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { http } from "../api";
 import { C, R, SHADOW } from "../theme";
 import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
@@ -184,12 +185,14 @@ function MiniStat({ label, value }) {
   );
 }
 
-export function TopBack({ onClose, title }) {
+export function TopBack({ onClose, title, right }) {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={st.topbar}>
-      <Text style={{ fontSize: 16, fontWeight: "800", color: C.ink }}>{title}</Text>
-      <View style={{ flex: 1 }} />
-      <Text onPress={onClose} style={{ color: C.primary, fontSize: 14, fontWeight: "600", padding: 6 }}>完成</Text>
+    <View style={[st.topbar, { paddingTop: insets.top + 10 }]}>
+      <Text style={{ fontSize: 17, fontWeight: "800", color: C.ink, letterSpacing: 0.3, flex: 1 }} numberOfLines={1}>{title}</Text>
+      {right ?? (
+        <Text onPress={onClose} style={{ color: C.primary, fontSize: 14, fontWeight: "600", padding: 6 }}>完成</Text>
+      )}
     </View>
   );
 }
@@ -197,8 +200,8 @@ export function TopBack({ onClose, title }) {
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   topbar: {
-    flexDirection: "row", alignItems: "center", paddingTop: 54, paddingHorizontal: 16, paddingBottom: 10,
-    backgroundColor: C.bgCard, borderBottomWidth: 1, borderBottomColor: C.line,
+    flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12,
+    backgroundColor: C.bgCard, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.hairline,
   },
   selfBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: R.pill, backgroundColor: C.primarySoft },
   selfBox: { backgroundColor: C.bgDeep, borderRadius: R.md, padding: 12, gap: 4 },
