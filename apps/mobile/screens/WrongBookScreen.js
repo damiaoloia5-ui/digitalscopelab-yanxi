@@ -128,12 +128,8 @@ export function WrongBookScreen({ onStartSession }) {
                     <Text style={{ fontSize: 11, color: C.inkSoft, flex: 1 }} numberOfLines={1}>
                       {normTypes(e.error_types).length ? normTypes(e.error_types).join("、") : e.status === "MASTERED" ? "已掌握" : e.next_review_at ? `下次复习 ${new Date(e.next_review_at).toLocaleDateString()}` : "等待复习安排"}
                     </Text>
-                    <TouchableScale onPress={() => startReview([e.question_id])} style={st.miniBtn}>
-                      <Text style={{ color: C.primary, fontSize: 12, fontWeight: "700" }}>重练</Text>
-                    </TouchableScale>
-                    <TouchableScale onPress={() => { setAnnotating(e.question_id); setPicked(normTypes(e.error_types)); }} style={[st.miniBtn, { backgroundColor: C.bgDeep }]}>
-                      <Text style={{ color: C.inkSoft, fontSize: 12, fontWeight: "700" }}>标错因</Text>
-                    </TouchableScale>
+                    <Button title="重练" variant="soft" size="sm" onPress={() => startReview([e.question_id])} />
+                    <Button title="标错因" variant="ghost" size="sm" onPress={() => { setAnnotating(e.question_id); setPicked(normTypes(e.error_types)); }} />
                   </View>
                 </Card>
               </FadeIn>

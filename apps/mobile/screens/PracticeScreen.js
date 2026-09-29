@@ -199,11 +199,7 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
             {saveState === "saving" ? "保存中…" : saveState === "saved" ? "✓ 已保存" : `已答 ${answeredCount}/${total}`}
           </Text>
         </View>
-        <TouchableScale onPress={() => setCardOpen(true)}>
-          <View style={st.cardBtn}>
-            <Text style={{ color: C.primary, fontSize: 11, fontWeight: "700" }}>答题卡</Text>
-          </View>
-        </TouchableScale>
+        <Button title="答题卡" variant="soft" size="sm" onPress={() => setCardOpen(true)} />
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>

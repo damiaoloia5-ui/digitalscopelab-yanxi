@@ -73,6 +73,9 @@ public class SecurityConfig {
                         // 头像公开只读（展示资产；uuid v4 不可枚举，AvatarController 校验格式）
                         .requestMatchers(HttpMethod.GET, "/api/v1/avatar/*")
                         .permitAll()
+                        // 内置默认头像公开只读（注册随机分配；内容不变长缓存）
+                        .requestMatchers(HttpMethod.GET, "/api/v1/avatar-default/*")
+                        .permitAll()
                         // 内容图公开只读（题目 image 块：公式保真截图等，键服务端生成）
                         .requestMatchers(HttpMethod.GET, "/api/v1/content-images/**")
                         .permitAll()

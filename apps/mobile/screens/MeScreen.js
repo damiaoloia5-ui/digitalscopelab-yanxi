@@ -10,7 +10,7 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { http, getToken, setToken, getBase } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
 export function MeScreen({ onLogout, onOpenLegal }) {
   const [me, setMe] = useState(null);
@@ -162,11 +162,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
               <Badge text={ROLE_LABEL[me?.role] ?? "普通用户"} tone="primary" />
             </View>
           </View>
-          <TouchableScale onPress={() => { setNick(me?.nickname ?? ""); setSheet("nick"); }}>
-            <View style={st.editBtn}>
-              <Text style={{ color: C.primary, fontSize: 12.5, fontWeight: "700" }}>编辑资料</Text>
-            </View>
-          </TouchableScale>
+          <Button title="编辑资料" variant="ghost" size="sm" onPress={() => { setNick(me?.nickname ?? ""); setSheet("nick"); }} />
         </Card>
       </FadeIn>
 

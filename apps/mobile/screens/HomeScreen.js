@@ -73,19 +73,18 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
               </View>
             )}
           </View>
-          <View style={st.heroStats}>
-            <View style={st.heroStat}>
+          {/* 学习数据一栏：白卡叠渐变（数字深色高对比，一眼可读——不再是"看不懂的蓝块"） */}
+          <View style={st.heroStatStrip}>
+            <View style={st.heroStatCard}>
               <Text style={st.heroNum}>{data?.totalQuestions ?? "—"}</Text>
               <Text style={st.heroCap}>累计做题</Text>
             </View>
-            <View style={{ width: 1, backgroundColor: "rgba(255,253,248,0.25)" }} />
-            <View style={st.heroStat}>
+            <View style={st.heroStatCard}>
               <Text style={st.heroNum}>{acc}%</Text>
               <Text style={st.heroCap}>正确率</Text>
             </View>
-            <View style={{ width: 1, backgroundColor: "rgba(255,253,248,0.25)" }} />
-            <View style={st.heroStat}>
-              <Text style={st.heroNum}>{data?.todayReviewCount ?? "—"}</Text>
+            <View style={[st.heroStatCard, { backgroundColor: "#F7E8E2" }]}>
+              <Text style={[st.heroNum, { color: C.seal }]}>{data?.todayReviewCount ?? "—"}</Text>
               <Text style={st.heroCap}>今日待复习</Text>
             </View>
           </View>
@@ -204,10 +203,10 @@ function Meter({ label, value, max, tone, unit = "" }) {
 const st = StyleSheet.create({
   hero: { borderRadius: R.xl, padding: 20, gap: 16, ...SHADOW.float },
   heroAvatar: { width: 52, height: 52, borderRadius: 26 },
-  heroStats: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255,253,248,0.14)", borderRadius: R.lg, paddingVertical: 12 },
-  heroStat: { flex: 1, alignItems: "center", gap: 2 },
-  heroNum: { color: "#FFFDF8", fontSize: 21, fontWeight: "800" },
-  heroCap: { color: "rgba(255,253,248,0.75)", fontSize: 11 },
+  heroStatStrip: { flexDirection: "row", gap: 8, marginTop: 14 },
+  heroStatCard: { flex: 1, alignItems: "center", gap: 2, backgroundColor: "#FFFEFB", borderRadius: 14, paddingVertical: 10 },
+  heroNum: { color: C.ink, fontSize: 19, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  heroCap: { color: C.inkSoft, fontSize: 10.5 },
   todoCard: { borderRadius: R.lg, padding: 14, flex: 1, borderWidth: 1, borderColor: "rgba(62,68,110,0.05)", backgroundColor: C.primarySoft },
   schemeChip: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: R.pill, backgroundColor: C.bgDeep, marginRight: 8, marginBottom: 8 },
   schemeChipOn: { backgroundColor: C.primarySoft, borderWidth: 1, borderColor: "rgba(58,88,197,0.35)" },

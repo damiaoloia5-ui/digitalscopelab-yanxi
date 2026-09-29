@@ -70,6 +70,8 @@ public class AuthService {
         user.setRole("USER");
         user.setStatus("ACTIVE");
         user.setRegisteredAt(LocalDateTime.now());
+        // 默认头像：随机分配一枚内置几何头像（上传自定义后覆盖）
+        user.setAvatarObjectKey(com.yanxi.user.internal.web.AvatarDefaultsController.randomKey());
         userMapper.insert(user);
         return issueTokens(user);
     }
@@ -147,6 +149,10 @@ public class AuthService {
     public String avatarUrlOf(String uuid, String objectKey) {
         if (objectKey == null || objectKey.isBlank()) {
             return null;
+        }
+        // 内置默认头像（builtin/NN.png → 公开静态端点，内容不变无需 v 参数）
+        if (objectKey.startsWith("builtin/")) {
+            return com.yanxi.user.internal.web.AvatarDefaultsController.urlOf(objectKey);
         }
         String hash8 = objectKey.substring(objectKey.lastIndexOf('/') + 1, objectKey.lastIndexOf('.'));
         return "/api/v1/avatar/" + uuid + "?v=" + hash8.substring(0, Math.min(8, hash8.length()));
