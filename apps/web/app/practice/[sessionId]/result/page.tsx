@@ -32,7 +32,13 @@ const RESULT_BADGE: Record<string, { label: string; cls: string }> = {
   WRONG: { label: '错误', cls: 'is-danger' },
   UNGRADED: { label: '待批改', cls: 'is-warning' },
   PARTIAL: { label: '半对', cls: 'is-warning' },
-};
+  NEEDS_RUBRIC: { label: '待自评', cls: 'is-warning' },
+  PENDING_MANUAL: { label: '待自评', cls: 'is-warning' },
+  PENDING_REVIEW: { label: '待自评', cls: 'is-warning' },
+}
+
+/** 可对照自评的状态：未批 + P9 主观批改的"待人工"态。 */
+const SELFABLE = new Set(['UNGRADED', 'PARTIAL', 'NEEDS_RUBRIC', 'PENDING_MANUAL', 'PENDING_REVIEW']);
 
 export default function ResultPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const [result, setResult] = useState<ResultView | null>(null);
@@ -184,7 +190,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
               <tbody>
                 {result.items.map((it, i) => {
                   const badge = RESULT_BADGE[it.result] ?? { label: it.result, cls: '' };
-                  const selfable = it.result === 'UNGRADED' || it.result === 'PARTIAL';
+                  const selfable = SELFABLE.has(it.result)
                   return (
                     <tr key={it.instanceId}>
                       <td>第 {i + 1} 题</td>

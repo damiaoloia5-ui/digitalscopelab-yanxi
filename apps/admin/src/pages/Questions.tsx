@@ -91,6 +91,20 @@ export function QuestionsPage() {
   const [importText, setImportText] = useState('');
   const [importResult, setImportResult] = useState<Awaited<ReturnType<typeof api.batchImportQuestions>> | null>(null);
   const [importError, setImportError] = useState('');
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkResult, setBulkResult] = useState<Awaited<ReturnType<typeof api.bulkVerifyPublish>> | null>(null);
+
+  const bulkPublishMutation = useMutation({
+    mutationFn: (ids: number[]) => api.bulkVerifyPublish(ids),
+    onSuccess: (rows) => {
+      const ok = rows.filter((r) => r.ok).length;
+      const fail = rows.length - ok;
+      setBulkResult(rows);
+      message.success(`批量核验+发布完成：成功 ${ok} / 未过门禁 ${fail}（失败明细见弹窗）`);
+      queryClient.invalidateQueries({ queryKey: ['questions'] });
+    },
+    onError: (e: Error) => message.error(`批量发布失败：${e.message}`),
+  });
 
   const listQuery = useQuery({
     queryKey: ['questions'],
@@ -259,12 +273,55 @@ export function QuestionsPage() {
         >
           批量导入（JSON）
         </Button>
+        <Button
+          danger
+          disabled={selectedIds.length === 0 || bulkPublishMutation.isPending}
+          loading={bulkPublishMutation.isPending}
+          onClick={() => bulkPublishMutation.mutate(selectedIds)}
+        >
+          核验并发布选中 {selectedIds.length > 0 ? `(${selectedIds.length})` : ''} 题
+        </Button>
       </Space>
+      <Modal
+        open={!!bulkResult}
+        title="批量发布结果（逐题走全量发布门禁）"
+        footer={null}
+        onCancel={() => setBulkResult(null)}
+        width={720}
+      >
+        {bulkResult && (
+          <>
+            <Alert
+              type={bulkResult.every((r) => r.ok) ? 'success' : 'warning'}
+              message={`成功 ${bulkResult.filter((r) => r.ok).length} / ${bulkResult.length}`}
+              description="未过门禁的题保持 DRAFT：按错误码补数据（答案缺失→编辑补答案；来源缺失→补溯源）后重试。"
+            />
+            <Table
+              size="small"
+              rowKey="questionId"
+              dataSource={bulkResult}
+              pagination={false}
+              scroll={{ y: 360 }}
+              columns={[
+                { title: '题目', dataIndex: 'questionId', width: 150 },
+                {
+                  title: '结果',
+                  dataIndex: 'ok',
+                  width: 90,
+                  render: (ok: boolean) => (ok ? <Tag color="green">已发布</Tag> : <Tag color="orange">未过门禁</Tag>),
+                },
+                { title: '原因', dataIndex: 'error', ellipsis: true },
+              ]}
+            />
+          </>
+        )}
+      </Modal>
       <Table<QuestionSummary>
         rowKey="id"
         size="small"
         loading={listQuery.isLoading}
         dataSource={listQuery.data?.records ?? []}
+        rowSelection={{ selectedRowKeys: selectedIds, onChange: (keys) => setSelectedIds(keys as number[]) }}
         columns={[
           { title: 'ID', dataIndex: 'id', width: 130 },
           {

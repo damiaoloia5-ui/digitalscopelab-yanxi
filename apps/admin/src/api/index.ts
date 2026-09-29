@@ -161,6 +161,12 @@ export const api = {
       failed: number;
       results: { index: number; ok: boolean; questionId?: number; error?: string }[];
     }>('/api/v1/admin/questions/batch', { items }),
+  /** 批量人工核验+发布（逐题走全量发布门禁：先 HUMAN_VERIFIED 再 publish；单题失败不回滚整批）。 */
+  bulkVerifyPublish: (questionIds: number[]) =>
+    http.post<{ questionId: number; ok: boolean; publishStatus?: string; error?: string }[]>(
+      '/api/v1/admin/review/bulk-verify-publish',
+      { questionIds },
+    ),
   /** 自动采集：搜索真题候选（exam=MATH_1/2/3/CS_408）。 */
   acquisitionSearch: (params: { exam: string; year: number; extra?: string }) =>
     http.post<{ query: string; candidates: unknown[] }>('/api/v1/admin/acquisition/search', params),

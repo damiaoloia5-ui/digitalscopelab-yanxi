@@ -128,7 +128,9 @@ public class QualityGateService {
             } else {
                 findings.add(new GateFinding(GATE_ANSWER_MISSING, "答案缺失"));
             }
-        } else if (answer == null || firstAnswerKey(answer) == null) {
+        } else if (!hasAnswerContent(answer)) {
+            // 无选项题（填空/解答/综合）：按题型 answer_schema 各自的合法形状判定——
+            // 填空 {blanks:[{standard}]} / 解答 {reference|steps|rubric} / 旧式 {answer:"x"}
             findings.add(new GateFinding(GATE_ANSWER_MISSING, "答案缺失"));
         }
         // 公式：KaTeX 失败或未确认的高风险候选挂在本题上
@@ -186,6 +188,39 @@ public class QualityGateService {
             return answer.get("key").asText();
         }
         return null;
+    }
+
+    /**
+     * 无选项题的答案内容判定（填空/解答/综合各自的合法 schema 形状）：
+     * 填空 blanks[].standard；解答 reference/steps/rubric；旧式 answer 字符串。
+     */
+    private static boolean hasAnswerContent(JsonNode answer) {
+        if (answer == null || answer.isNull() || !answer.isObject() || answer.isEmpty()) {
+            return false;
+        }
+        if (firstAnswerKey(answer) != null) {
+            return true;
+        }
+        if (answer.has("blanks") && answer.get("blanks").isArray()) {
+            for (JsonNode b : answer.get("blanks")) {
+                if (b.hasNonNull("standard") && !b.get("standard").asText().isBlank()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (answer.hasNonNull("answer") && !answer.get("answer").asText().isBlank()) {
+            return true;
+        }
+        for (String k : new String[] {"reference", "steps", "rubric", "explanation"}) {
+            if (answer.hasNonNull(k)) {
+                JsonNode v = answer.get(k);
+                if (v.isTextual() ? !v.asText().isBlank() : (v.isArray() ? !v.isEmpty() : true)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static int countBlocks(JsonNode content, String type) {

@@ -175,6 +175,19 @@ public class AdminIngestController {
         return Result.ok(reviewService.publish(operator(auth), id));
     }
 
+    public record BulkPublishRequest(
+            @jakarta.validation.constraints.NotEmpty List<Long> questionIds) {}
+
+    /** 批量人工核验+发布（管理台放量工具）：逐题走全量门禁，单题失败不回滚整批。 */
+    @PostMapping("/review/bulk-verify-publish")
+    public Result<List<Map<String, Object>>> bulkVerifyPublish(
+            Authentication auth, @Valid @RequestBody BulkPublishRequest req) {
+        if (req.questionIds().size() > 200) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "单批最多 200 题");
+        }
+        return Result.ok(reviewService.bulkVerifyAndPublish(operator(auth), req.questionIds()));
+    }
+
     // ---------- Audit ----------
 
     @GetMapping("/audit-logs")

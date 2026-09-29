@@ -250,6 +250,33 @@ public class ReviewService {
         return out;
     }
 
+    /**
+     * 批量人工核验+发布（管理台放量工具，16.1）：逐题独立事务——先 HUMAN_VERIFIED（明确人工
+     * 操作留审计），再走 publish 门禁；单题失败不回滚整批，逐条返回 {questionId, ok, error}。
+     * 门禁仍然逐题全量评估（来源可发布/内容完整/公式确认一项不少）——本方法只是把
+     * "逐个点 41 次按钮"收敛为一次批量操作，不绕任何门禁。
+     */
+    public List<Map<String, Object>> bulkVerifyAndPublish(Long operatorId, List<Long> questionIds) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Long qid : questionIds) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("questionId", qid);
+            try {
+                questionApi.setVerificationStatus(qid, "HUMAN_VERIFIED");
+                publish(operatorId, qid);
+                row.put("ok", true);
+                row.put("publishStatus", "PUBLISHED");
+            } catch (Exception e) {
+                row.put("ok", false);
+                row.put(
+                        "error",
+                        e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+            }
+            results.add(row);
+        }
+        return results;
+    }
+
     /** 公式候选裁决：确认 LaTeX 或降级为原图块（红线：不猜）。 */
     @Transactional
     public Map<String, Object> resolveFormula(Long operatorId, Long formulaId, String decision, String latex) {

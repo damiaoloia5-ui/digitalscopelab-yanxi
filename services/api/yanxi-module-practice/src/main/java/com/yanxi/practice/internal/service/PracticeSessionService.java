@@ -681,8 +681,12 @@ public class PracticeSessionService {
         if (attempt == null) {
             throw new ApiException(ErrorCode.NOT_FOUND, "该题没有交卷作答记录");
         }
-        if (!"UNGRADED".equals(String.valueOf(attempt.getResult()))
-                && !"PENDING_REVIEW".equals(String.valueOf(attempt.getResult()))) {
+        // 可自评状态：UNGRADED（未批）+ P9 主观批改的"待人工"态（NEEDS_RUBRIC/PENDING_MANUAL/PENDING_REVIEW）
+        String current = String.valueOf(attempt.getResult());
+        if (!"UNGRADED".equals(current)
+                && !"PENDING_REVIEW".equals(current)
+                && !"PENDING_MANUAL".equals(current)
+                && !"NEEDS_RUBRIC".equals(current)) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "该题已有评分结果，无需自评");
         }
         BigDecimal max = attempt.getMaxScore() == null ? BigDecimal.ONE : attempt.getMaxScore();

@@ -14,7 +14,13 @@ const RESULT_BADGE = {
   WRONG: { label: "错误", tone: "danger" },
   UNGRADED: { label: "待批改", tone: "warning" },
   PARTIAL: { label: "半对", tone: "warning" },
+  NEEDS_RUBRIC: { label: "待自评", tone: "warning" },
+  PENDING_MANUAL: { label: "待自评", tone: "warning" },
+  PENDING_REVIEW: { label: "待自评", tone: "warning" },
 };
+
+// 可对照自评的状态：未批 + P9 主观批改的"待人工"态
+const SELFABLE = new Set(["UNGRADED", "PARTIAL", "NEEDS_RUBRIC", "PENDING_MANUAL", "PENDING_REVIEW"]);
 
 function ansText(v) {
   if (v == null) return "（未作答）";
@@ -111,7 +117,7 @@ export function ResultScreen({ sessionId, onClose, onGoWrongbook }) {
             <Card style={{ gap: 6 }}>
               {result.items.map((it, i) => {
                 const b = RESULT_BADGE[it.result] ?? { label: it.result, tone: "neutral" };
-                const selfable = it.result === "UNGRADED" || it.result === "PARTIAL";
+                const selfable = SELFABLE.has(it.result);
                 return (
                   <View key={it.instanceId} style={{ gap: 6, paddingVertical: 7, borderBottomWidth: i < result.items.length - 1 ? 1 : 0, borderBottomColor: C.line }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

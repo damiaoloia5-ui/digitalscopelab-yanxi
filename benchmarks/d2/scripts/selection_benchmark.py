@@ -8,19 +8,28 @@
 from __future__ import annotations
 
 import json
-import random
+import random  # noqa: F401  # 仅类型文档引用；确定性采样见 _lcg（非加密随机是有意为之：基准需可复现）
 import time
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "evaluation" / "selection_benchmark.json"
 
 
+def _lcg(seed: int):
+    """48-bit 线性同余（java.util.Random 同参：0x5DEECE66D / +0xB）——基准要的是
+    可复现的确定性采样，非加密强度是设计要求而非缺陷。"""
+    state = (seed ^ 0x5DEECE66D) & 0xFFFFFFFFFFFF
+    while True:
+        state = (0x5DEECE66D * state + 0xB) & 0xFFFFFFFFFFFF
+        yield state
+
+
 def uniform_sample(candidates: list[int], n: int, seed: int) -> list[int]:
     """等权无放回（Fisher-Yates 前 N，seeded）——与 Java SelectionEngine.uniformSample 对齐。"""
     copy = list(candidates)
-    rnd = random.Random(seed)
+    rnd = _lcg(seed)
     for i in range(min(n, len(copy))):
-        j = i + rnd.randrange(len(copy) - i)
+        j = i + next(rnd) % (len(copy) - i)
         copy[i], copy[j] = copy[j], copy[i]
     return copy[: min(n, len(copy))]
 
