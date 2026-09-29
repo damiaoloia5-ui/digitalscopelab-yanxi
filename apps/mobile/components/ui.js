@@ -143,6 +143,65 @@ export function PrimaryButton({ title, onPress, disabled, tone = "primary", styl
   );
 }
 
+/** 分段切换（登录/注册、专项/随机等二到多段）。 */
+export function Segmented({ options, value, onChange, style }) {
+  return (
+    <View style={[st.seg, style]}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <TouchableScale key={String(o.value)} onPress={() => onChange(o.value)} style={{ flex: 1 }}>
+            <View style={[st.segBtn, on && { backgroundColor: C.bgCard, ...SHADOW.card }]}>
+              <Text style={{ color: on ? C.primary : C.inkSoft, fontSize: 13, fontWeight: "700", textAlign: "center" }}>
+                {o.label}
+              </Text>
+            </View>
+          </TouchableScale>
+        );
+      })}
+    </View>
+  );
+}
+
+/** 可选胶囊（多选/单选集合）。 */
+export function Chip({ label, on, onPress, style }) {
+  return (
+    <TouchableScale onPress={onPress} disabled={!onPress} style={[st.chip, on && st.chipOn, style]}>
+      <Text style={{ color: on ? C.primary : C.inkSoft, fontSize: 12.5, fontWeight: "600" }}>{label}</Text>
+    </TouchableScale>
+  );
+}
+
+/** 底部弹层（答题卡/错因标注/选择器）。 */
+export function Sheet({ visible, onClose, title, children }) {
+  if (!visible) return null;
+  return (
+    <View style={st.sheetMask}>
+      <Pressable style={{ flex: 1 }} onPress={onClose} />
+      <FadeIn y={60} style={st.sheet}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
+          <View style={{ width: 4, height: 16, borderRadius: 2, backgroundColor: C.primary, marginRight: 8 }} />
+          <Text style={{ fontSize: 16, fontWeight: "700", color: C.ink, flex: 1 }}>{title}</Text>
+          <TouchableScale onPress={onClose} style={{ padding: 4 }}>
+            <Text style={{ color: C.inkFaint, fontSize: 18 }}>✕</Text>
+          </TouchableScale>
+        </View>
+        {children}
+      </FadeIn>
+    </View>
+  );
+}
+
+/** 空状态（字 + 说明）。 */
+export function EmptyState({ glyph = "空", text }) {
+  return (
+    <View style={{ alignItems: "center", padding: 26, gap: 6 }}>
+      <Text style={{ fontSize: 28, color: C.inkFaint, fontFamily: "serif" }}>{glyph}</Text>
+      <Text style={{ color: C.inkSoft, fontSize: 13, textAlign: "center" }}>{text}</Text>
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
   card: {
     backgroundColor: C.bgCard,
@@ -155,5 +214,30 @@ const st = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: R.pill,
     alignSelf: "flex-start",
+  },
+  seg: {
+    flexDirection: "row",
+    backgroundColor: C.bgDeep,
+    borderRadius: R.md,
+    padding: 3,
+    gap: 3,
+  },
+  segBtn: { paddingVertical: 8, borderRadius: 11, alignItems: "center" },
+  chip: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: R.pill,
+    backgroundColor: C.bgDeep,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  chipOn: { backgroundColor: C.primarySoft, borderWidth: 1, borderColor: "rgba(58,88,197,0.35)" },
+  sheetMask: {
+    position: "absolute", left: 0, right: 0, top: 0, bottom: 0,
+    backgroundColor: "rgba(27,30,40,0.45)", justifyContent: "flex-end", zIndex: 100,
+  },
+  sheet: {
+    backgroundColor: C.bg, borderTopLeftRadius: R.xl, borderTopRightRadius: R.xl,
+    padding: 20, paddingBottom: 40, maxHeight: "78%", ...SHADOW.float,
   },
 });

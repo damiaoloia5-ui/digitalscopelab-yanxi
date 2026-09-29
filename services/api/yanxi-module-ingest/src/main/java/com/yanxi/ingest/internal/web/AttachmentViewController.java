@@ -58,6 +58,9 @@ public class AttachmentViewController {
             m.put("width", r.get("width"));
             m.put("height", r.get("height"));
             m.put("sourcePage", r.get("source_page"));
+            // 移动端：预签名 URL host 为容器内网段不可达，客户端可用 storageKey 走
+            // /api/v1/content-images/** 公开流式端点（web 端不受影响，仍优先用 url）
+            m.put("storageKey", r.get("storage_key"));
             try {
                 m.put("url", storage.presignGet(String.valueOf(r.get("storage_key")), 600));
             } catch (Exception e) {
@@ -82,6 +85,7 @@ public class AttachmentViewController {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("formulaId", formulaId);
         out.put("status", rows.get(0).get("status"));
+        out.put("storageKey", rows.get(0).get("source_image_key"));
         try {
             out.put("url", storage.presignGet(String.valueOf(rows.get(0).get("source_image_key")), 600));
         } catch (Exception e) {
