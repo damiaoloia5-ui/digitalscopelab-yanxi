@@ -12,4 +12,7 @@ public interface UserMapper extends BaseMapper<SysUser> {
 
     @Select("SELECT * FROM sys_user WHERE email = #{email} LIMIT 1")
     SysUser findByEmail(@Param("email") String email);
+
+    @Select("SELECT * FROM sys_user WHERE uuid = #{uuid} LIMIT 1")
+    SysUser findByUuid(@Param("uuid") String uuid);
 }

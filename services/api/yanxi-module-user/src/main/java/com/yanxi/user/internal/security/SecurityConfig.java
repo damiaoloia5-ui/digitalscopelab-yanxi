@@ -70,6 +70,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET, "/api/v1/exams/**", "/api/v1/schemes/**", "/api/v1/question-types")
                         .permitAll()
+                        // 头像公开只读（展示资产；uuid v4 不可枚举，AvatarController 校验格式）
+                        .requestMatchers(HttpMethod.GET, "/api/v1/avatar/*")
+                        .permitAll()
                         .requestMatchers("/api/v1/admin/**")
                         .hasAnyRole("REVIEWER", "ADMIN", "SUPER_ADMIN")
                         .anyRequest()

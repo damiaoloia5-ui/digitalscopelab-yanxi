@@ -61,6 +61,18 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- 头像对象存储（个人中心，与 ingest.ObjectStorage 同版本约定） -->
+    <dependency>
+      <groupId>io.minio</groupId>
+      <artifactId>minio</artifactId>
+      <version>9.0.3</version>
+    </dependency>
+    <dependency>
+      <groupId>com.squareup.okhttp3</groupId>
+      <artifactId>okhttp</artifactId>
+      <version>4.12.0</version>
+    </dependency>
+
     <!-- 集成测试 -->
     <dependency>
       <groupId>org.testcontainers</groupId>

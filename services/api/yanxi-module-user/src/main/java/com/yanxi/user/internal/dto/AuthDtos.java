@@ -21,5 +21,13 @@ public final class AuthDtos {
 
     public record TokenPairResponse(String accessToken, String refreshToken, long expiresIn) {}
 
-    public record UserSummary(Long id, String uuid, String email, String nickname, String role, String status) {}
+    public record UserSummary(
+            Long id,
+            String uuid,
+            String email,
+            String nickname,
+            String role,
+            String status,
+            /** 头像签名 URL（短时效；未设置=null，客户端回落首字圆标）。 */
+            String avatarUrl) {}
 }

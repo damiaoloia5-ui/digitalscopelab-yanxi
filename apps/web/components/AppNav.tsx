@@ -17,11 +17,13 @@ interface Me {
   nickname?: string;
   email: string;
   role?: string;
+  avatarUrl?: string | null;
 }
 
 /**
  * 顶部导航（RP+ 视觉升级）：品牌 + 主导航 + 登录态。
- * 登录后显示当前用户（/auth/me），让多账号区分在界面上可见。
+ * 登录后显示当前用户（/auth/me，头像优先、首字回落）；监听 yx-me-changed 事件
+ * （个人中心改昵称/头像后即时刷新）。
  */
 export function AppNav() {
   const pathname = usePathname();
@@ -30,16 +32,21 @@ export function AppNav() {
   const [me, setMe] = useState<Me | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('yx_access');
-    setAuthed(Boolean(token));
-    if (!token) {
-      setMe(null);
-      return;
-    }
-    fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((b) => (b.code === 0 ? setMe(b.data) : setMe(null)))
-      .catch(() => setMe(null));
+    const refresh = () => {
+      const token = localStorage.getItem('yx_access');
+      setAuthed(Boolean(token));
+      if (!token) {
+        setMe(null);
+        return;
+      }
+      fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+        .then((r) => r.json())
+        .then((b) => (b.code === 0 ? setMe(b.data) : setMe(null)))
+        .catch(() => setMe(null));
+    };
+    refresh();
+    window.addEventListener('yx-me-changed', refresh);
+    return () => window.removeEventListener('yx-me-changed', refresh);
   }, [pathname]);
 
   function logout() {
@@ -70,13 +77,17 @@ export function AppNav() {
           {authed ? (
             <>
               {me && (
-                <span className="yx-user" title={me.email}>
+                <Link href="/profile" className="yx-user" title={me.email}>
                   <span className="yx-user-avatar" aria-hidden>
-                    {(me.nickname || me.email).slice(0, 1).toUpperCase()}
+                    {me.avatarUrl ? (
+                      <img src={me.avatarUrl} alt="" />
+                    ) : (
+                      (me.nickname || me.email).slice(0, 1).toUpperCase()
+                    )}
                   </span>
                   <span className="yx-user-name">{me.nickname || me.email.split('@')[0]}</span>
                   {me.role && me.role !== 'USER' && <span className="yx-badge is-info">{me.role}</span>}
-                </span>
+                </Link>
               )}
               <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={logout}>
                 <IconLogout size={15} />

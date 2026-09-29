@@ -299,6 +299,14 @@ p {
   border: 1px solid var(--yx-color-border);
   border-radius: 999px;
   background: var(--yx-color-bg-elevated);
+  color: var(--yx-color-text);
+  transition: border-color var(--yx-motion-base) ease, box-shadow var(--yx-motion-base) ease;
+}
+
+.yx-user:hover {
+  color: var(--yx-color-text);
+  border-color: var(--yx-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--yx-color-primary) 12%, transparent);
 }
 
 .yx-user-avatar {
@@ -311,6 +319,13 @@ p {
   color: var(--yx-color-primary);
   font-size: 13px;
   font-weight: 700;
+  overflow: hidden;
+}
+
+.yx-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .yx-user-name {
@@ -1742,4 +1757,80 @@ input[type='checkbox'] {
 
 .yx-btn-primary:disabled::after {
   display: none;
+}
+
+/* ===================== 个人中心 ===================== */
+
+.yx-profile-head {
+  display: flex;
+  gap: var(--yx-spacing-6);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.yx-avatar-lg {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--yx-color-primary-subtle);
+  color: var(--yx-color-primary);
+  font-size: 34px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  border: 2px solid var(--yx-color-border);
+  transition:
+    border-color var(--yx-motion-base) ease,
+    box-shadow var(--yx-motion-base) ease;
+}
+
+.yx-avatar-lg:hover {
+  border-color: var(--yx-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yx-color-primary) 15%, transparent);
+}
+
+.yx-avatar-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yx-avatar-mask {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 3px 0;
+  text-align: center;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity var(--yx-motion-base) ease;
+}
+
+.yx-avatar-lg:hover .yx-avatar-mask {
+  opacity: 1;
+}
+
+.yx-profile-meta {
+  flex: 1;
+  min-width: 240px;
+  display: grid;
+  gap: 14px;
+}
+
+.yx-meta-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.yx-meta-row .k {
+  width: 48px;
+  color: var(--yx-color-text-muted);
+  font-size: 13px;
 }

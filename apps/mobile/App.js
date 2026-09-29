@@ -4,8 +4,9 @@
  * 公式渲染：WebView 复用 Web KaTeX 渲染结果（RN 原生 Text 降级显示 LaTeX 源码——保真红线不丢内容）。
  */
 import { useEffect, useState } from "react";
-import { Alert, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import * as ImagePicker from "expo-image-picker";
 import { http, getToken, setToken, getBase } from "./api";
 
 const TABS = [
@@ -232,19 +233,133 @@ function Stats() {
   );
 }
 
+/** 我的（个人中心 v2）：头像（相册选择上传）/昵称/改密码 + 版本 + 退出。 */
 function Me({ onLogout }) {
   const [ver, setVer] = useState(null);
+  const [me, setMe] = useState(null);
+  const [base, setBase] = useState("");
+  const [nick, setNick] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [oldPw, setOldPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+
+  const loadMe = () => http.get("/auth/me").then((m) => { setMe(m); setNick(m.nickname); }).catch(() => setMe(null));
   useEffect(() => {
-    getBase().then((b) =>
+    loadMe();
+    getBase().then((b) => {
+      setBase(b);
       fetch(b + "/version")
         .then((r) => r.json())
         .then(setVer)
-        .catch(() => setVer(null)),
-    );
+        .catch(() => setVer(null));
+    });
   }, []);
+  // 头像是相对路径（/api/v1/avatar/...），需拼 API 基址
+  const avatarUri = me?.avatarUrl && base ? base + me.avatarUrl : null;
+
+  async function pickAvatar() {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      setMsg("未授权访问相册");
+      return;
+    }
+    const r = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.85,
+      allowsMultipleSelection: false,
+    });
+    const asset = r.assets?.[0];
+    if (r.canceled || !asset) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const name = asset.fileName || "avatar.jpg";
+      const type = name.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+      const res = await http.upload("/me/avatar", { uri: asset.uri, name, type });
+      setMe({ ...me, avatarUrl: res.avatarUrl });
+      setMsg("头像已更新");    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "上传失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveNick() {
+    setBusy(true);
+    setMsg("");
+    try {
+      const next = await http.patch("/me", { nickname: nick.trim() });
+      setMe(next);
+      setMsg("昵称已保存");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "保存失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePw() {
+    setBusy(true);
+    setMsg("");
+    try {
+      await http.put("/me/password", { oldPassword: oldPw, newPassword: newPw });
+      setMsg("密码已修改（其他设备需重新登录）");
+      setOldPw("");
+      setNewPw("");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "修改失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 14 }}>
       <Text style={s.h1}>我的</Text>
+
+      {/* 头像 + 基本信息 */}
+      <Pressable style={s.meCard} onPress={pickAvatar} disabled={busy}>
+        <View style={s.avatarWrap}>
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={s.avatar} />
+          ) : (
+            <View style={[s.avatar, s.avatarFallback]}>
+              <Text style={s.avatarLetter}>{(me?.nickname || "?").slice(0, 1).toUpperCase()}</Text>
+            </View>
+          )}
+          <Text style={s.avatarHint}>{busy ? "上传中…" : "点击换头像"}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={{ fontSize: 17, fontWeight: "700" }}>{me?.nickname ?? "…"}</Text>
+          <Text style={s.dim}>{me?.email ?? ""}</Text>
+          <Text style={s.dim}>{me?.role === "USER" ? "普通用户" : me?.role ?? ""}</Text>
+        </View>
+      </Pressable>
+
+      {/* 昵称 */}
+      <View style={{ gap: 8 }}>
+        <Text style={s.h2}>昵称</Text>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <TextInput style={[s.input, { flex: 1 }]} value={nick} onChangeText={setNick} maxLength={32} />
+          <Pressable style={[s.btn, { flex: 0 }]} onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname}>
+            <Text style={s.btnText}>保存</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* 修改密码 */}
+      <View style={{ gap: 8 }}>
+        <Text style={s.h2}>修改密码</Text>
+        <TextInput style={s.input} placeholder="原密码" value={oldPw} onChangeText={setOldPw} secureTextEntry />
+        <TextInput style={s.input} placeholder="新密码（至少 8 位）" value={newPw} onChangeText={setNewPw} secureTextEntry />
+        <Pressable style={[s.btn, { flex: 0 }]} onPress={savePw} disabled={busy || !oldPw || newPw.length < 8}>
+          <Text style={s.btnText}>修改密码</Text>
+        </Pressable>
+      </View>
+
+      {msg ? <Text style={s.dim}>{msg}</Text> : null}
+
       {ver && (
         <Text style={s.dim}>
           v{ver.version} · {String(ver.commit).slice(0, 8)} · {ver.buildTime} · {ver.environment}
@@ -294,4 +409,11 @@ const s = StyleSheet.create({
   card: { flex: 1, borderWidth: 1, borderColor: "#eee", borderRadius: 8, padding: 10, alignItems: "center" },
   cardValue: { fontSize: 20, fontWeight: "700" },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#f5f5f5" },
+  /* 个人中心 */
+  meCard: { flexDirection: "row", gap: 14, alignItems: "center", borderWidth: 1, borderColor: "#eee", borderRadius: 12, padding: 14, backgroundColor: "#fff" },
+  avatarWrap: { alignItems: "center", gap: 6 },
+  avatar: { width: 72, height: 72, borderRadius: 36 },
+  avatarFallback: { backgroundColor: "#ecf0fa", justifyContent: "center", alignItems: "center" },
+  avatarLetter: { fontSize: 26, fontWeight: "700", color: "#3a58c5" },
+  avatarHint: { fontSize: 11, color: "#999" },
 });

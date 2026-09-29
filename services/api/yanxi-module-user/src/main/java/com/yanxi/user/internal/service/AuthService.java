@@ -130,7 +130,26 @@ public class AuthService {
             throw new ApiException(ErrorCode.NOT_FOUND, "用户不存在");
         }
         return new UserSummary(
-                user.getId(), user.getUuid(), user.getEmail(), user.getNickname(), user.getRole(), user.getStatus());
+                user.getId(),
+                user.getUuid(),
+                user.getEmail(),
+                user.getNickname(),
+                user.getRole(),
+                user.getStatus(),
+                avatarUrlOf(user.getUuid(), user.getAvatarObjectKey()));
+    }
+
+    /**
+     * 头像展示路径（相对路径 /api/v1/avatar/{uuid}?v=内容散列）：
+     * 不发 MinIO 预签名 URL——其 host 是容器内网段，浏览器/手机不可达；
+     * 客户端以各自 API 基址拼接本路径，经 API 流式输出（端点公开只读）。
+     */
+    public String avatarUrlOf(String uuid, String objectKey) {
+        if (objectKey == null || objectKey.isBlank()) {
+            return null;
+        }
+        String hash8 = objectKey.substring(objectKey.lastIndexOf('/') + 1, objectKey.lastIndexOf('.'));
+        return "/api/v1/avatar/" + uuid + "?v=" + hash8.substring(0, Math.min(8, hash8.length()));
     }
 
     private TokenPairResponse issueTokens(SysUser user) {

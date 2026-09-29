@@ -49,4 +49,31 @@ export const http = {
     request<T>(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data) }),
   patch: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PATCH', body: data === undefined ? undefined : JSON.stringify(data) }),
+  put: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'PUT', body: data === undefined ? undefined : JSON.stringify(data) }),
+  /** 文件上传（multipart）：Content-Type 由浏览器按 boundary 自动设置。 */
+  upload: async <T>(path: string, file: File, field = 'file'): Promise<T> => {
+    if (typeof window === 'undefined') {
+      throw new Error('浏览器端专用客户端');
+    }
+    const fd = new FormData();
+    fd.append(field, file);
+    const headers = new Headers();
+    const token = localStorage.getItem('yx_access');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    const response = await fetch(safePath(path), { method: 'POST', headers, body: fd, cache: 'no-store' });
+    let body: ApiResult<T> | null = null;
+    try {
+      body = (await response.json()) as ApiResult<T>;
+    } catch {
+      // 非 JSON 按状态处理
+    }
+    if (!response.ok || !body || body.code !== 0) {
+      if (response.status === 401) {
+        localStorage.removeItem('yx_access');
+      }
+      throw new Error(body?.message ?? `HTTP ${response.status}`);
+    }
+    return body.data;
+  },
 };

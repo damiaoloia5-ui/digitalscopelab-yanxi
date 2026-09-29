@@ -29,6 +29,9 @@ public class SysUser {
 
     private String nickname;
 
+    /** 头像对象键（MinIO；空=未设置，客户端回落首字圆标）。 */
+    private String avatarObjectKey;
+
     private String role;
 
     private String status;
