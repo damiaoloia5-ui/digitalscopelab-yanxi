@@ -221,6 +221,7 @@ class IngestFlowIT {
                         "REAL_EXAM",
                         null,
                         ensureTypeId(),
+                        null, // schemeId（V763）
                         3,
                         null,
                         List.of(new ContentBlock.TextBlock("已知函数满足条件，则结论是")),
@@ -300,6 +301,7 @@ class IngestFlowIT {
                         "REAL_EXAM",
                         null,
                         ensureTypeId(),
+                        null, // schemeId（V763）
                         3,
                         null,
                         List.of(new ContentBlock.TextBlock("有效题干")),

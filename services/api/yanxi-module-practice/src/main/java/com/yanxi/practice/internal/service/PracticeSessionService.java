@@ -79,9 +79,24 @@ public class PracticeSessionService {
             Long paperId,
             Long questionTypeId,
             Long kpNodeId,
+            /** 科目方案（V763）：SPECIAL/CUSTOM 按卷取题——数一/二/三/408 不互串。 */
+            Long schemeId,
             Integer durationMinutes,
             Boolean shuffleOptions,
-            String clientSessionKey) {}
+            String clientSessionKey) {
+
+        /** 兼容构造（V763 前签名，schemeId=null）：既有调用方/测试不改即编译。 */
+        public CreateRequest(
+                String mode,
+                Long paperId,
+                Long questionTypeId,
+                Long kpNodeId,
+                Integer durationMinutes,
+                Boolean shuffleOptions,
+                String clientSessionKey) {
+            this(mode, paperId, questionTypeId, kpNodeId, null, durationMinutes, shuffleOptions, clientSessionKey);
+        }
+    }
 
     /**
      * 创建训练会话。模式：
@@ -125,11 +140,12 @@ public class PracticeSessionService {
             }
             config.put("paperId", req.paperId());
         } else if (PracticeSession.MODE_SPECIAL.equals(req.mode()) || PracticeSession.MODE_CUSTOM.equals(req.mode())) {
-            // 专项/自定义：按知识点/题型筛选已发布题（上限保护）
-            List<Long> ids = selectPublishedIds(req.questionTypeId(), req.kpNodeId());
+            // 专项/自定义：按科目/知识点/题型筛选已发布题（上限保护）——按卷隔离（V763）
+            List<Long> ids = selectPublishedIds(req.questionTypeId(), req.kpNodeId(), req.schemeId());
             practiceData = questionApi.getPracticeData(ids);
             config.put("questionTypeId", req.questionTypeId());
             config.put("kpNodeId", req.kpNodeId());
+            config.put("schemeId", req.schemeId());
         } else {
             throw new ApiException(ErrorCode.BAD_REQUEST, "未知训练模式：" + req.mode());
         }
@@ -173,11 +189,11 @@ public class PracticeSessionService {
         return Map.of("sessionId", session.getId(), "uuid", session.getUuid(), "questionCount", orderedIds.size());
     }
 
-    /** 按知识点/题型选已发布题（走 Question 模块红线查询）。 */
-    private List<Long> selectPublishedIds(Long questionTypeId, Long kpNodeId) {
+    /** 按科目/知识点/题型选已发布题（走 Question 模块红线查询）。 */
+    private List<Long> selectPublishedIds(Long questionTypeId, Long kpNodeId, Long schemeId) {
         // 简化实现：QuestionApi.getPracticeData 已强制 PUBLISHED+REAL_EXAM；
         // 这里取一页候选 ID（题库规模增长后升级为游标分页，18 章）
-        var page = questionApi.visiblePracticeIds(questionTypeId, kpNodeId, 100);
+        var page = questionApi.visiblePracticeIds(questionTypeId, kpNodeId, schemeId, 100);
         return page;
     }
 

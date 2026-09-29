@@ -108,6 +108,7 @@ class QuestionPaperIT {
                 "REAL_EXAM",
                 null,
                 typeId,
+                null, // schemeId（V763：科目归属，本用例不涉及）
                 3,
                 120,
                 List.of(
@@ -154,6 +155,7 @@ class QuestionPaperIT {
                 request.origin(),
                 null,
                 typeId,
+                null, // schemeId（V763）
                 4,
                 100,
                 request.stemBlocks(),
@@ -193,8 +195,9 @@ class QuestionPaperIT {
                         badKp.origin(),
                         null,
                         typeId,
-                        null,
-                        null,
+                        null, // schemeId（V763）
+                        null, // difficulty
+                        null, // expectedSeconds
                         badKp.stemBlocks(),
                         null,
                         null,
@@ -222,8 +225,9 @@ class QuestionPaperIT {
                 request.origin(),
                 null,
                 typeId,
-                null,
-                null,
+                null, // schemeId（V763）
+                null, // difficulty
+                null, // expectedSeconds
                 request.stemBlocks(),
                 null,
                 null,
@@ -299,8 +303,9 @@ class QuestionPaperIT {
                 origin,
                 variantOf,
                 typeId,
-                null,
-                null,
+                null, // schemeId（V763）
+                null, // difficulty
+                null, // expectedSeconds
                 List.of(new ContentBlock.TextBlock("夹具题干")),
                 null,
                 null,

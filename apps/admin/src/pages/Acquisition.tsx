@@ -73,6 +73,7 @@ export function AcquisitionPage() {
     queryKey: ['papers-all'],
     queryFn: () => api.listPapers({ page: 1, size: 100 }),
   });
+  const schemesQuery = useQuery({ queryKey: ['schemes-all'], queryFn: () => api.listSchemes() });
 
   const doSearch = useMutation({
     mutationFn: () => api.acquisitionSearch({ exam, year, extra: extra || undefined }),
@@ -93,9 +94,14 @@ export function AcquisitionPage() {
     mutationFn: () => {
       if (!pkg) throw new Error('尚未提取');
       const codeMap = new Map((typesQuery.data ?? []).map((t) => [t.code, t.id]));
+      // 科目打标（V763 按卷隔离）：默认取搜索时所选科目对应的方案
+      const scheme = (schemesQuery.data ?? []).find(
+        (s) => s.code === exam || (exam === 'CS_408' && s.code === 'CS_408_STD'),
+      );
       const items = pkg.questions.map((q, i) => ({
         origin: 'REAL_EXAM',
         questionTypeId: (q.questionTypeCode && codeMap.get(q.questionTypeCode)) || codeMap.get('SOLUTION'),
+        schemeId: scheme?.id ?? null,
         difficulty: 3,
         stemBlocks: q.stemBlocks,
         stemText: q.stemText,
@@ -107,10 +113,13 @@ export function AcquisitionPage() {
       if (items.some((it) => !it.questionTypeId)) {
         throw new Error('题型映射失败：请先在「题型与考法」页确认题型已建齐');
       }
+      if (!scheme) {
+        throw new Error('科目方案映射失败：未找到对应方案（考试与方案页检查）');
+      }
       return api.batchImportQuestions(items);
     },
     onSuccess: (r) => {
-      message.success(`已导入 ${r.ok}/${r.total}（全部 DRAFT）→ 请到「审核工作台」发布`);
+      message.success(`已导入 ${r.ok}/${r.total}（全部 DRAFT、已标记科目）→ 请到「审核工作台」发布`);
       setPkg(null);
     },
     onError: (e) => message.error(`导入失败：${e.message}`),
@@ -251,6 +260,16 @@ export function AcquisitionPage() {
 
             {pkg.questions.length > 0 && (
               <Card type="inner" title="③ 入库（全部 DRAFT，去审核工作台发布）" size="small">
+                <Alert
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 12 }}
+                  message={`科目标记：导入的题将归属「${
+                    (schemesQuery.data ?? []).find(
+                      (s) => s.code === exam || (exam === 'CS_408' && s.code === 'CS_408_STD'),
+                    )?.name ?? exam
+                  }」——训练生成按卷隔离（数一/数二/数三/408 不互串）`}
+                />
                 <Space wrap style={{ marginBottom: 12 }}>
                   <span>编入试卷（可选）：</span>
                   <Select

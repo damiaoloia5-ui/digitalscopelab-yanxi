@@ -70,6 +70,8 @@ export default function HomePage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [mode, setMode] = useState<'SPECIAL' | 'CUSTOM'>('SPECIAL');
+  const [schemes, setSchemes] = useState<{ id: number; name: string }[]>([]);
+  const [schemeId, setSchemeId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -82,6 +84,23 @@ export default function HomePage() {
         .get<SessionSummary[]>('/api/v1/sessions?page=1')
         .then(setSessions)
         .catch(() => setSessions([]));
+      // 科目下拉（按卷隔离 V763）：考试→方案；默认数学一
+      http
+        .get<{ id: number; name: string }[]>('/api/v1/exams')
+        .then(async (exams) => {
+          const all = await Promise.all(
+            exams.map((e) =>
+              http
+                .get<{ id: number; name: string }[]>(`/api/v1/exams/${e.id}/schemes`)
+                .catch(() => [] as { id: number; name: string }[]),
+            ),
+          );
+          const flat = all.flat();
+          setSchemes(flat);
+          const math1 = flat.find((s) => s.name.includes('数学一'));
+          setSchemeId(math1?.id ?? flat[0]?.id ?? null);
+        })
+        .catch(() => setSchemes([]));
     }
   }, [authed]);
 
@@ -207,7 +226,7 @@ export default function HomePage() {
   async function startTraining() {
     setBusy(true);
     try {
-      const created = await http.post<{ sessionId: string }>('/api/v1/sessions', { mode });
+      const created = await http.post<{ sessionId: string }>('/api/v1/sessions', { mode, schemeId });
       await http.post(`/api/v1/sessions/${created.sessionId}/start`);
       location.href = `/practice/${created.sessionId}`;
     } catch {
@@ -242,12 +261,28 @@ export default function HomePage() {
               自定义训练
             </button>
           </div>
-          <button className="yx-btn yx-btn-primary" onClick={startTraining} disabled={busy}>
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--yx-color-text-muted)' }}>
+            科目
+            <select
+              className="yx-select"
+              style={{ width: 130 }}
+              value={schemeId ?? ''}
+              onChange={(e) => setSchemeId(Number(e.target.value))}
+              aria-label="科目（按卷隔离）"
+            >
+              {schemes.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="yx-btn yx-btn-primary" onClick={startTraining} disabled={busy || !schemeId}>
             {busy ? '创建中…' : '开始训练'}
             <IconArrowRight size={15} />
           </button>
           <span style={{ fontSize: 13, color: 'var(--yx-color-text-muted)' }}>
-            按已发布题目顺序开练；更多玩法见下方入口。
+            只练所选科目的已发布真题——数一/数二/数三/408 互不混卷。
           </span>
         </section>
 

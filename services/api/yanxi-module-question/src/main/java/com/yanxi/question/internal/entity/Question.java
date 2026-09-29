@@ -39,6 +39,9 @@ public class Question {
 
     private Long questionTypeId;
 
+    /** 科目方案归属（数一/数二/数三/408；V763）。 */
+    private Long schemeId;
+
     private Integer difficulty;
 
     private String difficultySource;

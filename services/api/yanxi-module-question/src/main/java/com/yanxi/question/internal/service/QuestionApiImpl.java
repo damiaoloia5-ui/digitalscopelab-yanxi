@@ -205,12 +205,14 @@ public class QuestionApiImpl implements QuestionApi {
     }
 
     @Override
-    public List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, int limit) {
+    public List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, Long schemeId, int limit) {
         var wrapper = Wrappers.<Question>lambdaQuery()
                 .select(Question::getId)
                 .eq(Question::getOrigin, "REAL_EXAM")
                 .eq(Question::getPublishStatus, "PUBLISHED")
                 .eq(questionTypeId != null, Question::getQuestionTypeId, questionTypeId)
+                // 科目隔离（V763）：快速开始/自定义训练按卷取题——数一/二/三/408 不互串
+                .eq(schemeId != null, Question::getSchemeId, schemeId)
                 .orderByAsc(Question::getId)
                 .last("LIMIT " + Math.min(Math.max(limit, 1), 200));
         if (kpNodeId != null) {
@@ -222,9 +224,11 @@ public class QuestionApiImpl implements QuestionApi {
     @Override
     public List<Long> selectByFilter(com.yanxi.question.api.QuestionApi.PracticeFilter filter) {
         // 红线基底：REAL_EXAM + PUBLISHED + DISTINCT（同题多来源证据不重复，指令 §21）
+        // LEFT JOIN 试卷（V763）：未挂卷但直挂 scheme 的题（自动采集）不再被 INNER JOIN 丢失；
+        // 年份过滤依赖 paper（无挂卷题自然被年份条件排除——真题应挂卷，审核台补）。
         StringBuilder sql = new StringBuilder("SELECT DISTINCT q.id FROM qb_question q "
-                + "JOIN qb_paper_question pq ON pq.question_id = q.id "
-                + "JOIN qb_paper p ON p.id = pq.paper_id WHERE 1=1 ");
+                + "LEFT JOIN qb_paper_question pq ON pq.question_id = q.id "
+                + "LEFT JOIN qb_paper p ON p.id = pq.paper_id WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
         sql.append("AND q.origin = 'REAL_EXAM' AND q.publish_status = 'PUBLISHED' ");
         if (filter.knowledgePointIds() != null && !filter.knowledgePointIds().isEmpty()) {
@@ -260,7 +264,9 @@ public class QuestionApiImpl implements QuestionApi {
             params.add(filter.difficultyMax());
         }
         if (filter.schemeId() != null) {
-            sql.append("AND p.scheme_id = ? ");
+            // 双通道（V763）：题目直挂 scheme 优先，试卷推导兜底（历史数据回填前后均正确）
+            sql.append("AND (q.scheme_id = ? OR p.scheme_id = ?) ");
+            params.add(filter.schemeId());
             params.add(filter.schemeId());
         }
         sql.append("ORDER BY q.id ");

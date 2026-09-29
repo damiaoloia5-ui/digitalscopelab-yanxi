@@ -75,6 +75,7 @@ class FormulaGovernanceIT {
                     "REAL_EXAM",
                     null,
                     typeId,
+                    null, // schemeId（V763）
                     3,
                     null,
                     List.of(new ContentBlock.TextBlock("P7 公式治理目标题")),

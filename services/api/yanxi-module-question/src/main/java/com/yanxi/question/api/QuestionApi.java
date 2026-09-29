@@ -39,8 +39,8 @@ public interface QuestionApi {
     /** 试卷结构（P3 原卷模式）：section 划分 + 题目顺序与分值。不存在返回 null。 */
     Map<String, Object> getPaperStructure(Long paperId);
 
-    /** 用户侧可见题目 ID 候选（红线过滤 REAL_EXAM+PUBLISHED；训练抽题入口）。 */
-    List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, int limit);
+    /** 用户侧可见题目 ID 候选（红线过滤 REAL_EXAM+PUBLISHED；训练抽题入口；schemeId=科目隔离 V763）。 */
+    List<Long> visiblePracticeIds(Long questionTypeId, Long kpNodeId, Long schemeId, int limit);
 
     /**
      * P4 统一筛选（PracticeFilter 语义：各维度 AND；ids 集合内 OR）。
