@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import {
+  Alert,
   App as AntdApp,
   Button,
   Drawer,
   Form,
   Input,
   InputNumber,
+  Modal,
   Select,
   Space,
   Table,
   Tag,
   TreeSelect,
+  Upload,
 } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api';
@@ -51,13 +54,43 @@ function blocksPreview(blocks?: ContentBlock[] | null): string {
     .slice(0, 80);
 }
 
-/** 题目列表 + 人工录入/编辑器 v0（内容块/选项/答案/知识点/子题；计划书 11/17 章） */
+/** 批量导入示例（与后端 QuestionUpsertRequest 一一对应；questionTypeId 需换成环境实际值） */
+const IMPORT_EXAMPLE = [
+  {
+    origin: 'REAL_EXAM',
+    questionTypeId: 1,
+    difficulty: 3,
+    expectedSeconds: 180,
+    stemBlocks: [{ type: 'text', text: '设函数 f(x) 在 x=0 处可导，且 f(0)=0，则 …' }],
+    stemText: '设函数 f(x) 在 x=0 处可导…（检索冗余，可选）',
+    options: [
+      { key: 'A', blocks: [{ type: 'text', text: '选项 A 内容' }] },
+      { key: 'B', blocks: [{ type: 'text', text: '选项 B 内容' }] },
+      { key: 'C', blocks: [{ type: 'text', text: '选项 C 内容' }] },
+      { key: 'D', blocks: [{ type: 'text', text: '选项 D 内容' }] },
+    ],
+    answer: { correctKeys: ['B'] },
+    explanationBlocks: [{ type: 'text', text: '解析：…' }],
+    optionShuffleAllowed: true,
+    kpPrimaryNodeId: null,
+    kpNodeIds: [],
+    paperId: 8001,
+    paperSortOrder: 1,
+    paperScore: 10,
+  },
+];
+
+/** 题目列表 + 人工录入/编辑器 v0 + 批量导入（内容块/选项/答案/知识点/子题；计划书 11/17 章） */
 export function QuestionsPage() {
   const { message } = AntdApp.useApp();
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [form] = Form.useForm();
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importResult, setImportResult] = useState<Awaited<ReturnType<typeof api.batchImportQuestions>> | null>(null);
+  const [importError, setImportError] = useState('');
 
   const listQuery = useQuery({
     queryKey: ['questions'],
@@ -85,6 +118,56 @@ export function QuestionsPage() {
     },
     onError: (e) => message.error(`保存失败：${e.message}`),
   });
+
+  const runImport = useMutation({
+    mutationFn: (items: unknown[]) => api.batchImportQuestions(items),
+    onSuccess: (r) => {
+      setImportResult(r);
+      setImportError('');
+      queryClient.invalidateQueries({ queryKey: ['questions'] });
+      if (r.failed === 0) message.success(`导入成功 ${r.ok}/${r.total}（全部 DRAFT，待审核发布）`);
+      else message.warning(`完成：成功 ${r.ok}，失败 ${r.failed}（见下方明细）`);
+    },
+    onError: (e) => {
+      setImportResult(null);
+      setImportError(e.message);
+    },
+  });
+
+  const submitImport = () => {
+    setImportResult(null);
+    setImportError('');
+    let items: unknown;
+    try {
+      items = JSON.parse(importText);
+    } catch {
+      setImportError('JSON 解析失败：请检查格式（必须是一个数组 [...]）');
+      return;
+    }
+    if (!Array.isArray(items)) {
+      setImportError('顶层必须是数组：[{...题目1}, {...题目2}]');
+      return;
+    }
+    if (items.length === 0) {
+      setImportError('数组为空');
+      return;
+    }
+    if (items.length > 200) {
+      setImportError(`单批最多 200 题（当前 ${items.length}），请分批`);
+      return;
+    }
+    runImport.mutate(items);
+  };
+
+  const downloadExample = () => {
+    const blob = new Blob([JSON.stringify(IMPORT_EXAMPLE, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'yanxi-batch-import-example.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const kpOptions = flattenKp(treeQuery.data ?? []).map((k) => ({ value: k.id, title: k.name }));
 
@@ -163,9 +246,20 @@ export function QuestionsPage() {
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
-      <Button type="primary" onClick={() => openEditor()}>
-        录入新题目
-      </Button>
+      <Space>
+        <Button type="primary" onClick={() => openEditor()}>
+          录入新题目
+        </Button>
+        <Button
+          onClick={() => {
+            setImportResult(null);
+            setImportError('');
+            setImportOpen(true);
+          }}
+        >
+          批量导入（JSON）
+        </Button>
+      </Space>
       <Table<QuestionSummary>
         rowKey="id"
         size="small"
@@ -441,6 +535,86 @@ export function QuestionsPage() {
           </div>
         ) : null}
       </Drawer>
+
+      <Modal
+        title="批量导入题目（JSON 数组，单批 ≤200 题）"
+        open={importOpen}
+        onCancel={() => setImportOpen(false)}
+        width={760}
+        footer={[
+          <Button key="example" onClick={downloadExample}>
+            下载示例 JSON
+          </Button>,
+          <Button key="cancel" onClick={() => setImportOpen(false)}>
+            关闭
+          </Button>,
+          <Button key="submit" type="primary" loading={runImport.isPending} disabled={!importText.trim()} onClick={submitImport}>
+            开始导入
+          </Button>,
+        ]}
+      >
+        <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Alert
+            type="info"
+            showIcon
+            message="导入语义"
+            description={
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                <li>字段与「录入新题目」一致；<b>questionTypeId / paperId / kpPrimaryNodeId 用本环境实际 ID</b>（题型见「题型与考法」页，试卷见「试卷」页）</li>
+                <li>逐题独立导入：单题失败不影响其他题，完成后逐条报告原因</li>
+                <li>全部以 <b>DRAFT</b> 入库——统一去「审核工作台」人工发布（内容门禁不绕过）</li>
+                <li>公式用 <code>{'{ type: "latex", latex: "\\\\frac{a}{b}" }'}</code> 块；选择题答案 <code>answer:{'{ correctKeys: ["B"] }'}</code></li>
+              </ul>
+            }
+          />
+          <Upload
+            accept=".json,application/json"
+            maxCount={1}
+            showUploadList={false}
+            beforeUpload={(file) => {
+              file.text().then((t) => {
+                setImportText(t);
+                setImportResult(null);
+                setImportError('');
+                message.success(`已读取 ${file.name}`);
+              });
+              return false;
+            }}
+          >
+            <Button>选择 .json 文件</Button>
+          </Upload>
+          <Input.TextArea
+            rows={10}
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            placeholder='粘贴 JSON 数组，如 [{"origin":"REAL_EXAM","questionTypeId":1,"stemBlocks":[{"type":"text","text":"…"}],...}]'
+            style={{ fontFamily: 'monospace', fontSize: 12 }}
+          />
+          {importError ? <Alert type="error" showIcon message={importError} /> : null}
+          {importResult ? (
+            <>
+              <Alert
+                type={importResult.failed === 0 ? 'success' : 'warning'}
+                showIcon
+                message={`成功 ${importResult.ok} / ${importResult.total}，失败 ${importResult.failed}（全部为 DRAFT，待审核发布）`}
+              />
+              {importResult.failed > 0 ? (
+                <Table
+                  rowKey="index"
+                  size="small"
+                  pagination={false}
+                  scroll={{ y: 240 }}
+                  dataSource={importResult.results.filter((r) => !r.ok)}
+                  columns={[
+                    { title: '序号', dataIndex: 'index', width: 70 },
+                    { title: '失败原因', dataIndex: 'error' },
+                  ]}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </Space>
+      </Modal>
     </Space>
   );
 }

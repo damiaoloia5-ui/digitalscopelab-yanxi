@@ -153,4 +153,12 @@ export const api = {
   createQuestion: (data: QuestionUpsert) => http.post<QuestionSummary>('/api/v1/admin/questions', data),
   updateQuestion: (id: number, data: QuestionUpsert) =>
     http.put<QuestionSummary>(`/api/v1/admin/questions/${id}`, data),
+  /** 批量导入（逐题独立事务；全部 DRAFT 入库→审核工作台发布）。items 字段同 QuestionUpsert。 */
+  batchImportQuestions: (items: unknown[]) =>
+    http.post<{
+      total: number;
+      ok: number;
+      failed: number;
+      results: { index: number; ok: boolean; questionId?: number; error?: string }[];
+    }>('/api/v1/admin/questions/batch', { items }),
 };

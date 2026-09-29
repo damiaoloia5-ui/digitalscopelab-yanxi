@@ -1,6 +1,13 @@
 package com.yanxi.question.internal.web;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import jakarta.validation.Valid;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.yanxi.common.ApiException;
 import com.yanxi.common.Result;
 import com.yanxi.question.internal.dto.QuestionDtos.PageResponse;
 import com.yanxi.question.internal.dto.QuestionDtos.QuestionDetail;
@@ -23,13 +31,20 @@ import com.yanxi.question.internal.service.QuestionEntryFacade;
 @RequestMapping("/api/v1/admin/questions")
 public class AdminQuestionController {
 
+    /** 批量导入单批上限：逐题独立事务，防一次误导海量的题压垮审核队列。 */
+    private static final int BATCH_MAX = 200;
+
     private final QuestionAdminService questionAdminService;
 
     private final QuestionEntryFacade entryFacade;
 
-    public AdminQuestionController(QuestionAdminService questionAdminService, QuestionEntryFacade entryFacade) {
+    private final Validator validator;
+
+    public AdminQuestionController(
+            QuestionAdminService questionAdminService, QuestionEntryFacade entryFacade, Validator validator) {
         this.questionAdminService = questionAdminService;
         this.entryFacade = entryFacade;
+        this.validator = validator;
     }
 
     @GetMapping
@@ -78,5 +93,52 @@ public class AdminQuestionController {
                 question.getPublishStatus(),
                 null,
                 question.getKpPrimaryId()));
+    }
+
+    /**
+     * 批量导入（服务器运营主通道）：body = QuestionUpsertRequest 数组。
+     * 语义：逐题独立校验+独立事务——单题失败不回滚整批，逐条返回
+     * {index, ok, questionId?, error?}；全部以 DRAFT 入库，进入审核工作台
+     * 统一发布（Content Gate 红线：批量导入不直接发布）。
+     */
+    public record BatchImportRequest(
+            @NotEmpty(message = "items 不能为空") @Size(max = BATCH_MAX, message = "单批最多 200 题")
+            List<QuestionUpsertRequest> items) {}
+
+    public record BatchItemResult(int index, boolean ok, Long questionId, String error) {}
+
+    @PostMapping("/batch")
+    public Result<Map<String, Object>> batchImport(@Valid @RequestBody BatchImportRequest request) {
+        List<BatchItemResult> results = new ArrayList<>();
+        int ok = 0;
+        for (int i = 0; i < request.items().size(); i++) {
+            QuestionUpsertRequest item = request.items().get(i);
+            // 逐题手动校验（列表不加 @Valid——避免单题违规 400 掉整批）
+            var violations = validator.validate(item);
+            if (!violations.isEmpty()) {
+                var v = violations.iterator().next();
+                String msg = v.getPropertyPath() + " " + v.getMessage();
+                results.add(new BatchItemResult(i, false, null, "校验失败：" + msg));
+                continue;
+            }
+            try {
+                Question q = entryFacade.create(item);
+                results.add(new BatchItemResult(i, true, q.getId(), null));
+                ok++;
+            } catch (Exception e) {
+                String msg = e instanceof ApiException ae
+                        ? ae.getMessage()
+                        : (e.getMessage() != null
+                                ? e.getMessage()
+                                : e.getClass().getSimpleName());
+                results.add(new BatchItemResult(i, false, null, msg));
+            }
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("total", request.items().size());
+        out.put("ok", ok);
+        out.put("failed", request.items().size() - ok);
+        out.put("results", results);
+        return Result.ok(out);
     }
 }
