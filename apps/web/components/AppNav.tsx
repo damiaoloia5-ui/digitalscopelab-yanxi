@@ -13,27 +13,39 @@ const LINKS = [
   { href: '/stats', label: '学习数据' },
 ];
 
-/** 顶部导航（RP+ 视觉升级）：品牌 + 主导航 + 登录态。令牌存 localStorage——nav 客户端感知。 */
+interface Me {
+  nickname?: string;
+  email: string;
+  role?: string;
+}
+
+/**
+ * 顶部导航（RP+ 视觉升级）：品牌 + 主导航 + 登录态。
+ * 登录后显示当前用户（/auth/me），让多账号区分在界面上可见。
+ */
 export function AppNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [authed, setAuthed] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
 
   useEffect(() => {
-    const sync = () => setAuthed(Boolean(localStorage.getItem('yx_access')));
-    sync();
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, []);
-
-  // 登录/退出后路由内跳转（location.href 整页刷新）也需要重查：路由变化时同步
-  useEffect(() => {
-    setAuthed(Boolean(localStorage.getItem('yx_access')));
+    const token = localStorage.getItem('yx_access');
+    setAuthed(Boolean(token));
+    if (!token) {
+      setMe(null);
+      return;
+    }
+    fetch('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((b) => (b.code === 0 ? setMe(b.data) : setMe(null)))
+      .catch(() => setMe(null));
   }, [pathname]);
 
   function logout() {
     localStorage.removeItem('yx_access');
     setAuthed(false);
+    setMe(null);
     router.push('/');
   }
 
@@ -56,10 +68,21 @@ export function AppNav() {
         </nav>
         <div className="yx-nav-user">
           {authed ? (
-            <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={logout}>
-              <IconLogout size={15} />
-              退出
-            </button>
+            <>
+              {me && (
+                <span className="yx-user" title={me.email}>
+                  <span className="yx-user-avatar" aria-hidden>
+                    {(me.nickname || me.email).slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="yx-user-name">{me.nickname || me.email.split('@')[0]}</span>
+                  {me.role && me.role !== 'USER' && <span className="yx-badge is-info">{me.role}</span>}
+                </span>
+              )}
+              <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={logout}>
+                <IconLogout size={15} />
+                退出
+              </button>
+            </>
           ) : (
             <Link href="/login" className="yx-btn yx-btn-primary yx-btn-sm">
               登录 / 注册

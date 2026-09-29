@@ -290,6 +290,37 @@ p {
   white-space: nowrap;
 }
 
+/* 当前用户身份（多账号区分可见化） */
+.yx-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--yx-color-border);
+  border-radius: 999px;
+  background: var(--yx-color-bg-elevated);
+}
+
+.yx-user-avatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--yx-color-primary-subtle);
+  color: var(--yx-color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.yx-user-name {
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ===================== 按钮 ===================== */
 
 .yx-btn {
