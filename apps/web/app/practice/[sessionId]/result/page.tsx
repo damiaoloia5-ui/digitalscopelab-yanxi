@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { http } from '../../../../lib/api';
+import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
 import { IconArrowRight } from '../../../../components/icons';
 
-/** 结果页（P3：得分/正确率/用时/每题状态）。 */
+/** 结果页（P3 + 大题对照自评：AI 未配置时的人工兜底闭环）。 */
 interface ResultItem {
   instanceId: string;
   questionId: string;
@@ -30,11 +31,19 @@ const RESULT_BADGE: Record<string, { label: string; cls: string }> = {
   CORRECT: { label: '正确', cls: 'is-success' },
   WRONG: { label: '错误', cls: 'is-danger' },
   UNGRADED: { label: '待批改', cls: 'is-warning' },
+  PARTIAL: { label: '半对', cls: 'is-warning' },
 };
 
 export default function ResultPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const [result, setResult] = useState<ResultView | null>(null);
   const [error, setError] = useState('');
+  const [selfOpen, setSelfOpen] = useState<string | null>(null);
+  const [revealData, setRevealData] = useState<{
+    userAnswer: unknown;
+    correctAnswer: unknown;
+    explanationBlocks: ContentBlock[];
+  } | null>(null);
+  const [selfBusy, setSelfBusy] = useState(false);
 
   useEffect(() => {
     params.then(async (p) => {
@@ -45,6 +54,61 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
       }
     });
   }, [params]);
+
+  /** 展开某待批题的对照自评（reveal 下发 标准答案+解析+本人作答）。 */
+  async function openSelf(sessionId: string, index: number, instanceId: string) {
+    if (selfOpen === instanceId) {
+      setSelfOpen(null);
+      return;
+    }
+    setSelfOpen(instanceId);
+    setRevealData(null);
+    try {
+      const r = await http.get<{
+        correctAnswer: unknown;
+        userAnswer: unknown;
+        explanationBlocks: ContentBlock[];
+      }>(`/api/v1/sessions/${sessionId}/questions/${index + 1}/reveal`);
+      setRevealData({ userAnswer: r.userAnswer, correctAnswer: r.correctAnswer, explanationBlocks: r.explanationBlocks ?? [] });
+    } catch {
+      setRevealData({ userAnswer: null, correctAnswer: null, explanationBlocks: [] });
+    }
+  }
+
+  async function submitSelf(sessionId: string, instanceId: string, grade: 'CORRECT' | 'PARTIAL' | 'WRONG') {
+    setSelfBusy(true);
+    try {
+      const r = await http.post<{ score: number; sessionTotalScore: number }>(
+        `/api/v1/sessions/${sessionId}/instances/${instanceId}/self-grade`,
+        { result: grade },
+      );
+      setResult((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalScore: r.sessionTotalScore,
+              ungradedCount: Math.max(0, prev.ungradedCount - 1),
+              correctCount: grade === 'CORRECT' ? prev.correctCount + 1 : prev.correctCount,
+              wrongCount: grade === 'WRONG' ? prev.wrongCount + 1 : prev.wrongCount,
+              items: prev.items.map((it) =>
+                it.instanceId === instanceId
+                  ? {
+                      ...it,
+                      result: grade,
+                      score: r.score,
+                    }
+                  : it,
+              ),
+            }
+          : prev,
+      );
+      setSelfOpen(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '自评失败');
+    } finally {
+      setSelfBusy(false);
+    }
+  }
 
   if (error) {
     return (
@@ -66,6 +130,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
       </main>
     );
   }
+  const sid = String(result.sessionId);
 
   return (
     <main className="yx-page">
@@ -73,7 +138,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
         <div className="yx-pagehead">
           <div>
             <h1>训练结果</h1>
-            <p className="desc">会话 #{String(result.sessionId)}</p>
+            <p className="desc">会话 #{sid}</p>
           </div>
         </div>
 
@@ -103,7 +168,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
         <section className="yx-section" aria-label="每题状态">
           <div className="yx-section-title">
             <h2>每题状态</h2>
-            <span className="sub">错题已自动进入错题本</span>
+            <span className="sub">错题自动进入错题本 · 待批题可对照答案自评</span>
           </div>
           <div className="yx-card yx-card-pad">
             <table className="yx-datatable">
@@ -113,11 +178,13 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
                   <th className="num">结果</th>
                   <th className="num">得分</th>
                   <th className="num">耗时</th>
+                  <th className="num">操作</th>
                 </tr>
               </thead>
               <tbody>
                 {result.items.map((it, i) => {
                   const badge = RESULT_BADGE[it.result] ?? { label: it.result, cls: '' };
+                  const selfable = it.result === 'UNGRADED' || it.result === 'PARTIAL';
                   return (
                     <tr key={it.instanceId}>
                       <td>第 {i + 1} 题</td>
@@ -128,11 +195,71 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
                         {it.score} / {it.maxScore}
                       </td>
                       <td className="num">{it.timeSpentMs ? `${(it.timeSpentMs / 1000).toFixed(1)}s` : '—'}</td>
+                      <td className="num">
+                        {selfable ? (
+                          <button className="yx-btn yx-btn-subtle yx-btn-sm" onClick={() => openSelf(sid, i, it.instanceId)}>
+                            {selfOpen === it.instanceId ? '收起' : '对照自评'}
+                          </button>
+                        ) : (
+                          <span style={{ color: 'var(--yx-color-text-muted)', fontSize: 12 }}>—</span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+
+            {selfOpen && (
+              <div
+                className="yx-card"
+                style={{ marginTop: 14, padding: 16, background: 'var(--yx-color-bg-subtle)', display: 'grid', gap: 14 }}
+                aria-label="对照自评"
+              >
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>我的作答</div>
+                  <div style={{ fontSize: 14, whiteSpace: 'pre-wrap', color: 'var(--yx-color-text)' }}>
+                    {revealData == null
+                      ? '加载中…'
+                      : revealData.userAnswer == null
+                        ? '（未作答）'
+                        : typeof revealData.userAnswer === 'string'
+                          ? revealData.userAnswer
+                          : JSON.stringify(revealData.userAnswer)}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>标准答案</div>
+                  <div style={{ fontSize: 14, color: 'var(--yx-color-text)' }}>
+                    {revealData == null
+                      ? '加载中…'
+                      : revealData.correctAnswer == null
+                        ? '（本题暂无登记答案）'
+                        : typeof revealData.correctAnswer === 'string'
+                          ? revealData.correctAnswer
+                          : JSON.stringify(revealData.correctAnswer)}
+                  </div>
+                </div>
+                {revealData != null && revealData.explanationBlocks != null && revealData.explanationBlocks.length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>解析</div>
+                    <BlockRenderer blocks={revealData.explanationBlocks} />
+                  </div>
+                )}
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, color: 'var(--yx-color-text-muted)' }}>对照后自评：</span>
+                  <button className="yx-btn yx-btn-sm" style={{ borderColor: 'var(--yx-color-success)', color: 'var(--yx-color-success)' }} disabled={selfBusy} onClick={() => submitSelf(sid, selfOpen, 'CORRECT')}>
+                    做对了
+                  </button>
+                  <button className="yx-btn yx-btn-ghost yx-btn-sm" disabled={selfBusy} onClick={() => submitSelf(sid, selfOpen, 'PARTIAL')}>
+                    半对
+                  </button>
+                  <button className="yx-btn yx-btn-ghost yx-btn-sm" style={{ borderColor: 'var(--yx-color-danger)', color: 'var(--yx-color-danger)' }} disabled={selfBusy} onClick={() => submitSelf(sid, selfOpen, 'WRONG')}>
+                    做错了
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

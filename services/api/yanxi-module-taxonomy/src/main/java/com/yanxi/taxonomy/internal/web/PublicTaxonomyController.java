@@ -45,6 +45,15 @@ public class PublicTaxonomyController {
                 .toList());
     }
 
+    /** 全部方案扁平列表（随机训练等跨考试选择用；此前前端误调此路径返回 500）。 */
+    @GetMapping("/api/v1/schemes")
+    public Result<List<SchemeResponse>> allSchemes() {
+        return Result.ok(adminService.listExams(true).stream()
+                .flatMap(e -> adminService.listSchemes(e.getId()).stream())
+                .map(adminService::toSchemeResponse)
+                .toList());
+    }
+
     @GetMapping("/api/v1/schemes/{schemeId}")
     public Result<SchemeResponse> getScheme(@PathVariable Long schemeId) {
         return Result.ok(adminService.toSchemeResponse(adminService.requireScheme(schemeId)));

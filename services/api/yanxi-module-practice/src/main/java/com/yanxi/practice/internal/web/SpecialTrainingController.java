@@ -78,25 +78,32 @@ public class SpecialTrainingController {
         return Result.ok(questionApi.similarQuestions(id, Math.min(Math.max(limit, 1), 20)));
     }
 
-    /** 方案学科列表（Scope 数据自然产生——数二无概率论入口，§4 红线）。 */
+    /**
+     * 方案学科列表（Scope 数据自然产生——数二无概率论入口，§4 红线）。
+     * 归并到"学科层"（DISCIPLINE）：
+     * - scope 挂 SUBJECT 整树根（数一=数学/408=计算机综合）→ 取直属学科子节点；
+     * - scope 挂 DISCIPLINE（数三=高数/线代/概率）→ 直接用；
+     * - scope 挂章节级（数二高数按章登记、不含无穷级数）→ 沿闭包表回溯祖先学科。
+     * 闭包表含自身（depth=0），因此"自身或祖先中的学科"一并覆盖。
+     */
     @GetMapping("/schemes/{schemeId}/disciplines")
     public Result<List<Map<String, Object>>> disciplines(@PathVariable Long schemeId) {
         List<Map<String, Object>> roots = jdbc.queryForList(
-                "SELECT n.id, n.name, n.node_type FROM tax_scheme_scope s "
-                        + "JOIN tax_knowledge_node n ON n.id = s.node_id "
+                "SELECT DISTINCT n.id, n.name, n.node_type FROM tax_scheme_scope s "
                         + "JOIN tax_exam_scheme es ON es.current_version_id = s.scheme_version_id "
-                        + "WHERE es.id = ? AND n.node_type = 'SUBJECT' ORDER BY n.sort_order",
+                        + "JOIN tax_knowledge_path ph ON ph.descendant_id = s.node_id "
+                        + "JOIN tax_knowledge_node n ON n.id = ph.ancestor_id AND n.node_type = 'DISCIPLINE' "
+                        + "WHERE es.id = ? "
+                        + "UNION "
+                        + "SELECT DISTINCT c.id, c.name, c.node_type FROM tax_scheme_scope s "
+                        + "JOIN tax_exam_scheme es ON es.current_version_id = s.scheme_version_id "
+                        + "JOIN tax_knowledge_node n ON n.id = s.node_id AND n.node_type = 'SUBJECT' "
+                        + "JOIN tax_knowledge_path ph ON ph.ancestor_id = n.id AND ph.depth = 1 "
+                        + "JOIN tax_knowledge_node c ON c.id = ph.descendant_id AND c.node_type = 'DISCIPLINE' "
+                        + "WHERE es.id = ?",
+                schemeId,
                 schemeId);
-        if (roots.isEmpty()) {
-            // scope 根可能直接是学科（node_type=DISCIPLINE）或其子节点——回退取根的直属学科
-            roots = jdbc.queryForList(
-                    "SELECT DISTINCT n.id, n.name, n.node_type FROM tax_scheme_scope s "
-                            + "JOIN tax_knowledge_path ph ON ph.ancestor_id = s.node_id "
-                            + "JOIN tax_knowledge_node n ON n.id = ph.descendant_id AND n.node_type = 'SUBJECT' "
-                            + "JOIN tax_exam_scheme es ON es.current_version_id = s.scheme_version_id "
-                            + "WHERE es.id = ? ORDER BY n.sort_order",
-                    schemeId);
-        }
+        roots.sort((a, b) -> Long.compare(((Number) a.get("id")).longValue(), ((Number) b.get("id")).longValue()));
         return Result.ok(roots);
     }
 

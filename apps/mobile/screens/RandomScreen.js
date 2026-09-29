@@ -13,6 +13,8 @@ import { TopBack } from "./ResultScreen";
 export function RandomScreen({ onClose, onStart }) {
   const [schemes, setSchemes] = useState([]);
   const [schemeId, setSchemeId] = useState(null);
+  const [types, setTypes] = useState([]);
+  const [typeIds, setTypeIds] = useState([]);
   const [count, setCount] = useState(10);
   const [strategy, setStrategy] = useState("UNIFORM");
   const [shuffleOrder, setShuffleOrder] = useState(true);
@@ -31,12 +33,14 @@ export function RandomScreen({ onClose, onStart }) {
       const all = await Promise.all(exams.map((e) => http.get(`/exams/${e.id}/schemes`).catch(() => [])));
       setSchemes(all.flat());
     }).catch(() => setSchemes([]));
+    http.get("/question-types").then((ts) => setTypes((ts ?? []).filter((t) => !String(t.code).includes("E2E")))).catch(() => {});
     http.get("/quiz/presets").then((p) => setPresets(Array.isArray(p) ? p : [])).catch(() => {});
   }, []);
 
   function body() {
     return {
-      schemeId, nodeId: null, patternId: null, questionTypeIds: null,
+      schemeId, nodeId: null, patternId: null,
+      questionTypeIds: typeIds.length > 0 ? typeIds : null,
       yearFrom, yearTo, difficultyMin: null, difficultyMax: null,
       count, strategy, shuffleOrder, shuffleOptions, cooldownDays, feedbackPolicy,
       durationMinutes: null, seed: null,
@@ -118,6 +122,20 @@ export function RandomScreen({ onClose, onStart }) {
               <Chip label="全部随机" on={strategy === "UNIFORM"} onPress={() => setStrategy("UNIFORM")} />
               <Chip label="未做优先" on={strategy === "UNSEEN_FIRST"} onPress={() => setStrategy("UNSEEN_FIRST")} />
               <Chip label="薄弱优先" on={strategy === "WEAKNESS_BIASED"} onPress={() => setStrategy("WEAKNESS_BIASED")} />
+            </View>
+          </View>
+
+          <View>
+            <SectionTitle title={typeIds.length > 0 ? `题型 · 已选 ${typeIds.length} 类` : "题型（不选=全部）"} />
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+              {types.map((t) => (
+                <Chip
+                  key={t.id}
+                  label={t.name}
+                  on={typeIds.includes(t.id)}
+                  onPress={() => setTypeIds(typeIds.includes(t.id) ? typeIds.filter((x) => x !== t.id) : [...typeIds, t.id])}
+                />
+              ))}
             </View>
           </View>
 

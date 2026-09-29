@@ -67,6 +67,16 @@ public class PracticeController {
         return Result.ok(sessionService.submit(operator(auth), id));
     }
 
+    /** 大题自评（结果页对照标准答案后确认 对/半对/错——AI 未配置时的人工兜底闭环）。 */
+    @PostMapping("/sessions/{id}/instances/{instanceId}/self-grade")
+    public Result<Map<String, Object>> selfGrade(
+            Authentication auth,
+            @PathVariable Long id,
+            @PathVariable Long instanceId,
+            @RequestBody Map<String, String> body) {
+        return Result.ok(sessionService.selfGrade(operator(auth), id, instanceId, body.get("result")));
+    }
+
     @GetMapping("/sessions/{id}/result")
     public Result<Map<String, Object>> result(Authentication auth, @PathVariable Long id) {
         return Result.ok(sessionService.result(operator(auth), id));

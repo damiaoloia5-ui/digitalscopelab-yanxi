@@ -655,6 +655,87 @@ public class PracticeSessionService {
                 items);
     }
 
+    /**
+     * 大题自评（§22 P9 人工兜底闭环）：结果页对照标准答案后人工确认对/半对/错。
+     * 仅 SUBMITTED 会话中 UNGRADED 的 attempt 可自评；gradedBy=SELF 留审计痕迹。
+     * 联动：错题本/SM-2/掌握度（quality 口径与交卷一致：4/3/1）+ 会话总分重算。
+     */
+    @Transactional
+    public Map<String, Object> selfGrade(Long userId, Long sessionId, Long instanceId, String result) {
+        PracticeSession session = owned(userId, sessionId);
+        if (!PracticeSession.STATUS_SUBMITTED.equals(session.getStatus())
+                && !PracticeSession.STATUS_FINISHED.equals(session.getStatus())) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "仅交卷后可自评");
+        }
+        if (!"CORRECT".equals(result) && !"PARTIAL".equals(result) && !"WRONG".equals(result)) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "自评结果只允许 CORRECT/PARTIAL/WRONG");
+        }
+        QuestionInstance ins = instanceMapper.selectById(instanceId);
+        if (ins == null || !sessionId.equals(ins.getSessionId())) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "题目实例不存在");
+        }
+        GradingAttempt attempt = attemptMapper.selectOne(Wrappers.<GradingAttempt>lambdaQuery()
+                .eq(GradingAttempt::getInstanceId, instanceId)
+                .orderByDesc(GradingAttempt::getId)
+                .last("LIMIT 1"));
+        if (attempt == null) {
+            throw new ApiException(ErrorCode.NOT_FOUND, "该题没有交卷作答记录");
+        }
+        if (!"UNGRADED".equals(String.valueOf(attempt.getResult()))
+                && !"PENDING_REVIEW".equals(String.valueOf(attempt.getResult()))) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "该题已有评分结果，无需自评");
+        }
+        BigDecimal max = attempt.getMaxScore() == null ? BigDecimal.ONE : attempt.getMaxScore();
+        BigDecimal score =
+                switch (result) {
+                    case "CORRECT" -> max;
+                    case "PARTIAL" -> max.divide(BigDecimal.valueOf(2), 1, java.math.RoundingMode.DOWN);
+                    default -> BigDecimal.ZERO;
+                };
+        attempt.setResult(result);
+        attempt.setScoreAwarded(score);
+        attempt.setGradedBy("SELF");
+        attemptMapper.updateById(attempt);
+        try {
+            var wrongBook = wrongBookProvider.getIfAvailable();
+            if (wrongBook != null) {
+                JsonNode snap = readTree(ins.getSnapshot());
+                Long primaryKp = snap != null && snap.hasNonNull("kpPrimaryId")
+                        ? snap.get("kpPrimaryId").asLong()
+                        : null;
+                Long dwell = attempt.getTimeSpentMs() == null
+                        ? null
+                        : attempt.getTimeSpentMs().longValue();
+                wrongBook.recordAttempt(
+                        userId,
+                        attempt.getQuestionId(),
+                        attempt.getId(),
+                        result,
+                        "CORRECT".equals(result) ? 4 : "PARTIAL".equals(result) ? 3 : 1,
+                        dwell,
+                        null,
+                        primaryKp);
+            }
+        } catch (Exception e) {
+            org.slf4j.LoggerFactory.getLogger(PracticeSessionService.class)
+                    .warn("self-grade wrongbook record failed for instance {}: {}", instanceId, e.getMessage());
+        }
+        List<GradingAttempt> all = attemptMapper.selectList(
+                Wrappers.<GradingAttempt>lambdaQuery().eq(GradingAttempt::getSessionId, sessionId));
+        BigDecimal total = all.stream()
+                .map(a -> a.getScoreAwarded() == null ? BigDecimal.ZERO : a.getScoreAwarded())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        session.setTotalScore(total);
+        sessionMapper.updateById(session);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("instanceId", instanceId);
+        out.put("result", result);
+        out.put("score", score);
+        out.put("maxScore", max);
+        out.put("sessionTotalScore", total);
+        return out;
+    }
+
     private GradingApi.GradeResult gradeInstance(JsonNode snapshot, Object userAnswer, BigDecimal maxScore) {
         // 判分路线：按快照 answer 结构推导（{"correctKeys":…}→RULE_CHOICE；{"answer":…}→RULE_BLANK；
         // 其余 UNGRADED）。题型表 route 联动在金集扩充时接入。
@@ -774,6 +855,8 @@ public class PracticeSessionService {
             out.put("score", attempt.getScoreAwarded());
             out.put("maxScore", attempt.getMaxScore());
             out.put("correctAnswer", extractAnswer(snapshot));
+            // 大题对照自评：回显本人作答（大题 UNGRADED 时结果页展示用）
+            out.put("userAnswer", attempt.getAnswer() == null ? null : readTree(attempt.getAnswer()));
         } else if (FEEDBACK_IMMEDIATE.equals(policy)) {
             // 未交卷无评分：仅返回正确答案（练习模式逐题反馈）
             out.put("correctAnswer", extractAnswer(snapshot));

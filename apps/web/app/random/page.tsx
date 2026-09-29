@@ -4,16 +4,24 @@ import { useEffect, useState } from 'react';
 import { http } from '../../lib/api';
 import { IconArrowRight, IconShuffle } from '../../components/icons';
 
-/** P5 随机训练配置页（指令 §14-15）：多维筛选 + 预览 + 反记忆 + 生成。 */
+/** P5 随机训练配置页（指令 §14-15）：多维筛选 + 题型筛选 + 预览 + 反记忆 + 生成。 */
 interface Preset {
   id: number;
   name: string;
   config: Record<string, unknown>;
 }
 
+interface QType {
+  id: number;
+  code: string;
+  name: string;
+}
+
 export default function RandomPage() {
   const [schemes, setSchemes] = useState<{ id: number; name: string }[]>([]);
   const [schemeId, setSchemeId] = useState<number | null>(null);
+  const [types, setTypes] = useState<QType[]>([]);
+  const [typeIds, setTypeIds] = useState<number[]>([]);
   const [count, setCount] = useState(10);
   const [strategy, setStrategy] = useState('UNIFORM');
   const [shuffleOrder, setShuffleOrder] = useState(true);
@@ -28,12 +36,17 @@ export default function RandomPage() {
 
   useEffect(() => {
     http.get<{ id: number; name: string }[]>('/api/v1/schemes').then(setSchemes).catch(() => {});
+    // 题型字典（过滤内部 E2E 夹具型）
+    http.get<QType[]>('/api/v1/question-types')
+      .then((ts) => setTypes(ts.filter((t) => !t.code.includes('E2E'))))
+      .catch(() => {});
     http.get<Preset[]>('/api/v1/quiz/presets').then(setPresets).catch(() => {});
   }, []);
 
   function body() {
     return {
-      schemeId, nodeId: null, patternId: null, questionTypeIds: null,
+      schemeId, nodeId: null, patternId: null,
+      questionTypeIds: typeIds.length > 0 ? typeIds : null,
       yearFrom, yearTo, difficultyMin: null, difficultyMax: null,
       count, strategy, shuffleOrder, shuffleOptions, cooldownDays, feedbackPolicy,
       durationMinutes: null, seed: null,
@@ -134,6 +147,27 @@ export default function RandomPage() {
                 <option value="IMMEDIATE">逐题反馈（练习）</option>
                 <option value="AFTER_SUBMIT">交卷后反馈（模拟）</option>
               </select>
+            </div>
+          </div>
+
+          <div className="yx-field">
+            <span className="label">
+              题型（不选=全部）{typeIds.length > 0 && <span style={{ color: 'var(--yx-color-primary)' }}>已选 {typeIds.length} 类</span>}
+            </span>
+            <div className="yx-chips" style={{ paddingTop: 4 }}>
+              {types.map((t) => {
+                const on = typeIds.includes(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`yx-chip${on ? ' on' : ''}`}
+                    onClick={() => setTypeIds(on ? typeIds.filter((x) => x !== t.id) : [...typeIds, t.id])}
+                  >
+                    {t.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

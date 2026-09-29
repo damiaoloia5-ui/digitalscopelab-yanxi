@@ -1,27 +1,77 @@
 /**
  * 结果屏（与 Web /practice/[sessionId]/result 对齐）：
- * 总分 / 正确率 / 对错待批 / 用时 + 每题状态 + 去错题本/返回。
+ * 总分 / 正确率 / 对错待批 / 用时 + 每题状态 + 大题对照自评 + 去错题本/返回。
  */
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { http } from "../api";
 import { C, R, SHADOW } from "../theme";
-import { Badge, Card, FadeIn, PrimaryButton, SectionTitle } from "../components/ui";
+import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { KatexView } from "../components/KatexView";
 
 const RESULT_BADGE = {
   CORRECT: { label: "正确", tone: "success" },
   WRONG: { label: "错误", tone: "danger" },
   UNGRADED: { label: "待批改", tone: "warning" },
+  PARTIAL: { label: "半对", tone: "warning" },
 };
+
+function ansText(v) {
+  if (v == null) return "（未作答）";
+  if (typeof v === "string") return v;
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return String(v);
+  }
+}
 
 export function ResultScreen({ sessionId, onClose, onGoWrongbook }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [selfOpen, setSelfOpen] = useState(null);
+  const [reveal, setReveal] = useState(null);
+  const [selfBusy, setSelfBusy] = useState(false);
   useEffect(() => {
     http.get(`/sessions/${sessionId}/result`).then(setResult).catch((e) => setError(e.message ?? "加载失败"));
   }, [sessionId]);
 
-  if (error) {
+  async function openSelf(index, instanceId) {
+    if (selfOpen === instanceId) {
+      setSelfOpen(null);
+      return;
+    }
+    setSelfOpen(instanceId);
+    setReveal(null);
+    try {
+      const r = await http.get(`/sessions/${sessionId}/questions/${index + 1}/reveal`);
+      setReveal(r);
+    } catch {
+      setReveal({});
+    }
+  }
+
+  async function submitSelf(instanceId, grade) {
+    setSelfBusy(true);
+    try {
+      const r = await http.post(`/sessions/${sessionId}/instances/${instanceId}/self-grade`, { result: grade });
+      setResult((prev) => prev ? {
+        ...prev,
+        totalScore: r.sessionTotalScore,
+        ungradedCount: Math.max(0, prev.ungradedCount - 1),
+        correctCount: grade === "CORRECT" ? prev.correctCount + 1 : prev.correctCount,
+        wrongCount: grade === "WRONG" ? prev.wrongCount + 1 : prev.wrongCount,
+        items: prev.items.map((it) => (it.instanceId === instanceId ? { ...it, result: grade, score: r.score } : it)),
+      } : prev);
+      setSelfOpen(null);
+    } catch (e) {
+      setError(e.message ?? "自评失败");
+    } finally {
+      setSelfBusy(false);
+    }
+  }
+
+  if (error && !result) {
     return (
       <View style={st.root}>
         <TopBack onClose={onClose} title="训练结果" />
@@ -57,20 +107,52 @@ export function ResultScreen({ sessionId, onClose, onGoWrongbook }) {
 
         <FadeIn delay={80}>
           <View style={{ marginTop: 18 }}>
-            <SectionTitle title="每题状态" action={<Text style={{ fontSize: 11, color: C.inkFaint }}>错题已自动进入错题本</Text>} />
+            <SectionTitle title="每题状态" action={<Text style={{ fontSize: 11, color: C.inkFaint }}>待批题可对照自评</Text>} />
             <Card style={{ gap: 6 }}>
               {result.items.map((it, i) => {
                 const b = RESULT_BADGE[it.result] ?? { label: it.result, tone: "neutral" };
+                const selfable = it.result === "UNGRADED" || it.result === "PARTIAL";
                 return (
-                  <View key={it.instanceId} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7, borderBottomWidth: i < result.items.length - 1 ? 1 : 0, borderBottomColor: C.line }}>
-                    <Text style={{ fontSize: 13, color: C.ink, fontWeight: "600", width: 52 }}>第 {i + 1} 题</Text>
-                    <Badge text={b.label} tone={b.tone} />
-                    <Text style={{ fontSize: 12, color: C.inkSoft, flex: 1, textAlign: "right" }}>
-                      {it.score ?? 0} / {it.maxScore} 分
-                    </Text>
-                    <Text style={{ fontSize: 12, color: C.inkFaint, width: 46, textAlign: "right" }}>
-                      {it.timeSpentMs ? `${(it.timeSpentMs / 1000).toFixed(1)}s` : "—"}
-                    </Text>
+                  <View key={it.instanceId} style={{ gap: 6, paddingVertical: 7, borderBottomWidth: i < result.items.length - 1 ? 1 : 0, borderBottomColor: C.line }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                      <Text style={{ fontSize: 13, color: C.ink, fontWeight: "600", width: 52 }}>第 {i + 1} 题</Text>
+                      <Badge text={b.label} tone={b.tone} />
+                      <Text style={{ fontSize: 12, color: C.inkSoft, flex: 1, textAlign: "right" }}>
+                        {it.score ?? 0} / {it.maxScore} 分
+                      </Text>
+                      {selfable ? (
+                        <TouchableScale onPress={() => openSelf(i, it.instanceId)}>
+                          <View style={st.selfBtn}>
+                            <Text style={{ color: C.primary, fontSize: 11, fontWeight: "700" }}>{selfOpen === it.instanceId ? "收起" : "对照自评"}</Text>
+                          </View>
+                        </TouchableScale>
+                      ) : null}
+                    </View>
+                    {selfOpen === it.instanceId && (
+                      <View style={st.selfBox}>
+                        <Text style={st.selfLabel}>我的作答</Text>
+                        <Text style={st.selfText}>{reveal == null ? "加载中…" : ansText(reveal.userAnswer)}</Text>
+                        <Text style={st.selfLabel}>标准答案</Text>
+                        <Text style={st.selfText}>{reveal == null ? "加载中…" : ansText(reveal.correctAnswer)}</Text>
+                        {reveal?.explanationBlocks?.length > 0 && (
+                          <View style={{ marginTop: 4 }}>
+                            <Text style={st.selfLabel}>解析</Text>
+                            <KatexView blocks={reveal.explanationBlocks} fontSize={13.5} />
+                          </View>
+                        )}
+                        <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+                          <TouchableScale disabled={selfBusy} onPress={() => submitSelf(it.instanceId, "CORRECT")} style={[st.gradeBtn, { borderColor: C.success }]}>
+                            <Text style={{ color: C.success, fontSize: 12, fontWeight: "700" }}>做对了</Text>
+                          </TouchableScale>
+                          <TouchableScale disabled={selfBusy} onPress={() => submitSelf(it.instanceId, "PARTIAL")} style={st.gradeBtn}>
+                            <Text style={{ color: C.inkSoft, fontSize: 12, fontWeight: "700" }}>半对</Text>
+                          </TouchableScale>
+                          <TouchableScale disabled={selfBusy} onPress={() => submitSelf(it.instanceId, "WRONG")} style={[st.gradeBtn, { borderColor: C.danger }]}>
+                            <Text style={{ color: C.danger, fontSize: 12, fontWeight: "700" }}>做错了</Text>
+                          </TouchableScale>
+                        </View>
+                      </View>
+                    )}
                   </View>
                 );
               })}
@@ -112,4 +194,9 @@ const st = StyleSheet.create({
     flexDirection: "row", alignItems: "center", paddingTop: 54, paddingHorizontal: 16, paddingBottom: 10,
     backgroundColor: C.bgCard, borderBottomWidth: 1, borderBottomColor: C.line,
   },
+  selfBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: R.pill, backgroundColor: C.primarySoft },
+  selfBox: { backgroundColor: C.bgDeep, borderRadius: R.md, padding: 12, gap: 4 },
+  selfLabel: { fontSize: 11, fontWeight: "700", color: C.inkSoft, marginTop: 4 },
+  selfText: { fontSize: 13, color: C.ink, lineHeight: 21 },
+  gradeBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: R.pill, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.bgCard },
 });
