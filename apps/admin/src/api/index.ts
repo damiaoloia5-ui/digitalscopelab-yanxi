@@ -161,4 +161,10 @@ export const api = {
       failed: number;
       results: { index: number; ok: boolean; questionId?: number; error?: string }[];
     }>('/api/v1/admin/questions/batch', { items }),
+  /** 自动采集：搜索真题候选（exam=MATH_1/2/3/CS_408）。 */
+  acquisitionSearch: (params: { exam: string; year: number; extra?: string }) =>
+    http.post<{ query: string; candidates: unknown[] }>('/api/v1/admin/acquisition/search', params),
+  /** 自动采集：下载并提取 PDF（公式保真；返回题目包）。 */
+  acquisitionExtract: (params: { url: string }) =>
+    http.post<Record<string, unknown>>('/api/v1/admin/acquisition/extract', params),
 };

@@ -89,6 +89,14 @@ public class ObjectStorage {
                 .build());
     }
 
+    /** 服务端读取对象流（内容图流式输出：签名 URL 的 host 是容器内网段，浏览器不可达）。 */
+    public java.io.InputStream stream(String key) throws Exception {
+        return client().getObject(io.minio.GetObjectArgs.builder()
+                .bucket(bucket)
+                .object(sanitize(key))
+                .build());
+    }
+
     private static String sanitize(String key) {
         String cleaned = key.replaceAll("[^A-Za-z0-9/._-]", "_");
         if (cleaned.contains("..")) {

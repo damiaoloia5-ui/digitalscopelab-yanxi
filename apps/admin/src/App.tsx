@@ -9,6 +9,7 @@ import { PapersPage } from './pages/Papers';
 import { QuestionsPage } from './pages/Questions';
 import { SourcesPage } from './pages/Sources';
 import { PipelinePage } from './pages/Pipeline';
+import { AcquisitionPage } from './pages/Acquisition';
 import { ReviewPage } from './pages/Review';
 import { FormulasPage } from './pages/Formulas';
 import { AiAdminPage } from './pages/AiAdmin';
@@ -23,6 +24,7 @@ const ITEMS = [
   { key: '/papers', label: '试卷' },
   { key: '/questions', label: '题目' },
   { key: '/sources', label: '来源与上传' },
+  { key: '/acquisition', label: '自动采集' },
   { key: '/pipeline', label: '采集管线' },
   { key: '/review', label: '审核工作台' },
   { key: '/formulas', label: '公式治理' },
@@ -71,6 +73,7 @@ export function App() {
           <Route path="/papers" element={<PapersPage />} />
           <Route path="/questions" element={<QuestionsPage />} />
           <Route path="/sources" element={<SourcesPage />} />
+          <Route path="/acquisition" element={<AcquisitionPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/formulas" element={<FormulasPage />} />

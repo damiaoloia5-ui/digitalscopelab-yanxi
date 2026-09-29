@@ -64,33 +64,34 @@ public class AiBridgeClient {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("purpose", purpose);
         body.put("variables", variables);
+        return postJson("/ai/task", body, timeoutSeconds);
+    }
+
+    /**
+     * 通用 JSON POST（自动采集等非 AI 通道复用 Worker）。
+     * Worker 结构化错误（{"detail":{"message":...}}）透传 message，不吞成 500。
+     */
+    public Map<String, Object> postJson(String path, Map<String, Object> body, int timeoutSec) {
         try {
-            HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + "/ai/task"))
-                    .timeout(Duration.ofSeconds(timeoutSeconds))
+            HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                    .timeout(Duration.ofSeconds(timeoutSec))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
                     .build();
             HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            JsonNode data = objectMapper.readTree(resp.body());
             if (resp.statusCode() == 200) {
-                JsonNode data = objectMapper.readTree(resp.body());
                 return objectMapper.convertValue(data, Map.class);
             }
-            // Worker 结构化错误透传（409 未配置 / 400 用途 / 429 预算 / 502 网关失败）
-            int sc = resp.statusCode();
-            if (sc == 409) {
-                throw new ApiException(ErrorCode.AI_PROVIDER_NOT_CONFIGURED, "AI 功能暂未配置");
+            String message = data.path("detail").path("message").asText(null);
+            if (message == null) {
+                message = data.path("detail").asText(null);
             }
-            if (sc == 429) {
-                throw new ApiException(ErrorCode.AI_BUDGET_EXCEEDED, "AI 预算已用尽");
-            }
-            if (sc == 400) {
-                throw new ApiException(ErrorCode.AI_PURPOSE_NOT_ALLOWED, "AI 请求参数不合法");
-            }
-            throw new ApiException(ErrorCode.AI_CALL_FAILED, "AI 调用失败 HTTP " + sc);
+            throw new ApiException(
+                    ErrorCode.AI_CALL_FAILED, message != null ? message : "AI Worker HTTP " + resp.statusCode());
         } catch (ApiException e) {
             throw e;
         } catch (Exception e) {
-            // Worker 不可达 = 未配置形态（不 500）
             throw new ApiException(ErrorCode.AI_PROVIDER_NOT_CONFIGURED, "AI 服务不可达");
         }
     }

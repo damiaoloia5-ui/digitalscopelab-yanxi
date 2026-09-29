@@ -313,7 +313,13 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
               >
                 <BlockRenderer
                   blocks={(q.snapshot.contentBlocks ?? []) as ContentBlock[]}
-                  config={{ formulaImageUrls: formulaUrls, fontSize: prefs?.fontSize, lineHeight: prefs?.lineHeight }}
+                  config={{
+                    formulaImageUrls: formulaUrls,
+                    fontSize: prefs?.fontSize,
+                    lineHeight: prefs?.lineHeight,
+                    // 内容图（公式保真截图等）：storageKey → 公开只读端点相对 URL
+                    resolveImageUrl: (key: string) => `/api/v1/content-images/${key}`,
+                  }}
                 />
               </div>
             )}

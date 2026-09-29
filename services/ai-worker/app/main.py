@@ -19,6 +19,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app import APP_DESCRIPTION
+from app.acquisition import build_query, extract_pdf, fetch_pdf, search_pdf
+from app.acquisition.fetch import FetchError
 from app.flags import real_provider_configured, snapshot
 from app.gateway import DefaultAIModelGateway, errors
 from app.gateway.base import ChatMessage, ChatRequest, EmbedRequest
@@ -31,6 +33,20 @@ class TaskRequest(BaseModel):
 
     purpose: str
     variables: dict[str, object] = Field(default_factory=dict)
+
+
+class AcquisitionSearchRequest(BaseModel):
+    """自动采集：搜索候选（exam=方案 key，year=年份）。"""
+
+    exam: str
+    year: int
+    extra: str | None = None
+
+
+class AcquisitionExtractRequest(BaseModel):
+    """自动采集：下载 + 提取（url 指向公网 PDF）。"""
+
+    url: str
 
 
 def create_app() -> FastAPI:
@@ -119,6 +135,36 @@ def create_app() -> FastAPI:
             "model": result.model,
             "mock": result.provider == "mock",
         }
+
+    # ---- 自动采集（内容导入指南 通道零；Java ai-bridge 以 REVIEWER 门禁代理）----
+
+    @app.post("/acquisition/search")
+    def acquisition_search(req: AcquisitionSearchRequest) -> dict[str, object]:
+        query = build_query(req.exam, req.year, req.extra)
+        try:
+            candidates = search_pdf(query)
+        except FetchError as e:
+            raise HTTPException(
+                status_code=502, detail={"code": "ACQUISITION_SEARCH_FAILED", "message": str(e)}
+            ) from None
+        return {"query": query, "candidates": candidates}
+
+    @app.post("/acquisition/extract")
+    def acquisition_extract(req: AcquisitionExtractRequest) -> dict[str, object]:
+        try:
+            pdf_bytes = fetch_pdf(req.url)
+        except FetchError as e:
+            raise HTTPException(
+                status_code=400, detail={"code": "ACQUISITION_FETCH_FAILED", "message": str(e)}
+            ) from None
+        try:
+            package = extract_pdf(pdf_bytes, upload=True)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(
+                status_code=422, detail={"code": "ACQUISITION_EXTRACT_FAILED", "message": f"提取失败：{e}"}
+            ) from None
+        package["sourceUrl"] = req.url
+        return package
 
     return app
 

@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-09-28T03:26:49.062Z",
+  "recordedAt": "2026-09-29T02:57:50.911Z",
   "sessionId": "sess_d201e490-364e-4939-84c0-1fe3768dfa80",
   "event": "PostToolUse",
-  "toolName": "Edit",
-  "file": "eval/sync_consistency.py",
-  "outcome": "clear",
+  "toolName": "Write",
+  "file": "app/acquisition/search.py",
+  "outcome": "static_verified",
   "coverage": "complete",
-  "findingCount": 0,
-  "durationMs": 13,
+  "findingCount": 1,
+  "durationMs": 651,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }
