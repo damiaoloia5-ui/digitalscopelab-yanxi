@@ -1424,3 +1424,291 @@ input[type='checkbox'] {
     scroll-behavior: auto;
   }
 }
+
+/* ============================================================
+ * v2 动效与背景装饰层（RP+：过渡/入场/背景）
+ * ============================================================ */
+
+/* ---- 路由过渡：template.tsx 每次导航重新挂载 ---- */
+.yx-tpl {
+  animation: yx-page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes yx-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 交错入场：元素加 .yx-rise 并以 --d 指定延迟 ---- */
+.yx-rise {
+  animation: yx-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes yx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 淡入（无位移，适合整块区域） */
+.yx-fade {
+  animation: yx-fade 420ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes yx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- 落地页背景装饰：印章水印 + 稿纸网格 + 浮动饰块 ---- */
+.yx-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: 104px;
+}
+
+.yx-hero::before {
+  content: '研';
+  position: absolute;
+  right: -40px;
+  top: -72px;
+  font-family: var(--yx-font-display);
+  font-size: 320px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--yx-seal);
+  opacity: 0.055;
+  transform: rotate(-6deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.yx-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--yx-color-border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--yx-color-border) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(620px 340px at 50% 8%, black, transparent 78%);
+  -webkit-mask-image: radial-gradient(620px 340px at 50% 8%, black, transparent 78%);
+  opacity: 0.5;
+}
+
+.yx-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 副印章（左下小方章） */
+.yx-hero-mark .seal {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yx-seal) 12%, transparent);
+}
+
+/* 功能卡悬浮时图标轻弹 */
+.yx-feature .f-icon,
+.yx-tile .tile-icon {
+  transition: transform var(--yx-motion-base) ease;
+}
+
+.yx-feature:hover .f-icon,
+.yx-tile:hover .tile-icon {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+/* ---- 登录页：品牌分栏 ---- */
+.yx-authwrap {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 480px at 12% 0%, color-mix(in srgb, var(--yx-color-primary) 10%, transparent), transparent 70%),
+    radial-gradient(700px 420px at 100% 100%, color-mix(in srgb, var(--yx-seal) 7%, transparent), transparent 70%);
+}
+
+.yx-auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: var(--yx-spacing-8);
+  width: 100%;
+  max-width: 1060px;
+  align-items: center;
+}
+
+.yx-auth-brand {
+  position: relative;
+  display: grid;
+  gap: var(--yx-spacing-5);
+  padding: var(--yx-spacing-6);
+}
+
+.yx-auth-brand .mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--yx-font-display);
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+
+.yx-auth-brand .mark .seal {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--yx-seal);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--yx-seal) 12%, transparent);
+}
+
+.yx-auth-brand .slogan {
+  font-size: 17px;
+  color: var(--yx-color-text-muted);
+  max-width: 400px;
+  line-height: 1.9;
+}
+
+.yx-auth-brand .points {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--yx-color-text-muted);
+}
+
+.yx-auth-brand .points .pt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.yx-auth-brand .points .pt::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--yx-color-primary);
+  transform: rotate(45deg);
+  flex: none;
+}
+
+.yx-auth-brand::after {
+  content: '析';
+  position: absolute;
+  left: -60px;
+  bottom: -110px;
+  font-family: var(--yx-font-display);
+  font-size: 260px;
+  font-weight: 700;
+  color: var(--yx-color-primary);
+  opacity: 0.045;
+  transform: rotate(8deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 880px) {
+  .yx-auth-split {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+  .yx-auth-brand {
+    display: none;
+  }
+}
+
+/* ---- 页头装饰：标题左侧竖签 ---- */
+.yx-pagehead h1 {
+  position: relative;
+  padding-left: 14px;
+}
+
+.yx-pagehead h1::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--yx-color-primary), color-mix(in srgb, var(--yx-color-primary) 40%, var(--yx-seal)));
+}
+
+/* ---- 卡片入场（跟随路由过渡，卡片轻微延迟浮起） ---- */
+.yx-card {
+  animation: yx-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 40ms);
+}
+
+.yx-tile {
+  animation: yx-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 60ms);
+}
+
+/* 做题页答题卡：右栏稍后滑入 */
+.yx-anside {
+  animation: yx-slide-left 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 120ms;
+}
+
+@keyframes yx-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 主按钮微光扫过（一次性，克制） ---- */
+.yx-btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.yx-btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  left: -60px;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  animation: yx-sheen 2.8s ease 1s infinite;
+  pointer-events: none;
+}
+
+@keyframes yx-sheen {
+  0% {
+    left: -60px;
+  }
+  38%,
+  100% {
+    left: calc(100% + 60px);
+  }
+}
+
+.yx-btn-primary:disabled::after {
+  display: none;
+}

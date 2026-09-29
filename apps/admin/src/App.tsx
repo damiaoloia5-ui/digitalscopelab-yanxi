@@ -1,7 +1,6 @@
 import { Layout, Menu } from 'antd';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { tokenStore } from './lib/auth-store';
-import { ADMIN_NAME } from './lib/app-info';
 import { LoginPage } from './pages/Login';
 import { ExamsPage } from './pages/Exams';
 import { TreePage } from './pages/Tree';
@@ -50,8 +49,12 @@ export function App() {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Sider theme="light" width={200}>
-        <div style={{ padding: '16px 16px 8px', fontWeight: 600 }}>{ADMIN_NAME}</div>
+      <Layout.Sider theme="light" width={208} style={{ borderRight: '1px solid #e3e0d5' }}>
+        <div className="yxa-brand">
+          研析
+          <span className="seal" aria-hidden />
+          <span className="env">管理后台</span>
+        </div>
         <Menu
           mode="inline"
           selectedKeys={[location.pathname]}

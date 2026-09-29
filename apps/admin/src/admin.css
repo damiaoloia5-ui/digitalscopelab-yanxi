@@ -1,0 +1,53 @@
+/* 研析后台 · 纸墨主题补充样式（AntD 主题之外的布局细节） */
+
+.yxa-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 12px;
+  font-family: 'Noto Serif SC', 'Source Han Serif SC', Georgia, 'Songti SC', 'SimSun', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #272b33;
+  border-bottom: 1px solid #e3e0d5;
+  margin-bottom: 8px;
+}
+
+.yxa-brand .seal {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #b5482d;
+  transform: rotate(45deg);
+  flex: none;
+}
+
+.yxa-brand .env {
+  margin-left: auto;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #646c7c;
+}
+
+.yxa-pagehead {
+  margin-bottom: 16px;
+}
+
+.yxa-pagehead h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.yxa-pagehead .sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #646c7c;
+}
+
+body {
+  margin: 0;
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { http } from '../lib/api';
 import {
@@ -11,6 +11,9 @@ import {
   IconShuffle,
   IconWrongBook,
 } from '../components/icons';
+
+/** 交错入场延迟工具（配合 .yx-rise） */
+const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
 interface SessionSummary {
   sessionId: string;
@@ -97,14 +100,14 @@ export default function HomePage() {
       <main className="yx-page">
         <div className="yx-container">
           <section className="yx-hero">
-            <h1 className="yx-hero-mark">
+            <h1 className="yx-hero-mark yx-rise" style={d(0)}>
               研析
               <span className="seal" aria-hidden />
             </h1>
-            <p className="yx-hero-tag">
+            <p className="yx-hero-tag yx-rise" style={d(90)}>
               以历年考研真题为核心的智能训练平台。原卷级题库、逐题批改反馈、SM-2 间隔复习与掌握度画像——把「做过的每一道真题」变成看得见的进步。
             </p>
-            <div className="yx-hero-cta">
+            <div className="yx-hero-cta yx-rise" style={d(180)}>
               <Link href="/login" className="yx-btn yx-btn-primary yx-btn-lg">
                 登录 / 注册
                 <IconArrowRight size={16} />
@@ -112,6 +115,49 @@ export default function HomePage() {
               <Link href="/legal" className="yx-btn yx-btn-ghost yx-btn-lg">
                 法律信息
               </Link>
+            </div>
+
+            {/* 界面示意（纯视觉预览，非真实数据） */}
+            <div className="yx-rise" style={{ ...d(260), display: 'grid', justifyItems: 'center', gap: 8 }} aria-hidden>
+              <div
+                className="yx-card"
+                style={{
+                  width: 'min(680px, 100%)',
+                  padding: '20px 24px',
+                  display: 'grid',
+                  gap: 14,
+                  textAlign: 'left',
+                  boxShadow: 'var(--yx-shadow-pop)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span className="yx-qnum">第 3 题</span>
+                  <span className="yx-badge">5 分</span>
+                  <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--yx-color-text-muted)' }}>
+                    共 10 题 · 08:32
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <span style={{ height: 10, borderRadius: 5, background: 'var(--yx-color-bg-subtle)', width: '92%' }} />
+                  <span style={{ height: 10, borderRadius: 5, background: 'var(--yx-color-bg-subtle)', width: '78%' }} />
+                  <span style={{ height: 10, borderRadius: 5, background: 'var(--yx-color-bg-subtle)', width: '85%' }} />
+                </div>
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {['A', 'B', 'C'].map((k, i) => (
+                    <div
+                      key={k}
+                      className={`yx-opt${i === 1 ? ' sel' : ''}`}
+                      style={{ padding: '9px 14px', fontSize: 13, pointerEvents: 'none' }}
+                    >
+                      <span className="key" style={{ width: 22, height: 22, fontSize: 12 }}>
+                        {k}
+                      </span>
+                      <span style={{ height: 8, borderRadius: 4, background: i === 1 ? 'transparent' : 'var(--yx-color-bg-subtle)', width: `${88 - i * 14}%` }} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <span style={{ fontSize: 12, color: 'var(--yx-color-text-muted)', marginTop: -6 }}>界面示意 · 以实际产品为准</span>
             </div>
           </section>
 
@@ -131,8 +177,8 @@ export default function HomePage() {
 
           <section className="yx-section">
             <div className="yx-features">
-              {ENTRIES.map((e) => (
-                <div key={e.href} className="yx-card yx-feature">
+              {ENTRIES.map((e, i) => (
+                <div key={e.href} className="yx-card yx-feature" style={d(60 + i * 80)}>
                   <div className="f-icon">
                     <e.icon size={19} />
                   </div>
@@ -207,8 +253,8 @@ export default function HomePage() {
 
         <section className="yx-section" aria-label="功能入口">
           <div className="yx-features">
-            {ENTRIES.map((e) => (
-              <Link key={e.href} href={e.href} className="yx-tile">
+            {ENTRIES.map((e, i) => (
+              <Link key={e.href} href={e.href} className="yx-tile" style={d(80 + i * 70)}>
                 <span className="tile-icon">
                   <e.icon size={19} />
                 </span>
