@@ -82,6 +82,7 @@ public class QuestionAdminService {
         question.setDifficulty(request.difficulty());
         question.setDifficultySource(request.difficulty() == null ? null : "ESTIMATED");
         question.setExpectedSeconds(request.expectedSeconds());
+        question.setSourceAssetId(request.sourceAssetId());
         question.setVerificationStatus("RAW");
         question.setPublishStatus("DRAFT");
         question.setOptionShuffleAllowed(Boolean.TRUE.equals(request.optionShuffleAllowed()));
@@ -102,6 +103,7 @@ public class QuestionAdminService {
         question.setVariantOfQuestionId(request.variantOfQuestionId());
         question.setQuestionTypeId(request.questionTypeId());
         question.setSchemeId(request.schemeId());
+        question.setSourceAssetId(request.sourceAssetId());
         question.setDifficulty(request.difficulty());
         question.setExpectedSeconds(request.expectedSeconds());
         question.setOptionShuffleAllowed(Boolean.TRUE.equals(request.optionShuffleAllowed()));

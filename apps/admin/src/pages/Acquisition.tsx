@@ -11,6 +11,7 @@ import {
   Table,
   Tag,
   Typography,
+  Upload,
 } from 'antd';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api';
@@ -67,6 +68,9 @@ export function AcquisitionPage() {
   const [startOrder, setStartOrder] = useState(1);
   const [score, setScore] = useState(10);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  /** 上传通道溯源资产（导入时批次级注入，发布门禁 G2413 依据） */
+  const [uploadAssetId, setUploadAssetId] = useState<number | null>(null);
+  const [uploadPaperId, setUploadPaperId] = useState<number | null>(null);
 
   const typesQuery = useQuery({ queryKey: ['question-types'], queryFn: api.listQuestionTypes });
   const papersQuery = useQuery({
@@ -79,6 +83,24 @@ export function AcquisitionPage() {
     mutationFn: () => api.acquisitionSearch({ exam, year, extra: extra || undefined }),
     onSuccess: (r) => setCandidates((r.candidates ?? []) as Candidate[]),
     onError: (e) => message.error(`搜索失败：${e.message}`),
+  });
+
+  /** 人工上传通道：上传完成即自动解析（服务端落存储+建溯源+自动建卷），结果进同一套 ②③ 流程。 */
+  const doUpload = useMutation({
+    mutationFn: (file: File) => {
+      const scheme = (schemesQuery.data ?? []).find(
+        (s) => s.code === exam || (exam === 'CS_408' && s.code === 'CS_408_STD'),
+      );
+      if (!scheme) throw new Error('科目方案映射失败：先在①区选择正确科目');
+      return api.acquisitionUploadExtract(file, { examId: scheme.examId, schemeId: scheme.id, year });
+    },
+    onSuccess: (r) => {
+      setPkg(r.package as unknown as ExtractPackage);
+      setUploadAssetId(r.sourceAssetId);
+      setUploadPaperId(r.paperId);
+      message.success(`文件已入库（溯源 #${r.sourceAssetId}·自动建卷 #${r.paperId}）并解析完成——结果见下方②`);
+    },
+    onError: (e) => message.error(`上传/解析失败：${e.message}`),
   });
 
   const doExtract = useMutation({
@@ -108,7 +130,10 @@ export function AcquisitionPage() {
         options: q.options,
         answer: q.answer,
         optionShuffleAllowed: q.questionTypeCode === 'SINGLE_CHOICE',
-        ...(paperId ? { paperId, paperSortOrder: startOrder + i, paperScore: score } : {}),
+        // 上传通道：自动建卷已就绪（年份过滤依赖卷）；手选卷优先
+        ...(uploadPaperId || paperId
+          ? { paperId: paperId ?? uploadPaperId, paperSortOrder: startOrder + i, paperScore: score }
+          : {}),
       }));
       if (items.some((it) => !it.questionTypeId)) {
         throw new Error('题型映射失败：请先在「题型与考法」页确认题型已建齐');
@@ -116,17 +141,44 @@ export function AcquisitionPage() {
       if (!scheme) {
         throw new Error('科目方案映射失败：未找到对应方案（考试与方案页检查）');
       }
-      return api.batchImportQuestions(items);
+      return api.batchImportQuestions(items, uploadAssetId ?? undefined);
     },
     onSuccess: (r) => {
-      message.success(`已导入 ${r.ok}/${r.total}（全部 DRAFT、已标记科目）→ 请到「审核工作台」发布`);
+      message.success(
+        uploadAssetId
+          ? `已导入 ${r.ok}/${r.total}（DRAFT·已挂上传溯源 #${uploadAssetId}）→ 勾选题可直接「核验并发布」`
+          : `已导入 ${r.ok}/${r.total}（全部 DRAFT、已标记科目）→ 请到「审核工作台」发布`,
+      );
       setPkg(null);
+      setUploadAssetId(null);
+      setUploadPaperId(null);
     },
     onError: (e) => message.error(`导入失败：${e.message}`),
   });
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Card title="①′ 本地上传真题/答案 PDF（拖入或点击选择）" size="small">
+        <Upload.Dragger
+          accept=".pdf"
+          maxCount={1}
+          showUploadList={false}
+          disabled={doUpload.isPending}
+          customRequest={({ file }) => doUpload.mutate(file as File)}
+        >
+          <p className="ant-upload-text" style={{ fontSize: 16 }}>
+            {doUpload.isPending ? '已上传，正在自动解析（大文件可能需要 1-2 分钟）…' : '📎 拖入 PDF，或点击选择文件'}
+          </p>
+          <p className="ant-upload-hint">
+            文字版真题/答案 PDF 效果最佳（自动切题、公式切图保真、答案逐题配对）；扫描版将整页切图转人工。
+            上传后自动保存并建溯源，解析结果进入下方②入库流程。
+          </p>
+        </Upload.Dragger>
+        {doUpload.isError && (
+          <Alert type="error" showIcon style={{ marginTop: 10 }} message={`上传失败：${doUpload.error.message}`} />
+        )}
+      </Card>
+
       <Card title="① 搜索真题" size="small">
         <Space wrap>
           <Select value={exam} onChange={setExam} options={EXAMS} style={{ width: 120 }} />
@@ -271,6 +323,8 @@ export function AcquisitionPage() {
                   }」——训练生成按卷隔离（数一/数二/数三/408 不互串）`}
                 />
                 <Space wrap style={{ marginBottom: 12 }}>
+                  <span>归属科目：</span>
+                  <Select value={exam} onChange={setExam} options={EXAMS} style={{ width: 130 }} />
                   <span>编入试卷（可选）：</span>
                   <Select
                     allowClear

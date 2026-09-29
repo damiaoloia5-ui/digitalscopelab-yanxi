@@ -103,7 +103,9 @@ public class AdminQuestionController {
      */
     public record BatchImportRequest(
             @NotEmpty(message = "items 不能为空") @Size(max = BATCH_MAX, message = "单批最多 200 题")
-            List<QuestionUpsertRequest> items) {}
+            List<QuestionUpsertRequest> items,
+            /** 批次级溯源资产（人工上传通道：整批题目直挂上传文件，发布门禁 G2413 依据）。 */
+            Long sourceAssetId) {}
 
     public record BatchItemResult(int index, boolean ok, Long questionId, String error) {}
 
@@ -122,7 +124,10 @@ public class AdminQuestionController {
                 continue;
             }
             try {
-                Question q = entryFacade.create(item);
+                QuestionUpsertRequest effective = request.sourceAssetId() == null || item.sourceAssetId() != null
+                        ? item
+                        : withAsset(item, request.sourceAssetId());
+                Question q = entryFacade.create(effective);
                 results.add(new BatchItemResult(i, true, q.getId(), null));
                 ok++;
             } catch (Exception e) {
@@ -140,5 +145,32 @@ public class AdminQuestionController {
         out.put("failed", request.items().size() - ok);
         out.put("results", results);
         return Result.ok(out);
+    }
+
+    /** 批次级溯源注入（record 无 wither：重建带 sourceAssetId 的请求）。 */
+    private static QuestionUpsertRequest withAsset(QuestionUpsertRequest i, Long assetId) {
+        return new QuestionUpsertRequest(
+                i.origin(),
+                i.variantOfQuestionId(),
+                i.questionTypeId(),
+                i.schemeId(),
+                i.difficulty(),
+                i.expectedSeconds(),
+                i.stemBlocks(),
+                i.stemText(),
+                i.originalContent(),
+                i.options(),
+                i.answer(),
+                i.explanationBlocks(),
+                i.optionShuffleAllowed(),
+                i.shuffleRule(),
+                i.kpPrimaryNodeId(),
+                i.kpNodeIds(),
+                i.subQuestions(),
+                i.paperId(),
+                i.paperSectionId(),
+                i.paperSortOrder(),
+                i.paperScore(),
+                assetId);
     }
 }

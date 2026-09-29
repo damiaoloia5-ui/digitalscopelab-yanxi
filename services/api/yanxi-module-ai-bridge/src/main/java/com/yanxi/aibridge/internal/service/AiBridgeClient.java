@@ -113,4 +113,48 @@ public class AiBridgeClient {
             throw new ApiException(ErrorCode.AI_PROVIDER_NOT_CONFIGURED, "AI 服务不可达");
         }
     }
+
+    /**
+     * 人工上传通道：multipart 文件 POST（/acquisition/extract-file）。
+     * 文件内容为服务端读出的字节（非用户可控 URL），错误透传语义与 postJson 一致。
+     */
+    public Map<String, Object> postFile(String path, byte[] file, String filename, int timeoutSec) {
+        try {
+            String boundary = "----yanxi-" + System.currentTimeMillis();
+            var out = new java.io.ByteArrayOutputStream();
+            out.writeBytes(("--" + boundary + "\r\n"
+                            + "Content-Disposition: form-data; name=\"file\"; filename=\"" + sanitizeFilename(filename)
+                            + "\"\r\n"
+                            + "Content-Type: application/pdf\r\n\r\n")
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            out.writeBytes(file);
+            out.writeBytes(("\r\n--" + boundary + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            HttpRequest req = HttpRequest.newBuilder(URI.create(baseUrl + path))
+                    .timeout(Duration.ofSeconds(timeoutSec))
+                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray()))
+                    .build();
+            HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString());
+            JsonNode data = objectMapper.readTree(resp.body());
+            if (resp.statusCode() == 200) {
+                return objectMapper.convertValue(data, Map.class);
+            }
+            String message = data.path("detail").path("message").asText(null);
+            if (message == null) {
+                message = data.path("detail").asText(null);
+            }
+            throw new ApiException(
+                    ErrorCode.AI_CALL_FAILED, message != null ? message : "AI Worker HTTP " + resp.statusCode());
+        } catch (ApiException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ApiException(ErrorCode.AI_PROVIDER_NOT_CONFIGURED, "AI 服务不可达");
+        }
+    }
+
+    /** multipart 文件名只留安全字符（防 header 注入）。 */
+    private static String sanitizeFilename(String name) {
+        String safe = name == null ? "upload.pdf" : name.replaceAll("[^\\w.\\-\\u4e00-\\u9fa5]", "_");
+        return safe.isBlank() ? "upload.pdf" : safe;
+    }
 }

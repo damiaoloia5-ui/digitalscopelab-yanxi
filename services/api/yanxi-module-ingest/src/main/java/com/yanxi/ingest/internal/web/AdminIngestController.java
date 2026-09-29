@@ -19,6 +19,7 @@ import com.yanxi.common.ErrorCode;
 import com.yanxi.common.Result;
 import com.yanxi.ingest.internal.service.AssetIngestService;
 import com.yanxi.ingest.internal.service.AuditService;
+import com.yanxi.ingest.internal.service.ManualUploadService;
 import com.yanxi.ingest.internal.service.PipelineAdminService;
 import com.yanxi.ingest.internal.service.ReviewService;
 import com.yanxi.ingest.internal.service.SourceAdminService;
@@ -41,17 +42,45 @@ public class AdminIngestController {
 
     private final AuditService auditService;
 
+    private final ManualUploadService manualUpload;
+
     public AdminIngestController(
             SourceAdminService sourceAdmin,
             AssetIngestService assetIngest,
             PipelineAdminService pipelineAdmin,
             ReviewService reviewService,
-            AuditService auditService) {
+            AuditService auditService,
+            ManualUploadService manualUpload) {
         this.sourceAdmin = sourceAdmin;
         this.assetIngest = assetIngest;
         this.pipelineAdmin = pipelineAdmin;
         this.reviewService = reviewService;
         this.auditService = auditService;
+        this.manualUpload = manualUpload;
+    }
+
+    /**
+     * 人工上传通道（拖入/选择 PDF）：落存储+建溯源+自动建卷后自动开始解析（同步提取，分钟级）。
+     * 返回题目包（items 含答案）+paperId——入库仍由前端走批量导入（全 DRAFT→审核发布，内容门禁不绕过）。
+     */
+    @PostMapping("/acquisition/upload-extract")
+    public Result<Map<String, Object>> uploadExtract(
+            Authentication auth,
+            @org.springframework.web.bind.annotation.RequestParam("file") MultipartFile file,
+            @org.springframework.web.bind.annotation.RequestParam Long examId,
+            @org.springframework.web.bind.annotation.RequestParam Long schemeId,
+            @org.springframework.web.bind.annotation.RequestParam Integer year) {
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "文件为空");
+        }
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "读取上传内容失败");
+        }
+        return Result.ok(manualUpload.uploadAndExtract(
+                operator(auth), file.getOriginalFilename(), bytes, examId, schemeId, year));
     }
 
     // ---------- Source ----------

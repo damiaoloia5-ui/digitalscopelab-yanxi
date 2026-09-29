@@ -1,4 +1,4 @@
-import { http, type PageData } from './client';
+import { http, postForm, type PageData } from './client';
 import type {
   Exam,
   Paper,
@@ -153,14 +153,14 @@ export const api = {
   createQuestion: (data: QuestionUpsert) => http.post<QuestionSummary>('/api/v1/admin/questions', data),
   updateQuestion: (id: number, data: QuestionUpsert) =>
     http.put<QuestionSummary>(`/api/v1/admin/questions/${id}`, data),
-  /** 批量导入（逐题独立事务；全部 DRAFT 入库→审核工作台发布）。items 字段同 QuestionUpsert。 */
-  batchImportQuestions: (items: unknown[]) =>
+  /** 批量导入（逐题独立事务；全部 DRAFT 入库→审核工作台发布）。sourceAssetId 为批次级溯源（人工上传通道）。 */
+  batchImportQuestions: (items: unknown[], sourceAssetId?: number) =>
     http.post<{
       total: number;
       ok: number;
       failed: number;
       results: { index: number; ok: boolean; questionId?: number; error?: string }[];
-    }>('/api/v1/admin/questions/batch', { items }),
+    }>('/api/v1/admin/questions/batch', { items, sourceAssetId: sourceAssetId ?? null }),
   /** 批量人工核验+发布（逐题走全量发布门禁：先 HUMAN_VERIFIED 再 publish；单题失败不回滚整批）。 */
   bulkVerifyPublish: (questionIds: number[]) =>
     http.post<{ questionId: number; ok: boolean; publishStatus?: string; error?: string }[]>(
@@ -173,4 +173,19 @@ export const api = {
   /** 自动采集：下载并提取 PDF（公式保真；返回题目包）。 */
   acquisitionExtract: (params: { url: string }) =>
     http.post<Record<string, unknown>>('/api/v1/admin/acquisition/extract', params),
+  /** 人工上传通道：拖入/选择 PDF → 落存储+建溯源+自动建卷 → 自动解析（返回题目包+paperId）。 */
+  acquisitionUploadExtract: (file: File, meta: { examId: number; schemeId: number; year: number }) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('examId', String(meta.examId));
+    fd.append('schemeId', String(meta.schemeId));
+    fd.append('year', String(meta.year));
+    return postForm<{
+      sourceId: number;
+      sourceAssetId: number;
+      storageKey: string;
+      paperId: number;
+      package: Record<string, unknown>;
+    }>('/api/v1/admin/acquisition/upload-extract', fd);
+  },
 };

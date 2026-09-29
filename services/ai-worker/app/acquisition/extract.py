@@ -31,6 +31,10 @@ _OPTION = re.compile(r"^[（(]?\s*([A-D])\s*[）)．.、]")
 _ANSWER_HEAD = re.compile(r"^(参考答案|答案|试题答案|标准答案)")
 # 答案对："1.C" / "12.AB"（多选）/ "3、D" —— 一行多对（"1.C 2.A 3.B"）逐对解析
 _ANSWER_PAIR = re.compile(r"([1-9]\d?)\s*[.、．:：]?\s*([A-D]{1,4})(?![A-Za-z])")
+# 答案区文本对（填空/解答参考答案）："5. y=3x-2    6. 12" → {5: "y=3x-2"}（选项对已被 _ANSWER_PAIR 消化）
+_ANSWER_TEXT_PAIR = re.compile(r"([1-9]\d?)\s*[.、．:：]\s*(?![A-D][^A-Za-z0-9])(\S.{0,79}?)(?=\s+[1-9]\d?\s*[.、．:：]\s|$)")
+# 行内多选项标记："（A）0 （B）1 （C）2 （D）3" 整行成一个选项 A 的场景按标记切分
+_OPTION_INLINE = re.compile(r"[（(]\s*([A-D])\s*[）)．.、]")
 
 # 章节词 → 题型 code（前端映射为环境 questionTypeId）
 _SECTION_TYPE: list[tuple[str, str]] = [
@@ -88,9 +92,13 @@ def _upload(key: str, data: bytes, content_type: str, upload: bool) -> str:
         return key
 
 
-def _parse_answers(lines: list[dict]) -> dict[int, list[str]]:
-    """答案区解析：'参考答案' 标题后的 '1.C 2.A …'（一行多对）→ {题号: [keys]}。"""
+def _parse_answers(lines: list[dict]) -> tuple[dict[int, list[str]], dict[int, str]]:
+    """答案区解析：'参考答案' 标题后 →
+    - 选择键对 '1.C 2.A …'（一行多对）→ {题号: [keys]}
+    - 文本对（填空/解答参考）'5. y=3x-2  6. 12' → {题号: 文本}（选项对先行消化）
+    """
     answers: dict[int, list[str]] = {}
+    texts: dict[int, str] = {}
     in_answer_zone = False
     hit_run = 0
     for ln in lines:
@@ -105,9 +113,13 @@ def _parse_answers(lines: list[dict]) -> dict[int, list[str]]:
             for no_str, keys in pairs:
                 answers[int(no_str)] = list(keys)
             hit_run += len(pairs)
-        elif hit_run >= 3 and t and not re.match(r"^[1-9]", t):
+            continue
+        for no_str, text in _ANSWER_TEXT_PAIR.findall(t):
+            texts[int(no_str)] = text.strip()
+            hit_run += 1
+        if hit_run >= 3 and t and not re.match(r"^[1-9]", t):
             break
-    return answers
+    return answers, texts
 
 
 def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
@@ -156,7 +168,7 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
         }
 
     # ---- 文字版：切题 + 公式行切图 ----
-    answers = _parse_answers(lines)
+    answers, answer_texts = _parse_answers(lines)
     questions: list[dict] = []
     current: dict | None = None
     current_type: str | None = None
@@ -168,7 +180,7 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
         if current is None:
             return
         if current["rawLines"]:
-            questions.append(_finalize(current, answers.get(current["no"])))
+            questions.append(_finalize(current, answers.get(current["no"]), answer_texts.get(current["no"])))
         current = None
 
     def new_question(no: int) -> None:
@@ -199,7 +211,15 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
             continue
         opt_m = _OPTION.match(t)
         if opt_m and current is not None:
-            current["options"].append({"key": opt_m.group(1), "line": ln})
+            # 同行多选项（"（A）0 （B）1 （C）2 （D）3"）：按标记切分——整行当一个选项会让答案配不上键
+            marks = list(_OPTION_INLINE.finditer(t))
+            if len(marks) >= 2:
+                for i, m in enumerate(marks):
+                    end = marks[i + 1].start() if i + 1 < len(marks) else len(t)
+                    seg = t[m.start():end].strip()
+                    current["options"].append({"key": m.group(1), "line": {**ln, "text": seg}})
+            else:
+                current["options"].append({"key": opt_m.group(1), "line": ln})
             continue
         q_m = _Q_DOT.match(t) or _Q_PAREN.match(t)
         if q_m and current_type is not None:
@@ -250,10 +270,16 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 options_out.append({"key": o["key"], "blocks": [{"type": "text", "text": o["line"]["text"]}]})
 
         answer: dict = {}
-        if q["typeCode"] == "SINGLE_CHOICE" and q.get("answerKeys"):
+        if q["typeCode"] in ("SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE") and q.get("answerKeys"):
             valid = [k for k in q["answerKeys"] if k in {o["key"] for o in options_out}]
             if valid:
                 answer = {"correctKeys": valid}
+        elif q["typeCode"] == "FILL_BLANK" and q.get("answerText"):
+            # 填空参考答案（多空按空白切分，一一对应；门禁 G2404 认 blanks[].standard）
+            parts = [p.strip(" .;，；、") for p in str(q["answerText"]).split() if p.strip(" .;，；、")]
+            answer = {"blanks": [{"standard": p} for p in parts] or [{"standard": str(q["answerText"])}]}
+        elif q["typeCode"] in ("SOLUTION", "COMPREHENSIVE") and q.get("answerText"):
+            answer = {"reference": str(q["answerText"])}
 
         total_lines = conf_lines + formula_lines
         out_questions.append(
@@ -292,6 +318,7 @@ def _join(parts: list[str]) -> str:
     return re.sub(r"\s+", " ", "".join(p + " " for p in parts)).strip()
 
 
-def _finalize(q: dict, answer_keys: list[str] | None) -> dict:
+def _finalize(q: dict, answer_keys: list[str] | None, answer_text: str | None = None) -> dict:
     q["answerKeys"] = answer_keys or []
+    q["answerText"] = answer_text
     return q

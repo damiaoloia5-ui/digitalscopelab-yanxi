@@ -1,14 +1,14 @@
 {
   "schemaVersion": "mimosa-hook-status/v1",
-  "recordedAt": "2026-09-29T02:57:50.911Z",
+  "recordedAt": "2026-09-29T09:25:45.002Z",
   "sessionId": "sess_d201e490-364e-4939-84c0-1fe3768dfa80",
   "event": "PostToolUse",
-  "toolName": "Write",
-  "file": "app/acquisition/search.py",
-  "outcome": "static_verified",
-  "coverage": "complete",
-  "findingCount": 1,
-  "durationMs": 651,
+  "toolName": "Edit",
+  "file": "D:\\AIProjects\\研析考研真题训练平台\\apps\\admin\\src\\pages\\Acquisition.tsx",
+  "outcome": "inconclusive",
+  "coverage": "partial",
+  "findingCount": 0,
+  "durationMs": 7,
   "hostState": "hook_complete",
   "reportHint": ".mimosa/reports/"
 }

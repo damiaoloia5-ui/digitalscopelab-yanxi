@@ -42,7 +42,57 @@ public final class QuestionDtos {
             Long paperId,
             Long paperSectionId,
             Integer paperSortOrder,
-            Double paperScore) {
+            Double paperScore,
+            /** 溯源资产（人工上传通道：题目直挂上传文件，发布门禁 G2413 依据）。 */
+            Long sourceAssetId) {
+
+        /** 兼容构造（人工上传通道前签名，sourceAssetId=null）：既有测试/调用方不改即编译。 */
+        public QuestionUpsertRequest(
+                String origin,
+                Long variantOfQuestionId,
+                Long questionTypeId,
+                Long schemeId,
+                Integer difficulty,
+                Integer expectedSeconds,
+                List<ContentBlock> stemBlocks,
+                String stemText,
+                String originalContent,
+                List<OptionBlock> options,
+                Map<String, Object> answer,
+                List<ContentBlock> explanationBlocks,
+                Boolean optionShuffleAllowed,
+                Map<String, Object> shuffleRule,
+                Long kpPrimaryNodeId,
+                List<Long> kpNodeIds,
+                List<SubQuestionUpsert> subQuestions,
+                Long paperId,
+                Long paperSectionId,
+                Integer paperSortOrder,
+                Double paperScore) {
+            this(
+                    origin,
+                    variantOfQuestionId,
+                    questionTypeId,
+                    schemeId,
+                    difficulty,
+                    expectedSeconds,
+                    stemBlocks,
+                    stemText,
+                    originalContent,
+                    options,
+                    answer,
+                    explanationBlocks,
+                    optionShuffleAllowed,
+                    shuffleRule,
+                    kpPrimaryNodeId,
+                    kpNodeIds,
+                    subQuestions,
+                    paperId,
+                    paperSectionId,
+                    paperSortOrder,
+                    paperScore,
+                    null);
+        }
 
         /** 兼容构造（V763 前签名，schemeId=null）：既有测试/调用方不改即编译。 */
         public QuestionUpsertRequest(
