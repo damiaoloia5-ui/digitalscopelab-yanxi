@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { http, getBase } from "../api";
 import { C, R, SHADOW } from "../theme";
-import { Badge, Card, Chip, FadeIn, PrimaryButton, SectionTitle, Segmented, Sheet, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, Chip, FadeIn, SectionTitle, Segmented, Sheet, TouchableScale } from "../components/ui";
 import { KatexView } from "../components/KatexView";
 
 export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
@@ -284,12 +284,8 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
                     textAlignVertical="top"
                   />
                   <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-                    <TouchableScale onPress={askHint} style={st.ghostBtn}>
-                      <Text style={{ color: C.primary, fontSize: 13, fontWeight: "600" }}>提示 L{hintLevel + 1}</Text>
-                    </TouchableScale>
-                    <TouchableScale onPress={() => save(answer)} style={st.ghostBtn}>
-                      <Text style={{ color: C.primary, fontSize: 13, fontWeight: "600" }}>保存作答</Text>
-                    </TouchableScale>
+                    <Button title={`提示 L${hintLevel + 1}`} variant="soft" size="sm" onPress={askHint} />
+                    <Button title="保存作答" variant="ghost" size="sm" onPress={() => save(answer)} />
                   </View>
                   {hintBlocks && (
                     <View style={st.hintBox}>
@@ -319,14 +315,16 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
             )}
 
             <FadeIn delay={200} style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
-              <PrimaryButton title="上一题" onPress={() => setOrder(order - 1)} disabled={order <= 1} style={{ flex: 1, paddingVertical: 11 }} />
-              <PrimaryButton
+              <Button title="上一题" variant="ghost" size="md" onPress={() => setOrder(order - 1)} disabled={order <= 1} style={{ flex: 1 }} />
+              <Button
                 title="下一题"
+                variant="soft"
+                size="md"
                 onPress={() => setOrder(order + 1)}
                 disabled={order >= total}
-                style={{ flex: 1, paddingVertical: 11 }}
+                style={{ flex: 1 }}
               />
-              <PrimaryButton title="交卷" tone="seal" onPress={submitPaper} style={{ flex: 1, paddingVertical: 11 }} />
+              <Button title="交卷" variant="danger" size="md" onPress={submitPaper} style={{ flex: 1 }} />
             </FadeIn>
           </View>
         )}
@@ -439,8 +437,7 @@ const st = StyleSheet.create({
     borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 12, fontSize: 15, color: C.ink,
     backgroundColor: "#FFFDF8", minHeight: 160, lineHeight: 24,
   },
-  ghostBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, backgroundColor: C.primarySoft },
-  hintBox: { backgroundColor: C.bgDeep, borderRadius: R.md, padding: 10 },
+  ghostBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, backgroundColor: C.primarySoft },  hintBox: { backgroundColor: C.bgDeep, borderRadius: R.md, padding: 10 },
   aiPanel: { fontSize: 13.5, lineHeight: 22, color: C.ink, backgroundColor: "#F0F2FB", borderRadius: R.md, padding: 12 },
   ansCell: {
     width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.bgCard,

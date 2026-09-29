@@ -7,7 +7,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Card, Chip, FadeIn, PrimaryButton, SectionTitle, Segmented, TouchableScale } from "../components/ui";
+import { Button, Card, Chip, FadeIn, SectionTitle, Segmented, TouchableScale } from "../components/ui";
 import { TopBack } from "./ResultScreen";
 
 export function RandomScreen({ onClose, onStart }) {
@@ -170,10 +170,16 @@ export function RandomScreen({ onClose, onStart }) {
           )}
 
           <View style={{ flexDirection: "row", gap: 10 }}>
-            <TouchableScale onPress={doPreview} disabled={!schemeId} style={[st.ghost, { flex: 1 }]}>
-              <Text style={{ color: schemeId ? C.primary : C.inkFaint, textAlign: "center", fontWeight: "600", fontSize: 14 }}>预览题池</Text>
-            </TouchableScale>
-            <PrimaryButton title={busy ? "生成中…" : "生成训练"} onPress={generate} disabled={!schemeId || busy} style={{ flex: 1.4 }} />
+            <Button title="预览题池" variant="ghost" size="lg" onPress={doPreview} disabled={!schemeId} style={{ flex: 1 }} />
+            <Button
+              title={busy ? "生成中…" : "生成训练"}
+              variant="primary"
+              size="lg"
+              loading={busy}
+              onPress={generate}
+              disabled={!schemeId}
+              style={{ flex: 1.4 }}
+            />
           </View>
         </Card>
       </FadeIn>

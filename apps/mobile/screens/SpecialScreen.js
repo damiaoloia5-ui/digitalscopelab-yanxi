@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "re
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, Chip, EmptyState, FadeIn, SectionTitle, TouchableScale } from "../components/ui";
 import { TopBack } from "./ResultScreen";
 
 export function SpecialScreen({ onClose, onStart }) {
@@ -99,9 +99,7 @@ export function SpecialScreen({ onClose, onStart }) {
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                           <View style={st.discIcon}><Ionicons name="layers" size={17} color={C.primary} /></View>
                           <Text style={{ fontSize: 15, fontWeight: "700", color: C.ink, flex: 1 }}>{d.name}</Text>
-                          <TouchableScale onPress={() => startTraining(d.id)} disabled={busy} style={st.goBtn}>
-                            <Text style={{ color: "#FFFDF8", fontSize: 12, fontWeight: "700" }}>{busy ? "…" : "开始"}</Text>
-                          </TouchableScale>
+                          <Button title={busy ? "…" : "开始"} variant="primary" size="sm" loading={busy} onPress={() => startTraining(d.id)} disabled={busy} />
                         </View>
                         <View style={{ flexDirection: "row", gap: 6 }}>
                           <Badge text={`${s?.questionCount ?? 0} 道真题`} />

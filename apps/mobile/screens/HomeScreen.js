@@ -114,7 +114,7 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
               <SchemeChip key={s.id} s={s} on={schemeId === s.id} onPress={() => setSchemeId(s.id)} />
             ))}
           </View>
-          <PrimaryButton title={busy ? "创建中…" : "开始训练"} onPress={startTraining} disabled={busy || !schemeId} />
+          <PrimaryButton title={busy ? "创建中…" : "开始训练"} loading={busy} onPress={startTraining} disabled={busy || !schemeId} />
           <Text style={{ fontSize: 11, color: C.inkFaint, textAlign: "center" }}>只练所选科目的已发布真题——数一/数二/数三/408 互不混卷</Text>
         </Card>
         )}

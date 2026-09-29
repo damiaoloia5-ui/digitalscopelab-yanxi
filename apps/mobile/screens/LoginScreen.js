@@ -103,6 +103,9 @@ export function LoginScreen({ onDone }) {
 
           <PrimaryButton
             title={busy ? (isLogin ? "登录中…" : "创建中…") : isLogin ? "登录" : "注册并登录"}
+            loading={busy}
+            size="lg"
+            block
             onPress={submit}
             disabled={busy || !email || !pass}
           />

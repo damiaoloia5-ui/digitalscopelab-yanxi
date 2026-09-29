@@ -1,19 +1,28 @@
 /**
  * 研析移动端 UI 组件库（动效核心）：
  * - FadeIn：交错入场（上移+淡入，spring 曲线）
- * - TouchableScale：按压弹性缩放（成熟 App 手感的关键）
+ * - Button：按钮体系（5 变体 × 3 尺寸，涟漪+触感+加载态）
+ * - TouchableScale：按压缩放（快计时——跟手不拖沓）
  * - ProgressRing：SVG 环形进度（Animated 插值）
  * - Card / Badge / SectionTitle：纸墨视觉原子
  * - ScreenHeader：安全区顶栏（避开状态栏/刘海——上架级适配）
  * - Skeleton：骨架屏（内容加载态）
  */
 import React, { useEffect, useRef, memo } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
 import Svg, { Circle } from "react-native-svg";
 import { C, R, SHADOW } from "../theme";
 
 const Spring = { friction: 7, tension: 40, useNativeDriver: true };
+
+/** 轻触感（真机生效；模拟器/不支持时静默）。 */
+function tapHaptic() {
+  try {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  } catch {}
+}
 
 /** 交错入场容器：delay 毫秒后上移+淡入。 */
 export function FadeIn({ delay = 0, y = 18, children, style }) {
@@ -35,20 +44,121 @@ export function FadeIn({ delay = 0, y = 18, children, style }) {
   );
 }
 
-/** 按压弹性缩放（0.97）——所有可点区域统一手感。 */
-export function TouchableScale({ onPress, disabled, style, scaleTo = 0.97, children, ...rest }) {
+/** 按压缩放（快计时 80/180ms——跟手；慢弹簧是"发肉"手感的根源）。 */
+export function TouchableScale({ onPress, disabled, style, scaleTo = 0.98, haptic = false, children, ...rest }) {
   const s = useRef(new Animated.Value(1)).current;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      onPressIn={() => Animated.spring(s, { toValue: scaleTo, ...Spring }).start()}
-      onPressOut={() => Animated.spring(s, { toValue: 1, ...Spring }).start()}
+      onPressIn={() => {
+        if (haptic) tapHaptic();
+        Animated.timing(s, { toValue: scaleTo, duration: 80, useNativeDriver: true }).start();
+      }}
+      onPressOut={() => Animated.timing(s, { toValue: 1, duration: 180, useNativeDriver: true }).start()}
       {...rest}
     >
       <Animated.View style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>
     </Pressable>
   );
+}
+
+// ---------- 按钮体系（观感与手感的核心） ----------
+
+const BTN_VARIANTS = {
+  /** 主操作：一屏至多一个 */
+  primary: { bg: C.primary, fg: "#FFFEFB", ripple: "rgba(255,255,255,0.22)", shadow: true },
+  /** 次操作：主操作的轻量伴随（预览/保存/继续类） */
+  soft: { bg: C.primarySoft, fg: C.primary, ripple: "rgba(58,88,197,0.12)" },
+  /** 弱操作/导航：描边轻量 */
+  ghost: { bg: "#FFFEFB", fg: C.ink, border: true, ripple: "rgba(38,42,50,0.07)" },
+  /** 危险/终结操作：交卷、注销 */
+  danger: { bg: C.seal, fg: "#FFFEFB", ripple: "rgba(255,255,255,0.22)", shadow: true },
+  dangerSoft: { bg: "#F7E8E2", fg: C.seal, ripple: "rgba(181,72,45,0.12)" },
+  /** 纯文字链接 */
+  text: { bg: "transparent", fg: C.primary },
+};
+
+const BTN_SIZES = {
+  lg: { h: 52, px: 18, fs: 16, gap: 8 },
+  md: { h: 46, px: 16, fs: 14.5, gap: 7 },
+  sm: { h: 36, px: 14, fs: 13, gap: 6 },
+};
+
+/**
+ * 按钮统一组件。
+ * - 手感：原生涟漪（android_ripple）+ 80ms 快缩放 + 轻触感（真机）；
+ * - 状态：disabled 只降透明度（保留色彩身份，不脏灰）；loading 换指示器并锁定按压；
+ * - 层级：primary 一屏一个，其余用 soft/ghost——满屏实底按钮是"重"的根源。
+ */
+export function Button({
+  title,
+  onPress,
+  variant = "primary",
+  size = "md",
+  disabled = false,
+  loading = false,
+  icon,
+  block = false,
+  style,
+  textStyle,
+}) {
+  const v = BTN_VARIANTS[variant] ?? BTN_VARIANTS.primary;
+  const s = BTN_SIZES[size] ?? BTN_SIZES.md;
+  const off = disabled || loading;
+  const sc = useRef(new Animated.Value(1)).current;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={off}
+      onPressIn={() => {
+        if (!off) {
+          tapHaptic();
+          Animated.timing(sc, { toValue: 0.97, duration: 80, useNativeDriver: true }).start();
+        }
+      }}
+      onPressOut={() => Animated.timing(sc, { toValue: 1, duration: 180, useNativeDriver: true }).start()}
+      android_ripple={variant === "text" || off ? undefined : { color: v.ripple, foreground: true }}
+    >
+      <Animated.View
+        style={[
+          {
+            height: s.h,
+            paddingHorizontal: s.px,
+            borderRadius: variant === "text" ? R.sm : 14,
+            backgroundColor: v.bg,
+            borderWidth: v.border ? 1.5 : 0,
+            borderColor: v.border ? C.line : "transparent",
+            alignItems: "center",
+            justifyContent: "center",
+            flexDirection: "row",
+            gap: s.gap,
+            alignSelf: block ? "stretch" : "auto",
+            opacity: disabled ? 0.4 : 1,
+            overflow: "hidden",
+          },
+          v.shadow && !off && SHADOW.card,
+          style,
+        ]}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={v.fg} />
+        ) : (
+          <>
+            {icon}
+            <Text style={[{ color: v.fg, fontSize: s.fs, fontWeight: "700", letterSpacing: 0.3 }, textStyle]} numberOfLines={1}>
+              {title}
+            </Text>
+          </>
+        )}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/** 兼容别名：旧调用（PrimaryButton）自动获得新手感；新代码请用 Button + variant。 */
+export function PrimaryButton(props) {
+  return <Button {...props} tone={undefined} variant={props.tone === "seal" ? "danger" : "primary"} />;
 }
 
 /** SVG 环形进度（正确率/掌握度）。 */
@@ -119,30 +229,6 @@ export function SectionTitle({ title, action }) {
       <Text style={{ fontSize: 16, fontWeight: "700", color: C.ink, flex: 1 }}>{title}</Text>
       {action}
     </View>
-  );
-}
-
-/** 主按钮（靛蓝实底 + 缩放手感；52pt 触达高度——上架级可点性）。 */
-export function PrimaryButton({ title, onPress, disabled, tone = "primary", style }) {
-  const bg = tone === "primary" ? C.primary : tone === "seal" ? C.seal : C.ink;
-  return (
-    <TouchableScale
-      onPress={onPress}
-      disabled={disabled}
-      style={[
-        {
-          backgroundColor: disabled ? C.line : bg,
-          borderRadius: 14,
-          paddingVertical: 15,
-          alignItems: "center",
-          justifyContent: "center",
-          opacity: disabled ? 0.55 : 1,
-        },
-        style,
-      ]}
-    >
-      <Text style={{ color: "#FFFEFB", fontSize: 16, fontWeight: "700", letterSpacing: 0.4 }}>{title}</Text>
-    </TouchableScale>
   );
 }
 

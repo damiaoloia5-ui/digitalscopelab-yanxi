@@ -7,7 +7,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { http } from "../api";
 import { C, R, SHADOW } from "../theme";
-import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, FadeIn, SectionTitle, TouchableScale } from "../components/ui";
 import { KatexView } from "../components/KatexView";
 
 const RESULT_BADGE = {
@@ -168,8 +168,8 @@ export function ResultScreen({ sessionId, onClose, onGoWrongbook }) {
         </FadeIn>
 
         <FadeIn delay={150} style={{ flexDirection: "row", gap: 10, marginTop: 20 }}>
-          <PrimaryButton title="去错题本复习" onPress={onGoWrongbook} style={{ flex: 1 }} />
-          <PrimaryButton title="返回" tone="ink" onPress={onClose} style={{ flex: 1 }} />
+          <Button title="去错题本复习" variant="primary" size="lg" onPress={onGoWrongbook} style={{ flex: 1 }} />
+          <Button title="返回" variant="ghost" size="lg" onPress={onClose} style={{ flex: 1 }} />
         </FadeIn>
       </ScrollView>
     </View>

@@ -214,7 +214,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
       <Sheet visible={sheet === "nick"} onClose={() => setSheet(null)} title="修改昵称">
         <View style={{ gap: 12 }}>
           <TextInput style={st.input} value={nick} onChangeText={setNick} maxLength={32} placeholder="输入新昵称" placeholderTextColor={C.inkFaint} />
-          <PrimaryButton title={busy ? "保存中…" : "保存"} onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname} />
+          <PrimaryButton title={busy ? "保存中…" : "保存"} loading={busy} onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname} />
         </View>
       </Sheet>
 
@@ -224,7 +224,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
           <TextInput style={st.input} placeholder="当前密码" value={oldPw} onChangeText={setOldPw} secureTextEntry placeholderTextColor={C.inkFaint} />
           <TextInput style={st.input} placeholder="新密码（至少 8 位）" value={newPw} onChangeText={setNewPw} secureTextEntry placeholderTextColor={C.inkFaint} />
           <TextInput style={st.input} placeholder="再次输入新密码" value={newPw2} onChangeText={setNewPw2} secureTextEntry placeholderTextColor={C.inkFaint} />
-          <PrimaryButton title={busy ? "提交中…" : "确认修改"} onPress={savePw} disabled={busy || !oldPw || newPw.length < 8 || !newPw2} />
+          <PrimaryButton title={busy ? "提交中…" : "确认修改"} loading={busy} onPress={savePw} disabled={busy || !oldPw || newPw.length < 8 || !newPw2} />
           <Text style={{ fontSize: 11.5, color: C.inkFaint, textAlign: "center" }}>修改成功后，其他设备需要重新登录</Text>
         </View>
       </Sheet>

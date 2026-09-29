@@ -7,7 +7,7 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C } from "../theme";
-import { Badge, Card, CardSkeleton, EmptyState, FadeIn, PrimaryButton, ProgressRing, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, CardSkeleton, EmptyState, FadeIn, ProgressRing, SectionTitle, TouchableScale } from "../components/ui";
 
 export function StatsScreen({ onStartSession }) {
   const [ov, setOv] = useState(null);
@@ -87,10 +87,14 @@ export function StatsScreen({ onStartSession }) {
             ) : (
               (ov.masteryWeak ?? []).slice(0, 6).map((m) => <MasteryRow key={m.kp_node_id} m={m} tone={C.danger} />)
             )}
-            <TouchableScale onPress={startWeakness} style={st.weakBtn}>
-              <Ionicons name="flame" size={14} color={C.seal} />
-              <Text style={{ color: C.seal, fontSize: 13, fontWeight: "700", marginLeft: 6 }}>发起今日薄弱点训练</Text>
-            </TouchableScale>
+            <Button
+              title="发起今日薄弱点训练"
+              variant="dangerSoft"
+              size="md"
+              block
+              icon={<Ionicons name="flame" size={15} color={C.seal} />}
+              onPress={startWeakness}
+            />
           </Card>
         </View>
       </FadeIn>

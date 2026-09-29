@@ -7,7 +7,7 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, CardSkeleton, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, CardSkeleton, Chip, EmptyState, FadeIn, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
 const ERROR_TYPES = ["概念错误", "计算错误", "审题错误", "记忆错误", "方法错误", "步骤遗漏", "粗心", "时间不足"];
 
@@ -75,7 +75,7 @@ export function WrongBookScreen({ onStartSession }) {
               <Text style={{ fontSize: 15, fontWeight: "700", color: C.ink }}>今日待复习</Text>
               <Text style={{ fontSize: 12, color: C.inkSoft }}>{due ? `${due.length} 题到期 · SM-2 间隔（1/3/7/14/30 天）` : "加载中…"}</Text>
             </View>
-            {due?.length > 0 ? <PrimaryButton title="开始复习" onPress={() => startReview()} style={{ paddingHorizontal: 16, paddingVertical: 8 }} /> : null}
+            {due?.length > 0 ? <Button title="开始复习" variant="soft" size="sm" onPress={() => startReview()} /> : null}
           </View>
           {due?.length > 0 && (
             <View style={{ gap: 6 }}>
@@ -166,11 +166,12 @@ export function WrongBookScreen({ onStartSession }) {
         </View>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
           {annotating !== "FILTER" && (
-            <PrimaryButton title="保存" onPress={saveTypes} style={{ flex: 1 }} />
+            <Button title="保存" variant="primary" size="lg" onPress={saveTypes} style={{ flex: 1 }} />
           )}
-          <PrimaryButton
+          <Button
             title={annotating === "FILTER" ? "确定" : "取消"}
-            tone="ink"
+            variant="ghost"
+            size="lg"
             onPress={() => setAnnotating(null)}
             style={{ flex: 1 }}
           />
