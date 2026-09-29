@@ -188,19 +188,16 @@ function WrongBook() {
     <View style={{ gap: 10 }}>
       <Text style={s.h1}>错题本</Text>
       <Text style={s.dim}>今日待复习：{due ? due.length : "…"} 题</Text>
-      <FlatList
-        data={rows ?? []}
-        keyExtractor={(item) => String(item.question_id)}
-        renderItem={({ item }) => (
-          <View style={s.row}>
-            <Text>题 #{String(item.question_id).slice(-6)}</Text>
-            <Text style={s.dim}>
-              错 {item.wrong_count} 次 · {item.status === "MASTERED" ? "已掌握" : "未掌握"}
-            </Text>
-          </View>
-        )}
-        ListEmptyComponent={<Text style={s.dim}>暂无错题</Text>}
-      />
+      {/* 列表小（size=30）直接 map——FlatList 嵌套 ScrollView 会卡死手势（P12 模拟器实测） */}
+      {(rows ?? []).map((item) => (
+        <View key={item.question_id} style={s.row}>
+          <Text>题 #{String(item.question_id).slice(-6)}</Text>
+          <Text style={s.dim}>
+            错 {item.wrong_count} 次 · {item.status === "MASTERED" ? "已掌握" : "未掌握"}
+          </Text>
+        </View>
+      ))}
+      {rows?.length === 0 && <Text style={s.dim}>暂无错题</Text>}
     </View>
   );
 }
@@ -278,7 +275,7 @@ function Card({ label, value }) {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff", paddingTop: 32 },
   body: { flex: 1 },
-  tabbar: { flexDirection: "row", borderTopWidth: 1, borderTopColor: "#eee", paddingBottom: 8 },
+  tabbar: { flexDirection: "row", borderTopWidth: 1, borderTopColor: "#eee", paddingBottom: 144, backgroundColor: "#fff" },
   tab: { flex: 1, alignItems: "center", paddingVertical: 10 },
   tabText: { color: "#888" },
   tabActive: { color: "#1677ff", fontWeight: "700" },

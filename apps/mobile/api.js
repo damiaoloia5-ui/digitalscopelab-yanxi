@@ -8,7 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const BASE_KEY = "@yanxi/apiBase";
 const TOKEN_KEY = "@yanxi/access";
 
-export const DEFAULT_BASE = "http://10.0.2.2:8080"; // Android 模拟器宿主机回环
+export const DEFAULT_BASE = "http://10.0.2.2:80"; // Android 模拟器宿主机回环（staging 单入口 Nginx :80）
 
 export async function getBase() {
   return (await AsyncStorage.getItem(BASE_KEY)) || DEFAULT_BASE;
