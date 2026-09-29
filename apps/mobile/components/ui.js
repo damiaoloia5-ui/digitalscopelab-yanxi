@@ -122,7 +122,7 @@ export function SectionTitle({ title, action }) {
   );
 }
 
-/** 主按钮（靛蓝实底 + 缩放手感）。 */
+/** 主按钮（靛蓝实底 + 缩放手感；52pt 触达高度——上架级可点性）。 */
 export function PrimaryButton({ title, onPress, disabled, tone = "primary", style }) {
   const bg = tone === "primary" ? C.primary : tone === "seal" ? C.seal : C.ink;
   return (
@@ -132,16 +132,16 @@ export function PrimaryButton({ title, onPress, disabled, tone = "primary", styl
       style={[
         {
           backgroundColor: disabled ? C.line : bg,
-          borderRadius: R.md,
-          paddingVertical: 13,
+          borderRadius: 14,
+          paddingVertical: 15,
           alignItems: "center",
           justifyContent: "center",
-          opacity: disabled ? 0.6 : 1,
+          opacity: disabled ? 0.55 : 1,
         },
         style,
       ]}
     >
-      <Text style={{ color: "#FFFDF8", fontSize: 15, fontWeight: "600" }}>{title}</Text>
+      <Text style={{ color: "#FFFEFB", fontSize: 16, fontWeight: "700", letterSpacing: 0.4 }}>{title}</Text>
     </TouchableScale>
   );
 }

@@ -31,7 +31,7 @@ export function TabBar({ active, onChange, badges = {} }) {
   return (
     <View style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={st.bar}>
-        {/* 活跃胶囊背景（滑动） */}
+        {/* 活跃胶囊背景（滑动）：与 Tab 槽位一一对齐——left=外距16+内距6，步长=槽宽 tabW */}
         <Animated.View
           style={{
             position: "absolute",
@@ -41,7 +41,7 @@ export function TabBar({ active, onChange, badges = {} }) {
             height: 46,
             borderRadius: 16,
             backgroundColor: C.primarySoft,
-            transform: [{ translateX: slide.interpolate({ inputRange: [0, TABS.length - 1], outputRange: [0, (tabW - 12) * (TABS.length - 1)] }) }],
+            transform: [{ translateX: slide.interpolate({ inputRange: [0, TABS.length - 1], outputRange: [0, tabW * (TABS.length - 1)] }) }],
           }}
         />
         {TABS.map((t) => {

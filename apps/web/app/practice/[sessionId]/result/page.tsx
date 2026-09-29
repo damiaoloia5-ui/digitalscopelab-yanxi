@@ -144,7 +144,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
         <div className="yx-pagehead">
           <div>
             <h1>训练结果</h1>
-            <p className="desc">会话 #{sid}</p>
+            <p className="desc">训练编号 {sid}</p>
           </div>
         </div>
 

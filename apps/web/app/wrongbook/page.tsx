@@ -10,7 +10,7 @@ interface WrongEntry {
   question_id: number;
   wrong_count: number;
   consecutive_wrong: number;
-  error_types: string[] | null;
+  error_types: string[] | string | null;
   status: 'UNMASTERED' | 'MASTERED';
   next_review_at: string | null;
   last_wrong_at: string;
@@ -24,6 +24,21 @@ interface DueEntry {
 }
 
 const ERROR_TYPES = ['概念错误', '计算错误', '审题错误', '记忆错误', '方法错误', '步骤遗漏', '粗心', '时间不足'];
+
+/** error_types 归一化：接口可能返回数组或 JSON 字符串（MySQL JSON 列直出），一律转数组。 */
+function normTypes(v: string[] | string | null | undefined): string[] {
+  if (Array.isArray(v)) return v.filter(Boolean);
+  if (typeof v === 'string' && v.trim()) {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    } catch {
+      // 非 JSON 文本
+    }
+    return v.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
 
 export default function WrongBookPage() {
   const [entries, setEntries] = useState<WrongEntry[]>([]);
@@ -185,7 +200,7 @@ export default function WrongBookPage() {
                             ? new Date(e.next_review_at).toLocaleDateString()
                             : '待定'}
                       </td>
-                      <td style={{ fontSize: 13 }}>{e.error_types ? e.error_types.join('、') : '—'}</td>
+                      <td style={{ fontSize: 13 }}>{normTypes(e.error_types).join('、') || '—'}</td>
                       <td className="num">
                         <span style={{ display: 'inline-flex', gap: 6 }}>
                           <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={() => startReview([e.question_id])}>
@@ -195,7 +210,7 @@ export default function WrongBookPage() {
                             className="yx-btn yx-btn-subtle yx-btn-sm"
                             onClick={() => {
                               setAnnotating(e.question_id);
-                              setPickedTypes(e.error_types ?? []);
+                              setPickedTypes(normTypes(e.error_types));
                             }}
                           >
                             标错因

@@ -52,17 +52,20 @@ export function TrainScreen({ onOpenRoute }) {
       </FadeIn>
 
       <FadeIn delay={180}>
-        <SectionTitle title="原卷训练" />
+        <SectionTitle title="整卷训练" />
         <Card style={{ gap: 12 }}>
-          <Text style={{ fontSize: 13, color: C.inkSoft }}>输入试卷 ID，按原卷顺序整卷开练（试卷 ID 在后台「试卷」页查看）。</Text>
-          <TextInput style={st.input} placeholder="试卷 ID（如 8001）" value={paperId} onChangeText={setPaperId} keyboardType="number-pad" placeholderTextColor={C.inkFaint} />
-          <PrimaryButton title={busy ? "创建中…" : "开始原卷训练"} onPress={openPaper} disabled={!paperId || busy} />
-        </Card>
-      </FadeIn>
-
-      <FadeIn delay={240}>
-        <Card deep style={{ gap: 6 }}>
-          <Text style={{ fontSize: 12, color: C.inkFaint }}>金集夹具卷 8001-8003；支持公式 KaTeX 渲染与原题截图切换。</Text>
+          <Text style={{ fontSize: 13, color: C.inkSoft, lineHeight: 19 }}>
+            选择一份完整试卷，按考试原顺序限时作答——适合阶段自测与考前模拟。
+          </Text>
+          <TextInput
+            style={st.input}
+            placeholder="输入试卷编号"
+            value={paperId}
+            onChangeText={setPaperId}
+            keyboardType="number-pad"
+            placeholderTextColor={C.inkFaint}
+          />
+          <PrimaryButton title={busy ? "正在组卷…" : "开始整卷训练"} onPress={openPaper} disabled={!paperId || busy} />
         </Card>
       </FadeIn>
     </View>

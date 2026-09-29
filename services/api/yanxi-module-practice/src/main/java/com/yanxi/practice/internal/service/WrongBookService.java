@@ -211,13 +211,13 @@ public class WrongBookService {
 
     /** 今日待复习（next_review_at <= now 且 UNMASTERED；上限 op_config，超出自然顺延）。 */
     public List<Map<String, Object>> todayReview(Long userId) {
-        return jdbc.queryForList(
+        return normalizeErrorTypes(jdbc.queryForList(
                 "SELECT e.question_id, e.wrong_count, e.consecutive_wrong, e.error_types, e.sm_interval, "
                         + "e.next_review_at FROM wb_entry e "
                         + "WHERE e.user_id = ? AND e.status = 'UNMASTERED' AND e.next_review_at <= NOW(3) "
                         + "ORDER BY e.next_review_at LIMIT ?",
                 userId,
-                reviewDailyLimit());
+                reviewDailyLimit()));
     }
 
     /** 每日复习上限（op_config，缺省 50；风险条目：溢出顺延=next_review_at 不动、次日继续到期）。 */
@@ -248,11 +248,29 @@ public class WrongBookService {
         String order = "FREQ".equalsIgnoreCase(sort) ? "wrong_count DESC, last_wrong_at DESC" : "last_wrong_at DESC";
         params.add((page - 1) * size);
         params.add(size);
-        return jdbc.queryForList(
+        return normalizeErrorTypes(jdbc.queryForList(
                 "SELECT question_id, wrong_count, consecutive_wrong, error_types, status, next_review_at, "
                         + "last_wrong_at FROM wb_entry " + where
                         + " ORDER BY " + order + " LIMIT ?, ?",
-                params.toArray());
+                params.toArray()));
+    }
+
+    /**
+     * error_types 规范化：MySQL JSON 列经 queryForList 直出为字符串（'["a","b"]'）——
+     * 反序列化为真数组再下发，客户端不再需要各自兜底（历史上 App 端 .join 崩溃的根因）。
+     */
+    private List<Map<String, Object>> normalizeErrorTypes(List<Map<String, Object>> rows) {
+        for (Map<String, Object> row : rows) {
+            Object v = row.get("error_types");
+            if (v instanceof String s && !s.isBlank()) {
+                try {
+                    row.put("error_types", JSON_MAPPER.readValue(s, List.class));
+                } catch (Exception ignored) {
+                    // 非 JSON 文本保持原样（客户端仍有兜底）
+                }
+            }
+        }
+        return rows;
     }
 
     /** 更新错误类型（用户自评标签）。 */
@@ -488,9 +506,12 @@ public class WrongBookService {
 
     private String toJson(Object value) {
         try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(value);
+            return JSON_MAPPER.writeValueAsString(value);
         } catch (Exception e) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "JSON 序列化失败");
         }
     }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON_MAPPER =
+            new com.fasterxml.jackson.databind.ObjectMapper();
 }

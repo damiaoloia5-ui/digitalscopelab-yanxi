@@ -32,7 +32,7 @@ export function LegalScreen({ onClose }) {
         <FadeIn delay={140}>
           <Card deep style={{ marginTop: 14, padding: 14 }}>
             <Text style={{ fontSize: 12, color: C.inkFaint, lineHeight: 20 }}>
-              正式协议全文将由法务审定的文本替换本要点页（与 Web 端 /legal 同步）。如有疑问可通过运营邮箱联系我们。
+              本要点为协议与隐私政策的核心内容摘要。如对条款有任何疑问，欢迎通过官方渠道联系我们。
             </Text>
           </Card>
         </FadeIn>

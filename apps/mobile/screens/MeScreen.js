@@ -1,6 +1,6 @@
 /**
- * 我的屏（与 Web /profile 对齐）：
- * 头像（相册上传）/昵称/改密 + 数据导出（分享 JSON）/注销账号（二次确认）/法律信息。
+ * 我的页（成熟设置页模式）：资料卡 + 分组功能列表（修改密码/昵称走底部弹层），
+ * 导出/法律/注销/退出为独立行——敏感操作带确认，开发痕迹零暴露。
  */
 import { useEffect, useState } from "react";
 import { Alert, Image, StyleSheet, Text, TextInput, View } from "react-native";
@@ -10,15 +10,16 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { http, getToken, setToken, getBase } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Card, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
 export function MeScreen({ onLogout, onOpenLegal }) {
-  const [ver, setVer] = useState(null);
   const [me, setMe] = useState(null);
   const [base, setBase] = useState("");
-  const [nick, setNick] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // 弹层：null | nick | password
+  const [sheet, setSheet] = useState(null);
+  const [nick, setNick] = useState("");
   const [oldPw, setOldPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [newPw2, setNewPw2] = useState("");
@@ -29,7 +30,6 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     getBase().then((b) => {
       global.__base = b;
       setBase(b);
-      fetch(b + "/version").then((r) => r.json()).then(setVer).catch(() => setVer(null));
     });
   }, []);
   const avatarUri = me?.avatarUrl && base ? base + me.avatarUrl : null;
@@ -37,7 +37,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
   async function pickAvatar() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      setMsg("未授权访问相册");
+      setMsg("未授权访问相册，请在系统设置中开启");
       return;
     }
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.85, allowsMultipleSelection: false });
@@ -52,7 +52,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
       setMe({ ...me, avatarUrl: res.avatarUrl });
       setMsg("头像已更新");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "上传失败");
+      setMsg(e instanceof Error ? e.message : "上传失败，请重试");
     } finally {
       setBusy(false);
     }
@@ -64,9 +64,10 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     try {
       const next = await http.patch("/me", { nickname: nick.trim() });
       setMe(next);
-      setMsg("昵称已保存");
+      setSheet(null);
+      setMsg("昵称已更新");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "保存失败");
+      setMsg(e instanceof Error ? e.message : "保存失败，请重试");
     } finally {
       setBusy(false);
     }
@@ -81,10 +82,11 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     setMsg("");
     try {
       await http.put("/me/password", { oldPassword: oldPw, newPassword: newPw });
-      setMsg("密码已修改（其他设备需重新登录）");
+      setSheet(null);
+      setMsg("密码已修改，其他设备需重新登录");
       setOldPw(""); setNewPw(""); setNewPw2("");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "修改失败");
+      setMsg(e instanceof Error ? e.message : "修改失败，请重试");
     } finally {
       setBusy(false);
     }
@@ -95,18 +97,17 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     setMsg("");
     try {
       const res = await http.get("/account/export");
-      // GET 导出返回裸 JSON（无 Result 封套）——序列化成文件分享
       const body = typeof res === "string" ? res : JSON.stringify(res, null, 2);
-      const file = `${FileSystem.cacheDirectory}yanxi-account-export.json`;
+      const file = `${FileSystem.cacheDirectory}yanxi-data-export.json`;
       await FileSystem.writeAsStringAsync(file, body, { encoding: FileSystem.EncodingType.UTF8 });
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(file, { mimeType: "application/json", dialogTitle: "导出我的数据" });
-        setMsg("已生成导出文件");
+        setMsg("数据文件已生成");
       } else {
-        setMsg(`导出文件：${file}`);
+        setMsg(`数据文件已保存：${file}`);
       }
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "导出失败");
+      setMsg(e instanceof Error ? e.message : "导出失败，请重试");
     } finally {
       setBusy(false);
     }
@@ -115,7 +116,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
   function deactivate() {
     Alert.alert(
       "注销账号",
-      "该操作不可恢复：账号将被停用并脱敏，训练数据保留用于统计。确定注销吗？",
+      "注销后账号将被停用并脱敏，此操作不可恢复。确定要注销吗？",
       [
         { text: "取消", style: "cancel" },
         {
@@ -136,7 +137,8 @@ export function MeScreen({ onLogout, onOpenLegal }) {
   }
 
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 16 }}>
+      {/* 资料卡 */}
       <FadeIn delay={0}>
         <Card style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
           <TouchableScale onPress={pickAvatar} disabled={busy}>
@@ -145,73 +147,87 @@ export function MeScreen({ onLogout, onOpenLegal }) {
                 <Image source={{ uri: avatarUri }} style={st.avatar} />
               ) : (
                 <View style={[st.avatar, { backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" }]}>
-                  <Text style={{ fontSize: 26, fontWeight: "800", color: C.primary }}>{(me?.nickname || "?")[0].toUpperCase()}</Text>
+                  <Text style={{ fontSize: 26, fontWeight: "800", color: C.primary }}>{(me?.nickname || "·")[0].toUpperCase()}</Text>
                 </View>
               )}
               <View style={st.avatarHint}>
-                <Text style={{ color: "#FFFDF8", fontSize: 10 }}>{busy ? "…" : "换"}</Text>
+                <Ionicons name="camera" size={12} color="#FFFEFB" />
               </View>
             </View>
           </TouchableScale>
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={{ fontSize: 18, fontWeight: "800", color: C.ink }}>{me?.nickname ?? "…"}</Text>
-            <Text style={{ fontSize: 12, color: C.inkSoft }}>{me?.email ?? ""}</Text>
-            <View style={{ flexDirection: "row", gap: 6, marginTop: 2 }}>
-              <Badge text={ROLE_LABEL[me?.role] ?? me?.role ?? ""} tone="primary" />
-              <Badge text="纸墨 v2" tone="seal" />
+            <Text style={{ fontSize: 19, fontWeight: "800", color: C.ink }}>{me?.nickname ?? "…"}</Text>
+            <Text style={{ fontSize: 12.5, color: C.inkSoft }}>{me?.email ?? ""}</Text>
+            <View style={{ flexDirection: "row", gap: 6, marginTop: 3 }}>
+              <Badge text={ROLE_LABEL[me?.role] ?? "普通用户"} tone="primary" />
             </View>
           </View>
-        </Card>
-      </FadeIn>
-
-      <FadeIn delay={70}>
-        <Card style={{ gap: 10 }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: C.ink }}>昵称</Text>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <TextInput style={[st.input, { flex: 1 }]} value={nick} onChangeText={setNick} maxLength={32} placeholderTextColor={C.inkFaint} />
-            <PrimaryButton title="保存" onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname} style={{ paddingHorizontal: 20 }} />
-          </View>
-        </Card>
-      </FadeIn>
-
-      <FadeIn delay={130}>
-        <Card style={{ gap: 10 }}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: C.ink }}>修改密码</Text>
-          <TextInput style={st.input} placeholder="原密码" value={oldPw} onChangeText={setOldPw} secureTextEntry placeholderTextColor={C.inkFaint} />
-          <TextInput style={st.input} placeholder="新密码（至少 8 位）" value={newPw} onChangeText={setNewPw} secureTextEntry placeholderTextColor={C.inkFaint} />
-          <TextInput style={st.input} placeholder="确认新密码" value={newPw2} onChangeText={setNewPw2} secureTextEntry placeholderTextColor={C.inkFaint} />
-          <PrimaryButton title="修改密码" onPress={savePw} disabled={busy || !oldPw || newPw.length < 8 || !newPw2} />
-          <Text style={{ fontSize: 11, color: C.inkFaint }}>修改成功后其他设备需重新登录</Text>
-        </Card>
-      </FadeIn>
-
-      <FadeIn delay={190}>
-        <SectionTitle title="账号与数据" />
-        <Card style={{ gap: 4 }}>
-          <Row icon="download" title="导出我的全部数据" sub="作答/错题/画像 JSON" onPress={exportData} disabled={busy} />
-          <Row icon="document-text" title="法律信息" sub="用户协议与隐私政策" onPress={onOpenLegal} />
-          <Row icon="warning" title="注销账号（不可恢复）" sub="停用并脱敏，数据保留用于统计" danger onPress={deactivate} />
+          <TouchableScale onPress={() => { setNick(me?.nickname ?? ""); setSheet("nick"); }}>
+            <View style={st.editBtn}>
+              <Text style={{ color: C.primary, fontSize: 12.5, fontWeight: "700" }}>编辑资料</Text>
+            </View>
+          </TouchableScale>
         </Card>
       </FadeIn>
 
       {msg ? (
         <FadeIn delay={0}>
-          <Card deep style={{ padding: 10 }}>
-            <Text style={{ fontSize: 13, color: C.inkSoft }}>{msg}</Text>
-          </Card>
+          <View style={st.toast}>
+            <Ionicons name="information-circle-outline" size={15} color={C.primary} />
+            <Text style={{ fontSize: 12.5, color: C.inkSoft, flex: 1 }}>{msg}</Text>
+          </View>
         </FadeIn>
       ) : null}
 
-      {ver ? (
-        <FadeIn delay={250}>
-          <Text style={{ fontSize: 11, color: C.inkFaint, textAlign: "center" }}>
-            v{ver.version} · {String(ver.commit).slice(0, 8)} · {ver.environment}
-          </Text>
-        </FadeIn>
-      ) : null}
-      <FadeIn delay={300}>
-        <PrimaryButton title="退出登录" tone="seal" onPress={async () => { await setToken(null); onLogout(); }} />
+      {/* 账号安全 */}
+      <FadeIn delay={60}>
+        <SectionTitle title="账号与安全" />
+        <Card style={st.group}>
+          <Row icon="create-outline" title="修改昵称" sub="更改个人昵称" onPress={() => { setNick(me?.nickname ?? ""); setSheet("nick"); }} />
+          <Divider />
+          <Row icon="lock-closed-outline" title="修改密码" sub="定期更换密码更安全" onPress={() => setSheet("password")} />
+        </Card>
       </FadeIn>
+
+      {/* 数据与服务 */}
+      <FadeIn delay={120}>
+        <SectionTitle title="数据与服务" />
+        <Card style={st.group}>
+          <Row icon="download-outline" title="导出我的数据" sub="作答记录、错题本与学习画像" onPress={exportData} disabled={busy} />
+          <Divider />
+          <Row icon="document-text-outline" title="法律信息" sub="用户协议与隐私政策" onPress={onOpenLegal} />
+        </Card>
+      </FadeIn>
+
+      {/* 危险区 */}
+      <FadeIn delay={180}>
+        <Card style={st.group}>
+          <Row icon="log-out-outline" title="退出登录" danger onPress={async () => { await setToken(null); onLogout(); }} />
+          <Divider />
+          <Row icon="warning-outline" title="注销账号" sub="不可恢复，请谨慎操作" danger onPress={deactivate} />
+        </Card>
+      </FadeIn>
+
+      <Text style={{ textAlign: "center", fontSize: 11, color: C.inkFaint, marginTop: 4 }}>研析 · 让每一道真题都有价值</Text>
+
+      {/* 修改昵称 */}
+      <Sheet visible={sheet === "nick"} onClose={() => setSheet(null)} title="修改昵称">
+        <View style={{ gap: 12 }}>
+          <TextInput style={st.input} value={nick} onChangeText={setNick} maxLength={32} placeholder="输入新昵称" placeholderTextColor={C.inkFaint} />
+          <PrimaryButton title={busy ? "保存中…" : "保存"} onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname} />
+        </View>
+      </Sheet>
+
+      {/* 修改密码 */}
+      <Sheet visible={sheet === "password"} onClose={() => setSheet(null)} title="修改密码">
+        <View style={{ gap: 12 }}>
+          <TextInput style={st.input} placeholder="当前密码" value={oldPw} onChangeText={setOldPw} secureTextEntry placeholderTextColor={C.inkFaint} />
+          <TextInput style={st.input} placeholder="新密码（至少 8 位）" value={newPw} onChangeText={setNewPw} secureTextEntry placeholderTextColor={C.inkFaint} />
+          <TextInput style={st.input} placeholder="再次输入新密码" value={newPw2} onChangeText={setNewPw2} secureTextEntry placeholderTextColor={C.inkFaint} />
+          <PrimaryButton title={busy ? "提交中…" : "确认修改"} onPress={savePw} disabled={busy || !oldPw || newPw.length < 8 || !newPw2} />
+          <Text style={{ fontSize: 11.5, color: C.inkFaint, textAlign: "center" }}>修改成功后，其他设备需要重新登录</Text>
+        </View>
+      </Sheet>
     </View>
   );
 }
@@ -221,13 +237,13 @@ const ROLE_LABEL = { USER: "普通用户", REVIEWER: "审核员", ADMIN: "管理
 function Row({ icon, title, sub, onPress, danger, disabled }) {
   return (
     <TouchableScale onPress={onPress} disabled={disabled}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 }}>
-        <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: danger ? "#F7E8E2" : C.primarySoft, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name={icon} size={16} color={danger ? C.seal : C.primary} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 }}>
+        <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: danger ? C.dangerSoft : C.primarySoft, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name={icon} size={16} color={danger ? C.danger : C.primary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 14, fontWeight: "600", color: danger ? C.danger : C.ink }}>{title}</Text>
-          {sub ? <Text style={{ fontSize: 11, color: C.inkFaint, marginTop: 1 }}>{sub}</Text> : null}
+          <Text style={{ fontSize: 14.5, fontWeight: "600", color: danger ? C.danger : C.ink }}>{title}</Text>
+          {sub ? <Text style={{ fontSize: 11.5, color: C.inkFaint, marginTop: 1 }}>{sub}</Text> : null}
         </View>
         <Ionicons name="chevron-forward" size={15} color={C.inkFaint} />
       </View>
@@ -235,8 +251,24 @@ function Row({ icon, title, sub, onPress, danger, disabled }) {
   );
 }
 
+function Divider() {
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: C.hairline, marginLeft: 46 }} />;
+}
+
 const st = StyleSheet.create({
-  avatar: { width: 72, height: 72, borderRadius: 36 },
-  avatarHint: { position: "absolute", right: 0, bottom: 0, backgroundColor: C.primary, borderRadius: 11, width: 22, height: 22, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFFDF8" },
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 12, fontSize: 15, color: C.ink, backgroundColor: "#FFFDF8" },
+  avatar: { width: 68, height: 68, borderRadius: 34 },
+  avatarHint: {
+    position: "absolute", right: -2, bottom: -2, backgroundColor: C.primary, borderRadius: 11,
+    width: 22, height: 22, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFFEFB",
+  },
+  editBtn: { paddingHorizontal: 13, paddingVertical: 7, borderRadius: R.pill, backgroundColor: C.primarySoft },
+  group: { paddingTop: 4, paddingBottom: 4 },
+  toast: {
+    flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.primarySoft,
+    borderRadius: R.md, paddingHorizontal: 12, paddingVertical: 10,
+  },
+  input: {
+    borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 13, fontSize: 16,
+    color: C.ink, backgroundColor: "#FFFEFB",
+  },
 });

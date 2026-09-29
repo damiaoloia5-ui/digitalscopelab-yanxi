@@ -11,6 +11,19 @@ import { Badge, Card, CardSkeleton, Chip, EmptyState, FadeIn, PrimaryButton, Sec
 
 const ERROR_TYPES = ["概念错误", "计算错误", "审题错误", "记忆错误", "方法错误", "步骤遗漏", "粗心", "时间不足"];
 
+/** error_types 归一化：接口可能返回数组或 JSON 字符串（MySQL JSON 列直出），一律转数组。 */
+function normTypes(v) {
+  if (Array.isArray(v)) return v.filter(Boolean);
+  if (typeof v === "string" && v.trim()) {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    } catch {}
+    return v.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
+
 export function WrongBookScreen({ onStartSession }) {
   const [rows, setRows] = useState(null);
   const [due, setDue] = useState(null);
@@ -113,12 +126,12 @@ export function WrongBookScreen({ onStartSession }) {
                   </View>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                     <Text style={{ fontSize: 11, color: C.inkSoft, flex: 1 }} numberOfLines={1}>
-                      {e.error_types?.length ? e.error_types.join("、") : e.status === "MASTERED" ? "下次复习 —" : e.next_review_at ? `下次复习 ${new Date(e.next_review_at).toLocaleDateString()}` : "下次复习 待定"}
+                      {normTypes(e.error_types).length ? normTypes(e.error_types).join("、") : e.status === "MASTERED" ? "已掌握" : e.next_review_at ? `下次复习 ${new Date(e.next_review_at).toLocaleDateString()}` : "等待复习安排"}
                     </Text>
                     <TouchableScale onPress={() => startReview([e.question_id])} style={st.miniBtn}>
                       <Text style={{ color: C.primary, fontSize: 12, fontWeight: "700" }}>重练</Text>
                     </TouchableScale>
-                    <TouchableScale onPress={() => { setAnnotating(e.question_id); setPicked(e.error_types ?? []); }} style={[st.miniBtn, { backgroundColor: C.bgDeep }]}>
+                    <TouchableScale onPress={() => { setAnnotating(e.question_id); setPicked(normTypes(e.error_types)); }} style={[st.miniBtn, { backgroundColor: C.bgDeep }]}>
                       <Text style={{ color: C.inkSoft, fontSize: 12, fontWeight: "700" }}>标错因</Text>
                     </TouchableScale>
                   </View>
