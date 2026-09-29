@@ -1,29 +1,49 @@
 /**
- * 训练中心 Tab：专项训练 / 随机训练入口 + 原卷训练（按试卷 ID）。
+ * 训练中心 Tab：专项训练 / 随机训练入口 + 整卷训练（科目切换→套卷列表→开始）。
+ * 整卷选择对齐市面真题 App 模式（考研帮/粉笔：科目 → 年份套卷列表）——不再让用户输卷 ID。
  */
-import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
-import { C, R, SHADOW } from "../theme";
-import { Card, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { C, R } from "../theme";
+import { Badge, Card, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
 
 export function TrainScreen({ onOpenRoute }) {
-  const [paperId, setPaperId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [schemes, setSchemes] = useState([]);
+  const [schemeId, setSchemeId] = useState(null);
+  const [papers, setPapers] = useState(null);
 
-  async function openPaper() {
+  useEffect(() => {
+    http.get("/exams").then(async (exams) => {
+      const all = await Promise.all(exams.map((e) => http.get(`/exams/${e.id}/schemes`).catch(() => [])));
+      const flat = all.flat();
+      setSchemes(flat);
+      setSchemeId((prev) => prev ?? flat.find((s) => s.name.includes("数学一"))?.id ?? flat[0]?.id ?? null);
+    }).catch(() => setSchemes([]));
+  }, []);
+
+  useEffect(() => {
+    if (schemeId == null) return;
+    setPapers(null);
+    http.get(`/papers?schemeId=${schemeId}`).then((p) => setPapers(Array.isArray(p) ? p : [])).catch(() => setPapers([]));
+  }, [schemeId]);
+
+  async function startPaper(paperId) {
     setBusy(true);
     try {
       const r = await http.post("/sessions", { mode: "PAPER", paperId: Number(paperId) });
       await http.post(`/sessions/${r.sessionId}/start`);
       onOpenRoute({ name: "practice", sessionId: String(r.sessionId) });
     } catch (e) {
-      Alert.alert("创建失败", e.message);
+      Alert.alert("开始失败", e instanceof Error ? e.message : "请稍后再试");
     } finally {
       setBusy(false);
     }
   }
+
+  const activeName = schemes.find((s) => s.id === schemeId)?.name;
 
   return (
     <View style={{ gap: 14 }}>
@@ -52,20 +72,55 @@ export function TrainScreen({ onOpenRoute }) {
       </FadeIn>
 
       <FadeIn delay={180}>
-        <SectionTitle title="整卷训练" />
+        <SectionTitle
+          title="整卷训练"
+          action={papers && papers.length > 0 ? <Text style={{ fontSize: 11, color: C.inkFaint}}>{papers.length} 套可练</Text> : null}
+        />
         <Card style={{ gap: 12 }}>
           <Text style={{ fontSize: 13, color: C.inkSoft, lineHeight: 19 }}>
-            选择一份完整试卷，按考试原顺序限时作答——适合阶段自测与考前模拟。
+            选一份完整试卷，按考试原顺序限时作答——适合阶段自测与考前模拟。
           </Text>
-          <TextInput
-            style={st.input}
-            placeholder="输入试卷编号"
-            value={paperId}
-            onChangeText={setPaperId}
-            keyboardType="number-pad"
-            placeholderTextColor={C.inkFaint}
-          />
-          <PrimaryButton title={busy ? "正在组卷…" : "开始整卷训练"} onPress={openPaper} disabled={!paperId || busy} />
+          {schemes.length > 0 && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+              {schemes.map((s) => (
+                <Chip key={s.id} label={s.name} on={schemeId === s.id} onPress={() => setSchemeId(s.id)} />
+              ))}
+            </View>
+          )}
+
+          {papers === null ? (
+            <Card deep style={{ alignItems: "center", padding: 18 }}>
+              <Text style={{ color: C.inkFaint, fontSize: 12.5 }}>正在获取套卷…</Text>
+            </Card>
+          ) : papers.length === 0 ? (
+            <Card deep>
+              <EmptyState
+                glyph="卷"
+                text={`「${activeName ?? "该科目"}」暂无可练套卷——套卷由管理端导入真题后自动出现`}
+              />
+            </Card>
+          ) : (
+            <View style={{ gap: 8 }}>
+              {papers.map((p, i) => (
+                <FadeIn key={p.id} delay={Math.min(i, 6) * 45}>
+                  <TouchableScale onPress={() => startPaper(p.id)} disabled={busy}>
+                    <View style={st.paperRow}>
+                      <View style={st.yearBadge}>
+                        <Text style={st.yearText}>{String(p.year).slice(2)}</Text>
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text style={{ fontSize: 14.5, fontWeight: "700", color: C.ink }} numberOfLines={1}>{p.name}</Text>
+                        <Text style={{ fontSize: 11.5, color: C.inkSoft }}>
+                          {p.question_count} 题 · 卷面 {Math.round(Number(p.total_score ?? 0))} 分 · 按原卷顺序
+                        </Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={C.inkFaint} />
+                    </View>
+                  </TouchableScale>
+                </FadeIn>
+              ))}
+            </View>
+          )}
         </Card>
       </FadeIn>
     </View>
@@ -92,5 +147,13 @@ function EntryCard({ delay, icon, tint, bg, title, desc, onPress }) {
 }
 
 const st = StyleSheet.create({
-  input: { borderWidth: 1, borderColor: C.line, borderRadius: R.md, padding: 12, fontSize: 15, color: C.ink, backgroundColor: "#FFFDF8" },
+  paperRow: {
+    flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: C.line,
+    borderRadius: R.md, padding: 12, backgroundColor: "#FFFEFB",
+  },
+  yearBadge: {
+    width: 46, height: 46, borderRadius: 13, backgroundColor: C.bgDeep,
+    alignItems: "center", justifyContent: "center",
+  },
+  yearText: { fontSize: 17, fontWeight: "800", color: C.ink, fontVariant: ["tabular-nums"] },
 });
