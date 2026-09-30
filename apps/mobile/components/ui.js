@@ -8,14 +8,12 @@
  * - ScreenHeader：安全区顶栏（避开状态栏/刘海——上架级适配）
  * - Skeleton：骨架屏（内容加载态）
  */
-import React, { useEffect, useRef, memo } from "react";
+import React, { useEffect, useRef } from "react";
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import Svg, { Circle } from "react-native-svg";
 import { C, R, SHADOW } from "../theme";
-
-const Spring = { friction: 7, tension: 40, useNativeDriver: true };
 
 /** 轻触感（真机生效；模拟器/不支持时静默）。 */
 function tapHaptic() {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fitz
+
 from app.acquisition.extract import _is_formula_line, extract_pdf
 from app.acquisition.search import build_query
 

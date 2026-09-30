@@ -7,7 +7,7 @@ import { Alert, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Badge, Card, Chip, EmptyState, FadeIn, PrimaryButton, SectionTitle, TouchableScale } from "../components/ui";
+import { Card, Chip, EmptyState, FadeIn, SectionTitle, TouchableScale } from "../components/ui";
 
 export function TrainScreen({ onOpenRoute }) {
   const [busy, setBusy] = useState(false);

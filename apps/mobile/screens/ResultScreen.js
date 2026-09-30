@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { http } from "../api";
-import { C, R, SHADOW } from "../theme";
+import { C, R } from "../theme";
 import { Badge, Button, Card, FadeIn, SectionTitle, TouchableScale } from "../components/ui";
 import { KatexView } from "../components/KatexView";
 

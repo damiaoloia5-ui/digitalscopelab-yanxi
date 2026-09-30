@@ -15,7 +15,10 @@ import urllib.parse
 import httpx
 
 MAX_BYTES = 40 * 1024 * 1024  # 40MB：整卷扫描件上限
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126 Safari/537.36"
+)
 
 _HEADERS = {"User-Agent": UA, "Accept": "*/*"}
 
@@ -30,7 +33,8 @@ def assert_public_http_url(url: str) -> None:
         raise FetchError("仅支持 http/https 链接")
     host = sp.hostname or ""
     try:
-        infos = socket.getaddrinfo(host, sp.port or (443 if sp.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+        port = sp.port or (443 if sp.scheme == "https" else 80)
+        infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
     except OSError as e:
         raise FetchError(f"域名解析失败：{host}") from e
     for info in infos:

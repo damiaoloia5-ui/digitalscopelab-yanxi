@@ -43,19 +43,21 @@ def build_query(exam: str, year: int, extra: str | None = None) -> str:
 
 def search_pdf(query: str, limit: int = 10) -> list[dict]:
     """Bing RSS 自然结果 → 候选列表 [{title,url,host,pdf,relevant}]。网络失败抛 FetchError。"""
-    url = _BING + "?" + urllib.parse.urlencode({"q": query, "format": "rss", "mkt": "zh-CN", "count": "20"})
-    raw = fetch_bytes(url, timeout=12, max_bytes=2 * 1024 * 1024, extra_headers=_BING_HEADERS).decode(
-        "utf-8", "ignore"
+    url = _BING + "?" + urllib.parse.urlencode(
+        {"q": query, "format": "rss", "mkt": "zh-CN", "count": "20"}
     )
+    raw = fetch_bytes(
+        url, timeout=12, max_bytes=2 * 1024 * 1024, extra_headers=_BING_HEADERS
+    ).decode("utf-8", "ignore")
 
     items: list[tuple[str, str]] = []
     try:
         root = SafeET.fromstring(raw)  # defusedxml：拒绝 DTD/实体扩展（不可信输入）
         for item in root.iter("item"):
             t = (item.findtext("title") or "").strip()
-            l = (item.findtext("link") or "").strip()
-            if t and l:
-                items.append((t, l))
+            link = (item.findtext("link") or "").strip()
+            if t and link:
+                items.append((t, link))
     except Exception:  # noqa: BLE001（树解析失败走正则兜底）
         items = []
     if not items:

@@ -3,11 +3,11 @@
  * 今日待复习（一键复习）+ 筛选（状态/排序/错误类型）+ 错因标注（Sheet 多选）+ 单题重练直达做题。
  */
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
-import { C, R } from "../theme";
-import { Badge, Button, Card, CardSkeleton, Chip, EmptyState, FadeIn, SectionTitle, Sheet, TouchableScale } from "../components/ui";
+import { C } from "../theme";
+import { Badge, Button, Card, CardSkeleton, Chip, EmptyState, FadeIn, SectionTitle, Sheet } from "../components/ui";
 
 const ERROR_TYPES = ["概念错误", "计算错误", "审题错误", "记忆错误", "方法错误", "步骤遗漏", "粗心", "时间不足"];
 
@@ -177,6 +177,3 @@ export function WrongBookScreen({ onStartSession }) {
   );
 }
 
-const st = StyleSheet.create({
-  miniBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: R.pill, backgroundColor: C.primarySoft },
-});

@@ -1,0 +1,59 @@
+name: android-release
+
+# S4 结论的落地：release APK 构建走 CI（Linux 无 Windows 路径四层墙：
+# MAX_PATH 260/中文项目路径/junction 跨盘/Kotlin daemon unicode 转义）。
+# 本机已验证：expo export 产出合法 Hermes 包 + 全部原生模块 CMake/ninja 编译通过。
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install deps
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: Prebuild native project
+        run: npx expo prebuild -p android --no-install
+
+      - name: Build release APK
+        run: |
+          cd android
+          echo "org.gradle.jvmargs=-Xmx4g" >> gradle.properties
+          chmod +x gradlew
+          ./gradlew assembleRelease -x lint
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanxi-release-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      # 正式上架签名（D9）接入后在此追加 sign 步骤；当前产物为未签名 release APK
+      # （可 adb install 直接安装验证，覆盖 Expo Go 调试宿主——宿主 SIGSEGV 不影响本包）

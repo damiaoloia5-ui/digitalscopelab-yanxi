@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { http, getToken, setToken, getBase } from "./api";
+import { http, getToken, getBase } from "./api";
 import { C } from "./theme";
 import { Screen } from "./components/nav";
 import { TabBar } from "./components/TabBar";

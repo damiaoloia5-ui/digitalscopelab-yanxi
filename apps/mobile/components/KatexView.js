@@ -5,7 +5,7 @@
  * - image 走 /api/v1/content-images/** 公开流式端点（预签名 host 是内网段不可达）；
  * - 高度自适应：WebView ResizeObserver → postMessage → RN setState。
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { WebView } from "react-native-webview";
 import { C } from "../theme";
 import { getBase } from "../api";
@@ -103,7 +103,6 @@ const HTML_SHELL = (bodyHtml, fontSize, lineHeight, dark) => `<!doctype html><ht
 export function KatexView({ blocks, formulaUrls = {}, fontSize = 15.5, lineHeight = 1.75, style, onReady }) {
   const [base, setBase] = useState(global.__base || "");
   const [height, setHeight] = useState(40);
-  const loadedRef = useRef(false);
   useEffect(() => {
     if (!global.__base) getBase().then((b) => setBase(b));
   }, []);

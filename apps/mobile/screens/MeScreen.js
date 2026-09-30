@@ -8,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { http, getToken, setToken, getBase } from "../api";
+import { http, setToken, getBase } from "../api";
 import { C, R } from "../theme";
 import { Badge, Button, Card, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 

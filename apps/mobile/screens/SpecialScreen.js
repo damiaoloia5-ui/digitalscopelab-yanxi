@@ -7,7 +7,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from "re
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C, R } from "../theme";
-import { Badge, Button, Card, Chip, EmptyState, FadeIn, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, Chip, EmptyState, FadeIn, SectionTitle } from "../components/ui";
 import { TopBack } from "./ResultScreen";
 
 export function SpecialScreen({ onClose, onStart }) {

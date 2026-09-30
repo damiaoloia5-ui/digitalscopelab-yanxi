@@ -9,8 +9,8 @@ import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleShe
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { http, getBase } from "../api";
-import { C, R, SHADOW } from "../theme";
-import { Badge, Button, Card, Chip, FadeIn, SectionTitle, Segmented, Sheet, TouchableScale } from "../components/ui";
+import { C, R } from "../theme";
+import { Badge, Button, Card, Chip, FadeIn, Segmented, Sheet, TouchableScale } from "../components/ui";
 import { KatexView } from "../components/KatexView";
 
 export function PracticeScreen({ sessionId, onClose, onSubmitted }) {

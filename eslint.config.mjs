@@ -17,6 +17,8 @@ export default tseslint.config(
       'scripts/**',
       // D2 基准：Python 脚本由 ruff 管；engines 虚拟环境内含第三方 JS
       'benchmarks/**',
+      // 移动端原生工程（expo prebuild 生成物，S4 release 构建产物——不入库不 lint）
+      'apps/mobile/android/**',
     ],
   },
   ...tseslint.configs.recommended,

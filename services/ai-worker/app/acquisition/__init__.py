@@ -7,8 +7,8 @@
 - 提取：文字版（嵌入文本直取 + 公式行切图保真）/ 扫描版（整题切图，100% 保真）。
 """
 
-from .search import build_query, search_pdf
-from .fetch import fetch_pdf
 from .extract import extract_pdf
+from .fetch import fetch_pdf
+from .search import build_query, search_pdf
 
 __all__ = ["build_query", "search_pdf", "fetch_pdf", "extract_pdf"]

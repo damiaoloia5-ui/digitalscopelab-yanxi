@@ -3,11 +3,11 @@
  * 总览 + 近 30 天柱状 + 掌握较好/薄弱 + 模考历史 + 发起薄弱点训练。
  */
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
 import { C } from "../theme";
-import { Badge, Button, Card, CardSkeleton, EmptyState, FadeIn, ProgressRing, SectionTitle, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, CardSkeleton, EmptyState, FadeIn, ProgressRing, SectionTitle } from "../components/ui";
 
 export function StatsScreen({ onStartSession }) {
   const [ov, setOv] = useState(null);
@@ -160,9 +160,3 @@ function StatChip({ value, label, icon }) {
   );
 }
 
-const st = StyleSheet.create({
-  weakBtn: {
-    flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 10,
-    borderRadius: 999, backgroundColor: "#F7E8E2", marginTop: 2,
-  },
-});

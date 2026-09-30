@@ -161,7 +161,8 @@ def create_app() -> FastAPI:
             package = extract_pdf(pdf_bytes, upload=True)
         except Exception as e:  # noqa: BLE001
             raise HTTPException(
-                status_code=422, detail={"code": "ACQUISITION_EXTRACT_FAILED", "message": f"提取失败：{e}"}
+                status_code=422,
+                detail={"code": "ACQUISITION_EXTRACT_FAILED", "message": f"提取失败：{e}"},
             ) from None
         package["sourceUrl"] = req.url
         return package
@@ -172,17 +173,24 @@ def create_app() -> FastAPI:
         pdf_bytes = await file.read()
         if len(pdf_bytes) > 50 * 1024 * 1024:
             raise HTTPException(
-                status_code=413, detail={"code": "ACQUISITION_FILE_TOO_LARGE", "message": "PDF 超过 50MB 上限"}
+                status_code=413,
+                detail={
+                    "code": "ACQUISITION_FILE_TOO_LARGE", "message": "PDF 超过 50MB 上限"
+                },
             )
         if not pdf_bytes.startswith(b"%PDF"):
             raise HTTPException(
-                status_code=400, detail={"code": "ACQUISITION_NOT_PDF", "message": "仅支持 PDF 文件（魔数校验失败）"}
+                status_code=400,
+                detail={
+                    "code": "ACQUISITION_NOT_PDF", "message": "仅支持 PDF 文件（魔数校验失败）"
+                },
             )
         try:
             package = extract_pdf(pdf_bytes, upload=True)
         except Exception as e:  # noqa: BLE001
             raise HTTPException(
-                status_code=422, detail={"code": "ACQUISITION_EXTRACT_FAILED", "message": f"提取失败：{e}"}
+                status_code=422,
+                detail={"code": "ACQUISITION_EXTRACT_FAILED", "message": f"提取失败：{e}"},
             ) from None
         package["sourceUrl"] = None
         package["filename"] = file.filename

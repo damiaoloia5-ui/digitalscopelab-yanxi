@@ -49,3 +49,8 @@ tools/
 backups/
 services/docker/api.jar
 infra/docker/staging.env
+# 生产环境变量（S3：示例模板 prod.env.example 可入库，真实 .env.prod 永不入库）
+.env.prod
+infra/docker/.env.prod
+# 移动端原生工程（expo prebuild 可再生——S4 release 构建产物，不入库）
+apps/mobile/android/

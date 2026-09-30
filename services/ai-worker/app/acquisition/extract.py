@@ -31,8 +31,10 @@ _OPTION = re.compile(r"^[（(]?\s*([A-D])\s*[）)．.、]")
 _ANSWER_HEAD = re.compile(r"^(参考答案|答案|试题答案|标准答案)")
 # 答案对："1.C" / "12.AB"（多选）/ "3、D" —— 一行多对（"1.C 2.A 3.B"）逐对解析
 _ANSWER_PAIR = re.compile(r"([1-9]\d?)\s*[.、．:：]?\s*([A-D]{1,4})(?![A-Za-z])")
-# 答案区文本对（填空/解答参考答案）："5. y=3x-2    6. 12" → {5: "y=3x-2"}（选项对已被 _ANSWER_PAIR 消化）
-_ANSWER_TEXT_PAIR = re.compile(r"([1-9]\d?)\s*[.、．:：]\s*(?![A-D][^A-Za-z0-9])(\S.{0,79}?)(?=\s+[1-9]\d?\s*[.、．:：]\s|$)")
+# 答案区文本对（填空/解答参考）："5. y=3x-2  6. 12" → {5: "y=3x-2"}（选项对已被 _ANSWER_PAIR 消化）
+_ANSWER_TEXT_PAIR = re.compile(
+    r"([1-9]\d?)\s*[.、．:：]\s*(?![A-D][^A-Za-z0-9])(\S.{0,79}?)(?=\s+[1-9]\d?\s*[.、．:：]\s|$)"
+)
 # 行内多选项标记："（A）0 （B）1 （C）2 （D）3" 整行成一个选项 A 的场景按标记切分
 _OPTION_INLINE = re.compile(r"[（(]\s*([A-D])\s*[）)．.、]")
 
@@ -72,7 +74,9 @@ def _section_type_code(text: str) -> str | None:
 
 def _pad(bbox, rect, pad: float = 2.5):
     x0, y0, x1, y1 = bbox
-    return fitz.Rect(max(x0 - pad, 0), max(y0 - pad, 0), min(x1 + pad, rect.width), min(y1 + pad, rect.height))
+    return fitz.Rect(
+        max(x0 - pad, 0), max(y0 - pad, 0), min(x1 + pad, rect.width), min(y1 + pad, rect.height)
+    )
 
 
 def _crop_png(page: fitz.Page, bbox, dpi: int) -> bytes:
@@ -162,7 +166,8 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 "questions": 0,
                 "formulaImages": 0,
                 "needsManual": True,
-                "note": "扫描版 PDF：已按页切图（100% 保真）。请在审核台人工按页切题，或改用文字版 PDF。",
+                "note": "扫描版 PDF：已按页切图（100% 保真）。"
+                        "请在审核台人工按页切题，或改用文字版 PDF。",
             },
             "warnings": list(_UPLOAD_WARNINGS),
         }
@@ -180,7 +185,9 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
         if current is None:
             return
         if current["rawLines"]:
-            questions.append(_finalize(current, answers.get(current["no"]), answer_texts.get(current["no"])))
+            questions.append(
+                _finalize(current, answers.get(current["no"]), answer_texts.get(current["no"]))
+            )
         current = None
 
     def new_question(no: int) -> None:
@@ -211,7 +218,8 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
             continue
         opt_m = _OPTION.match(t)
         if opt_m and current is not None:
-            # 同行多选项（"（A）0 （B）1 （C）2 （D）3"）：按标记切分——整行当一个选项会让答案配不上键
+            # 同行多选项（"（A）0 （B）1 （C）2 （D）3"）：按标记切分
+            # ——整行当一个选项会让答案配不上键
             marks = list(_OPTION_INLINE.finditer(t))
             if len(marks) >= 2:
                 for i, m in enumerate(marks):
@@ -264,10 +272,16 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 _upload(key, data, "image/png", upload)
                 formula_images += 1
                 options_out.append(
-                    {"key": o["key"], "blocks": [{"type": "image", "storageKey": key, "alt": f"选项{o['key']}（原图保真）"}]}
+                    {
+                        "key": o["key"],
+                        "blocks": [{"type": "image", "storageKey": key,
+                                    "alt": f"选项{o['key']}（原图保真）"}],
+                    }
                 )
             else:
-                options_out.append({"key": o["key"], "blocks": [{"type": "text", "text": o["line"]["text"]}]})
+                options_out.append(
+                    {"key": o["key"], "blocks": [{"type": "text", "text": o["line"]["text"]}]}
+                )
 
         answer: dict = {}
         if q["typeCode"] in ("SINGLE_CHOICE", "MULTI_CHOICE", "TRUE_FALSE") and q.get("answerKeys"):
@@ -276,8 +290,12 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 answer = {"correctKeys": valid}
         elif q["typeCode"] == "FILL_BLANK" and q.get("answerText"):
             # 填空参考答案（多空按空白切分，一一对应；门禁 G2404 认 blanks[].standard）
-            parts = [p.strip(" .;，；、") for p in str(q["answerText"]).split() if p.strip(" .;，；、")]
-            answer = {"blanks": [{"standard": p} for p in parts] or [{"standard": str(q["answerText"])}]}
+            sep = " .;，；、"
+            parts = [
+                p.strip(sep) for p in str(q["answerText"]).split() if p.strip(sep)
+            ]
+            fallback = [{"standard": str(q["answerText"])}]
+            answer = {"blanks": [{"standard": p} for p in parts] or fallback}
         elif q["typeCode"] in ("SOLUTION", "COMPREHENSIVE") and q.get("answerText"):
             answer = {"reference": str(q["answerText"])}
 
