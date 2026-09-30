@@ -1834,3 +1834,210 @@ input[type='checkbox'] {
   color: var(--yx-color-text-muted);
   font-size: 13px;
 }
+
+/* ===================== W2/W3/W4/W6：登录引导语/骨架屏/弹层（Web 对齐 App） ===================== */
+
+/* 登录卡引导语（App 同款：大标题下的副标题） */
+.yx-auth-lead {
+  margin: -6px 0 14px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--yx-color-text-muted);
+}
+.yx-auth-agreement {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--yx-color-text-muted);
+  text-align: center;
+}
+.yx-auth-agreement a {
+  color: var(--yx-color-primary);
+  text-decoration: none;
+  margin: 0 2px;
+}
+.yx-auth-agreement a:hover {
+  text-decoration: underline;
+}
+
+/* 骨架屏（W4）：脉冲占位 */
+.yx-skeleton {
+  display: inline-block;
+  border-radius: 7px;
+  background: linear-gradient(
+    100deg,
+    var(--yx-color-bg-subtle) 40%,
+    color-mix(in srgb, var(--yx-color-bg-subtle) 55%, #fff) 50%,
+    var(--yx-color-bg-subtle) 60%
+  );
+  background-size: 200% 100%;
+  animation: yx-skeleton-pulse 1.4s ease-in-out infinite;
+}
+@keyframes yx-skeleton-pulse {
+  0% { background-position: 120% 0; }
+  100% { background-position: -20% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yx-skeleton { animation: none; }
+}
+
+/* 弹层（W3 修改资料/密码、W6 错因标注）：遮罩 + 居中卡 */
+.yx-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 30, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 200;
+  animation: yx-fade-in 0.18s ease;
+}
+.yx-modal {
+  width: min(440px, 100%);
+  background: var(--yx-color-bg);
+  border-radius: var(--yx-radius-lg);
+  box-shadow: var(--yx-shadow-pop);
+  padding: 22px;
+  animation: yx-rise-in 0.22s ease;
+}
+.yx-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--yx-color-text);
+  margin-bottom: 14px;
+}
+.yx-modal-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--yx-color-primary);
+}
+.yx-modal-title .close {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--yx-color-text-muted);
+  font-size: 17px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.yx-modal-title .close:hover {
+  background: var(--yx-color-bg-subtle);
+}
+@keyframes yx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes yx-rise-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 首页问候行（W7）：App hero 的 web 轻量版 */
+.yx-greet-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.yx-greet-row .hello {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--yx-color-text);
+}
+.yx-greet-row .date {
+  font-size: 12.5px;
+  color: var(--yx-color-text-muted);
+}
+.yx-greet-stats {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.yx-greet-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--yx-color-primary-subtle);
+  color: var(--yx-color-primary);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.yx-greet-stat b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.yx-greet-stat.is-warm {
+  background: #f7e8e2;
+  color: var(--yx-color-seal, #b5482d);
+}
+@media (max-width: 720px) {
+  .yx-greet-stats { margin-left: 0; width: 100%; }
+}
+
+/* 整卷训练（W1）：套卷列表 */
+.yx-paper-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.yx-paper-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-md);
+  background: var(--yx-color-bg-card);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+  text-align: left;
+  width: 100%;
+}
+.yx-paper-row:hover {
+  border-color: color-mix(in srgb, var(--yx-color-primary) 45%, transparent);
+  transform: translateY(-1px);
+}
+.yx-paper-year {
+  width: 52px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--yx-color-bg-subtle);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--yx-color-text);
+  flex-shrink: 0;
+}
+.yx-paper-row .info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.yx-paper-row .name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--yx-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yx-paper-row .meta {
+  font-size: 12px;
+  color: var(--yx-color-text-muted);
+}
+.yx-paper-row .arrow {
+  color: var(--yx-color-text-muted);
+  flex-shrink: 0;
+}

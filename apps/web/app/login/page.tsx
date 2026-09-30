@@ -6,7 +6,7 @@ import { http } from '../../lib/api';
 
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
-/** 登录/注册页（训练域入口；令牌存 localStorage——训练页均为 CSR）。v2：品牌分栏布局。 */
+/** 登录/注册页（与 App 端同构：大标题随模式切换 + 主按钮 + 底部文字切换链接）。 */
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
@@ -28,9 +28,12 @@ export default function LoginPage() {
       }
       const data = await http.post<{ accessToken: string }>('/api/v1/auth/login', { email, password });
       localStorage.setItem('yx_access', data.accessToken);
-      location.href = '/';
+      // 回跳：401/未登录被引来的场景登录后回原页（站内路径校验，防开放跳转）
+      const next = new URLSearchParams(window.location.search).get('next') ?? '';
+      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
+      location.href = safeNext;
     } catch (e) {
-      setError(e instanceof Error ? e.message : '操作失败');
+      setError(e instanceof Error ? e.message : '操作失败，请稍后再试');
       setBusy(false);
     }
   }
@@ -50,47 +53,23 @@ export default function LoginPage() {
               原卷级题库、逐题批改、SM-2 间隔复习——把做过的每一道真题，变成看得见的进步。
             </p>
             <div className="points">
-              <span className="pt">专项突破：考试 → 学科 → 章节 → 知识点 → 考法逐层进入</span>
+              <span className="pt">专项突破：考试 → 学科 → 章节 → 知识点逐层进入</span>
               <span className="pt">随机组卷：多维筛选 + 反记忆洗牌，防背题防手熟</span>
               <span className="pt">错题闭环：自动建档 + 错因标注 + 间隔复习</span>
-              <span className="pt">掌握度画像：五因子模型定位薄弱知识点</span>
+              <span className="pt">掌握度画像：定位薄弱知识点，练得明白</span>
             </div>
           </section>
 
-          {/* 表单卡 */}
+          {/* 表单卡（App 同款版式：大标题 + 表单 + 主按钮 + 切换链接） */}
           <div className="yx-card yx-auth yx-rise" style={d(160)}>
             <div className="brand">
               <span className="wordmark">
                 研析
                 <span className="seal" aria-hidden />
               </span>
-              <span className="sub">{isRegister ? '注册账号' : '欢迎回来'}</span>
+              <span className="sub">{isRegister ? '创建账号' : '欢迎回来'}</span>
             </div>
-
-            <div className="yx-seg" style={{ justifySelf: 'center' }} role="tablist" aria-label="登录或注册">
-              <button
-                className={`yx-seg-btn${!isRegister ? ' on' : ''}`}
-                role="tab"
-                aria-selected={!isRegister}
-                onClick={() => {
-                  setIsRegister(false);
-                  setError('');
-                }}
-              >
-                登录
-              </button>
-              <button
-                className={`yx-seg-btn${isRegister ? ' on' : ''}`}
-                role="tab"
-                aria-selected={isRegister}
-                onClick={() => {
-                  setIsRegister(true);
-                  setError('');
-                }}
-              >
-                注册
-              </button>
-            </div>
+            <p className="yx-auth-lead">{isRegister ? '一个账号，训练记录多端同步' : '登录后继续你的训练计划'}</p>
 
             <div className="yx-field">
               <label className="label" htmlFor="yx-email">
@@ -99,11 +78,10 @@ export default function LoginPage() {
               <input
                 id="yx-email"
                 className="yx-input"
-                placeholder="you@example.com"
+                placeholder="请输入邮箱"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 type="email"
-                autoComplete="username"
               />
             </div>
 
@@ -114,7 +92,7 @@ export default function LoginPage() {
               <input
                 id="yx-pass"
                 className="yx-input"
-                placeholder={isRegister ? '至少 8 位，含字母与数字' : '输入密码'}
+                placeholder={isRegister ? '设置密码（至少 8 位）' : '请输入密码'}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -124,7 +102,7 @@ export default function LoginPage() {
             {isRegister && (
               <div className="yx-field">
                 <label className="label" htmlFor="yx-nick">
-                  昵称（可选）
+                  昵称（选填）
                 </label>
                 <input
                   id="yx-nick"
@@ -132,6 +110,7 @@ export default function LoginPage() {
                   placeholder="怎么称呼你"
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
+                  maxLength={32}
                 />
               </div>
             )}
@@ -142,24 +121,29 @@ export default function LoginPage() {
               </div>
             )}
 
-            <button className="yx-btn yx-btn-primary yx-btn-block" onClick={submit} disabled={busy || !email || !password}>
-              {busy ? '处理中…' : isRegister ? '注册并登录' : '登录'}
+            <button
+              className="yx-btn yx-btn-primary yx-btn-block yx-btn-lg"
+              onClick={submit}
+              disabled={busy || !email || !password}
+            >
+              {busy ? (isRegister ? '创建中…' : '登录中…') : isRegister ? '注册并登录' : '登录'}
             </button>
 
             <p className="switchline">
-              {isRegister ? '已有账号？' : '没有账号？'}
+              {isRegister ? '已有账号？' : '还没有账号？'}
               <button
                 onClick={() => {
                   setIsRegister(!isRegister);
                   setError('');
                 }}
               >
-                {isRegister ? '去登录' : '注册一个'}
+                {isRegister ? '去登录' : '立即注册'}
               </button>
             </p>
 
-            <p className="back">
-              <Link href="/">← 返回首页</Link>
+            <p className="yx-auth-agreement">
+              登录即代表同意
+              <Link href="/legal">《用户协议》与《隐私政策》</Link>
             </p>
           </div>
         </div>

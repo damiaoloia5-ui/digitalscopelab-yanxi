@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { http } from '../../lib/api';
+import { CardSkeleton, RowSkeleton } from '../../components/skeleton';
 import { IconArrowRight, IconTarget } from '../../components/icons';
 
 /** P6 学习数据页 v1（21 章规则版：概览 + 近 30 天趋势 + 掌握度对比 + 模考历史）。 */
@@ -62,10 +63,9 @@ export default function StatsPage() {
         )}
 
         {!overview ? (
-          <div className="yx-card">
-            <div className="yx-loading">
-              <span className="yx-spin" /> 正在加载学习数据
-            </div>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <RowSkeleton rows={2} />
+            <CardSkeleton lines={3} />
           </div>
         ) : (
           <>

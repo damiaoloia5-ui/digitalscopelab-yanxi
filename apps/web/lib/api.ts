@@ -3,7 +3,9 @@
  * 安全设计：
  * - 仅浏览器端执行（window 守卫，SSR 页面不带用户令牌发请求）；
  * - 请求路径仅允许以 "/" 开头的站内相对路径（配合 Nginx 反向代理转发到 API），
- *   拒绝绝对 URL/协议相对 URL——不存在用户可控的目标地址（SSRF 面=0）。
+ *   拒绝绝对 URL/协议相对 URL——不存在用户可控的目标地址（SSRF 面=0）；
+ * - 401（令牌过期/无效）：清令牌并跳登录页带回跳地址（W5——避免停留原页
+ *   把后续请求全部发失败，用户看到一屏报错）。
  */
 
 export interface ApiResult<T> {
@@ -17,6 +19,15 @@ function safePath(path: string): string {
     throw new Error('仅允许站内相对路径');
   }
   return path;
+}
+
+/** 401 统一处理：清令牌 → 登录页（带回跳；登录页自身与登录请求不跳，防循环）。 */
+function onUnauthorized() {
+  localStorage.removeItem('yx_access');
+  if (typeof location !== 'undefined' && !location.pathname.startsWith('/login')) {
+    const next = encodeURIComponent(location.pathname + location.search);
+    location.href = `/login?next=${next}`;
+  }
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -36,7 +47,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   }
   if (!response.ok || !body || body.code !== 0) {
     if (response.status === 401) {
-      localStorage.removeItem('yx_access');
+      onUnauthorized();
     }
     throw new Error(body?.message ?? `HTTP ${response.status}`);
   }
@@ -70,7 +81,7 @@ export const http = {
     }
     if (!response.ok || !body || body.code !== 0) {
       if (response.status === 401) {
-        localStorage.removeItem('yx_access');
+        onUnauthorized();
       }
       throw new Error(body?.message ?? `HTTP ${response.status}`);
     }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { http } from '../../lib/api';
+import { CardSkeleton } from '../../components/skeleton';
 import { IconArrowRight, IconCheck } from '../../components/icons';
 
 /** P4 专项训练中心（§14-16：scheme 选择→学科→逐层进入）。 */
@@ -79,11 +80,7 @@ export default function SpecialPage() {
             <span className="sub">来自已发布真题的体系数据</span>
           </div>
           {schemes.length === 0 ? (
-            <div className="yx-card">
-              <div className="yx-loading">
-                <span className="yx-spin" /> 正在加载考试方案
-              </div>
-            </div>
+            <CardSkeleton lines={1} />
           ) : (
             <div className="yx-chips" style={{ padding: '4px 0 8px' }}>
               {schemes.map((s) => (

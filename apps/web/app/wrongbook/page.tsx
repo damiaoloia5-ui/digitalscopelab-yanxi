@@ -226,13 +226,16 @@ export default function WrongBookPage() {
         </section>
 
         {annotating != null && (
-          <section aria-label="错误类型标注" style={{ marginBottom: 48 }}>
-            <div className="yx-card yx-card-pad" style={{ display: 'grid', gap: 16 }}>
-              <h3>
+          <div className="yx-modal-mask" onClick={(e) => e.target === e.currentTarget && setAnnotating(null)}>
+            <div className="yx-modal" role="dialog" aria-label="错误类型标注">
+              <div className="yx-modal-title">
                 题 #{annotating} 的错误原因
-                <span style={{ fontWeight: 400, fontSize: 13, color: 'var(--yx-color-text-muted)', marginLeft: 8 }}>可多选</span>
-              </h3>
-              <div className="yx-chips">
+                <span style={{ fontWeight: 400, fontSize: 12.5, color: 'var(--yx-color-text-muted)' }}>可多选</span>
+                <button className="close" onClick={() => setAnnotating(null)} aria-label="关闭">
+                  ✕
+                </button>
+              </div>
+              <div className="yx-chips" style={{ marginBottom: 16 }}>
                 {ERROR_TYPES.map((t) => (
                   <label
                     key={t}
@@ -251,15 +254,15 @@ export default function WrongBookPage() {
                 ))}
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
-                <button className="yx-btn yx-btn-primary yx-btn-sm" onClick={() => saveTypes(annotating)}>
+                <button className="yx-btn yx-btn-primary" style={{ flex: 1 }} onClick={() => saveTypes(annotating)}>
                   保存
                 </button>
-                <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={() => setAnnotating(null)}>
+                <button className="yx-btn yx-btn-ghost" style={{ flex: 1 }} onClick={() => setAnnotating(null)}>
                   取消
                 </button>
               </div>
             </div>
-          </section>
+          </div>
         )}
       </div>
     </main>

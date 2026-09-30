@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { http } from '../lib/api';
+import { CardSkeleton, RowSkeleton } from '../components/skeleton';
 import {
   IconArrowRight,
   IconChart,
@@ -22,6 +23,20 @@ interface SessionSummary {
   questionCount: number;
 }
 
+interface Overview {
+  totalQuestions: number;
+  accuracy: number;
+  todayReviewCount: number;
+}
+
+interface PaperRow {
+  id: number;
+  year: number;
+  name: string;
+  question_count: number;
+  total_score: number;
+}
+
 const MODE_LABEL: Record<string, string> = {
   SPECIAL: '专项',
   CUSTOM: '自定义',
@@ -29,6 +44,7 @@ const MODE_LABEL: Record<string, string> = {
   REVIEW: '复习',
   WEAKNESS: '薄弱',
   MOCK: '模考',
+  PAPER: '整卷',
 };
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
@@ -65,14 +81,18 @@ const ENTRIES = [
   },
 ];
 
-/** 首页（RP+ 视觉升级）：未登录=品牌落地页；登录后=训练台（快速开始 + 入口 + 最近训练）。 */
+/** 首页（RP+ 视觉升级 + W1/W7）：未登录=品牌落地页；登录后=训练台（问候统计 + 快速开始 + 整卷训练 + 入口 + 最近训练）。 */
 export default function HomePage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
-  const [sessions, setSessions] = useState<SessionSummary[]>([]);
+  const [sessions, setSessions] = useState<SessionSummary[] | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(null);
   const [mode, setMode] = useState<'SPECIAL' | 'CUSTOM'>('SPECIAL');
   const [schemes, setSchemes] = useState<{ id: number; name: string }[]>([]);
   const [schemeId, setSchemeId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // W1 整卷训练：科目跟随快速开始的科目选择，套卷列表按科目拉取
+  const [papers, setPapers] = useState<PaperRow[] | null>(null);
+  const [paperBusy, setPaperBusy] = useState(false);
 
   useEffect(() => {
     setAuthed(Boolean(localStorage.getItem('yx_access')));
@@ -82,8 +102,12 @@ export default function HomePage() {
     if (authed) {
       http
         .get<SessionSummary[]>('/api/v1/sessions?page=1')
-        .then(setSessions)
+        .then((s) => setSessions(Array.isArray(s) ? s : []))
         .catch(() => setSessions([]));
+      http
+        .get<Overview>('/api/v1/stats/overview')
+        .then(setOverview)
+        .catch(() => setOverview(null));
       // 科目下拉（按卷隔离 V763）：考试→方案；默认数学一
       http
         .get<{ id: number; name: string }[]>('/api/v1/exams')
@@ -104,11 +128,41 @@ export default function HomePage() {
     }
   }, [authed]);
 
+  // 整卷训练：科目变化即拉套卷列表（年份倒序，仅含可做题）
+  useEffect(() => {
+    if (!authed || schemeId == null) return;
+    setPapers(null);
+    http
+      .get<PaperRow[]>(`/api/v1/papers?schemeId=${schemeId}`)
+      .then((p) => setPapers(Array.isArray(p) ? p : []))
+      .catch(() => setPapers([]));
+  }, [authed, schemeId]);
+
+  async function startPaper(paperId: number) {
+    setPaperBusy(true);
+    try {
+      const created = await http.post<{ sessionId: string }>('/api/v1/sessions', {
+        mode: 'PAPER',
+        paperId,
+      });
+      await http.post(`/api/v1/sessions/${created.sessionId}/start`);
+      location.href = `/practice/${created.sessionId}`;
+    } catch (e) {
+      alert(e instanceof Error ? e.message : '开始失败，请稍后再试');
+      setPaperBusy(false);
+    }
+  }
+
+  const now = new Date();
+  const greet =
+    now.getHours() < 6 ? '夜深了' : now.getHours() < 12 ? '早上好' : now.getHours() < 18 ? '下午好' : '晚上好';
+  const dateLine = `${now.getMonth() + 1}月${now.getDate()}日 ${['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]}`;
+
   if (authed === null) {
     return (
       <main className="yx-page">
-        <div className="yx-loading">
-          <span className="yx-spin" /> 加载中
+        <div className="yx-container yx-narrow" style={{ paddingTop: 32 }}>
+          <CardSkeleton lines={3} />
         </div>
       </main>
     );
@@ -238,9 +292,22 @@ export default function HomePage() {
     <main className="yx-page">
       <div className="yx-container">
         <div className="yx-pagehead">
-          <div>
-            <h1>训练台</h1>
-            <p className="desc">今天也来练一组——真题训练闭环从这里开始。</p>
+          <div className="yx-greet-row">
+            <div>
+              <h1>{greet}，继续加油</h1>
+              <p className="desc" style={{ marginTop: 2 }}>{dateLine} · 真题训练闭环从这里开始。</p>
+            </div>
+            <div className="yx-greet-stats">
+              <span className="yx-greet-stat">
+                <b>{overview?.totalQuestions ?? '—'}</b>累计做题
+              </span>
+              <span className="yx-greet-stat">
+                <b>{overview ? `${Math.round(overview.accuracy * 100)}%` : '—'}</b>正确率
+              </span>
+              <span className="yx-greet-stat is-warm">
+                <b>{overview?.todayReviewCount ?? '—'}</b>今日待复习
+              </span>
+            </div>
           </div>
         </div>
 
@@ -286,6 +353,47 @@ export default function HomePage() {
           </span>
         </section>
 
+        {/* W1 整卷训练：科目跟随快速开始选择，套卷按年份倒序列出，点击整卷开练 */}
+        <section className="yx-section" aria-label="整卷训练">
+          <div className="yx-section-title">
+            <h2>整卷训练</h2>
+            <span className="sub">选一份完整试卷，按考试原顺序作答——阶段自测与考前模拟</span>
+          </div>
+          {papers === null ? (
+            <RowSkeleton rows={2} />
+          ) : papers.length === 0 ? (
+            <div className="yx-card">
+              <div className="yx-empty">
+                <span className="glyph">卷</span>
+                <span>该科目暂无可练套卷——套卷由管理端导入真题后自动出现。</span>
+              </div>
+            </div>
+          ) : (
+            <div className="yx-paper-list">
+              {papers.map((p, i) => (
+                <button
+                  key={p.id}
+                  className="yx-paper-row"
+                  style={d(60 + i * 60)}
+                  disabled={paperBusy}
+                  onClick={() => startPaper(p.id)}
+                >
+                  <span className="yx-paper-year">{String(p.year).slice(2)}</span>
+                  <span className="info">
+                    <span className="name">{p.name}</span>
+                    <span className="meta">
+                      {p.question_count} 题 · 卷面 {Math.round(p.total_score)} 分 · 按原卷顺序
+                    </span>
+                  </span>
+                  <span className="arrow">
+                    <IconArrowRight size={16} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
         <section className="yx-section" aria-label="功能入口">
           <div className="yx-features">
             {ENTRIES.map((e, i) => (
@@ -308,21 +416,24 @@ export default function HomePage() {
         <section className="yx-section" aria-label="最近训练">
           <div className="yx-section-title">
             <h2>最近训练</h2>
-            <span className="sub">最近 10 次会话</span>
+            <span className="sub">最近 10 次训练</span>
           </div>
-          <div className="yx-card yx-card-pad">
-            {sessions.length === 0 ? (
+          {sessions === null ? (
+            <RowSkeleton rows={3} />
+          ) : sessions.length === 0 ? (
+            <div className="yx-card yx-card-pad">
               <div className="yx-empty">
                 <span className="glyph">练</span>
                 <span>还没有训练记录——点上方「开始训练」来第一组。</span>
               </div>
-            ) : (
+            </div>
+          ) : (
+            <div className="yx-card yx-card-pad">
               <div className="yx-rows">
                 {sessions.map((s) => {
                   const st = STATUS_LABEL[s.status] ?? { label: s.status, cls: '' };
                   return (
                     <div key={s.sessionId} className="yx-row">
-                      <span className="id">#{s.sessionId}</span>
                       <span className="yx-badge">{MODE_LABEL[s.mode] ?? s.mode}</span>
                       <span className={`yx-badge ${st.cls}`}>{st.label}</span>
                       <span style={{ color: 'var(--yx-color-text-muted)' }}>{s.questionCount} 题</span>
@@ -340,8 +451,8 @@ export default function HomePage() {
                   );
                 })}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </section>
 
         <section className="yx-section" aria-label="复习提醒" style={{ marginBottom: '48px' }}>
