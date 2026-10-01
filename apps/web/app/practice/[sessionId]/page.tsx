@@ -1,5 +1,7 @@
 'use client';
 
+import { RequireAuth } from '../../../components/require-auth';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { http } from '../../../lib/api';
 import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
@@ -195,7 +197,7 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
 
   if (error && !q) {
     return (
-      <main className="yx-page">
+              <main className="yx-page">
         <div className="yx-container">
           <div className="yx-alert is-error" role="alert" style={{ margin: '32px 0' }}>
             {error}
@@ -215,7 +217,8 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   }
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container">
         <div className="yx-practice">
           <section className="yx-card yx-qcard">
@@ -460,7 +463,8 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
         </div>
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }
 
 function collectFallbackIds(snapshot: QuestionView['snapshot'] | undefined): number[] {

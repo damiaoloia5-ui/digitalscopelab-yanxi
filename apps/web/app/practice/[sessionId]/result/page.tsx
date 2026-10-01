@@ -1,5 +1,7 @@
 'use client';
 
+import { RequireAuth } from '../../../../components/require-auth';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { http } from '../../../../lib/api';
@@ -118,7 +120,7 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
 
   if (error) {
     return (
-      <main className="yx-page">
+              <main className="yx-page">
         <div className="yx-container">
           <div className="yx-alert is-error" role="alert" style={{ margin: '32px 0' }}>
             {error}
@@ -139,7 +141,8 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
   const sid = String(result.sessionId);
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container yx-narrow">
         <div className="yx-pagehead">
           <div>
@@ -280,5 +283,6 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
         </div>
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }

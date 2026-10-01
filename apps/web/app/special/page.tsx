@@ -130,12 +130,14 @@ export default function SpecialPage() {
               <div className="yx-card yx-card-pad" style={{ display: 'grid', gap: 20 }}>
                 {disciplines.map((d) => {
                   const s = stats[d.id];
+                  // API 返回 questionCount 为字符串（"0"/"16"），统一转数字再做判断
+                  const count = Number(s?.questionCount ?? 0);
                   const acc = s ? Math.round((s.firstAttemptAccuracy ?? 0) * 100) : 0;
                   return (
                     <div key={d.id} style={{ display: 'grid', gap: 10 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                         <strong style={{ fontSize: 15 }}>{d.name}</strong>
-                        <span className="yx-badge">{s?.questionCount ?? 0} 道真题</span>
+                        <span className="yx-badge">{count} 道真题</span>
                         <span className="yx-badge is-info">已做 {s?.attemptedCount ?? 0}</span>
                         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
                           <span className="yx-bar" style={{ width: 90 }}>
@@ -150,10 +152,10 @@ export default function SpecialPage() {
                         </span>
                         <button
                           className="yx-btn yx-btn-primary yx-btn-sm"
-                          disabled={(s?.questionCount ?? 0) === 0 || startingId === d.id}
-                          onClick={() => startTraining(d.id, s?.questionCount ?? 0)}
+                          disabled={count === 0 || startingId === d.id}
+                          onClick={() => startTraining(d.id, count)}
                         >
-                          {startingId === d.id ? '正在进入…' : (s?.questionCount ?? 0) === 0 ? '暂无可练题' : '开始训练'}
+                          {startingId === d.id ? '正在进入…' : count === 0 ? '暂无可练题' : '开始训练'}
                           <IconArrowRight size={14} />
                         </button>
                       </div>
