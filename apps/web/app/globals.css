@@ -2334,3 +2334,20 @@ button.yx-user:hover {
   padding: 28px;
   animation: yx-rise-in 0.25s ease;
 }
+
+/* Q2 错题本按科目分组：组头 */
+.yx-group-header td {
+  background: var(--yx-color-bg-subtle) !important;
+  padding: 10px 14px !important;
+  border-top: 1px solid var(--yx-color-border);
+}
+.yx-group-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--yx-color-primary);
+  background: var(--yx-color-primary-subtle);
+}

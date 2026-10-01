@@ -231,27 +231,32 @@ public class WrongBookService {
         }
     }
 
-    /** 错题本列表（筛选 + 排序：RECENT 最近错误 / FREQ 高频错题榜 20.2）。 */
+    /** 错题本列表（筛选 + 排序 + 科目归属 Q2：JOIN qb_question 取 scheme_name）。 */
     public List<Map<String, Object>> list(
             Long userId, String status, String errorType, String sort, long page, long size) {
-        StringBuilder where = new StringBuilder("WHERE user_id = ?");
+        StringBuilder where = new StringBuilder("WHERE e.user_id = ?");
         List<Object> params = new ArrayList<>();
         params.add(userId);
         if (status != null && !status.isBlank()) {
-            where.append(" AND status = ?");
+            where.append(" AND e.status = ?");
             params.add(status);
         }
         if (errorType != null && !errorType.isBlank()) {
-            where.append(" AND JSON_SEARCH(error_types, 'one', ?) IS NOT NULL");
+            where.append(" AND JSON_SEARCH(e.error_types, 'one', ?) IS NOT NULL");
             params.add(errorType);
         }
-        String order = "FREQ".equalsIgnoreCase(sort) ? "wrong_count DESC, last_wrong_at DESC" : "last_wrong_at DESC";
+        String order =
+                "FREQ".equalsIgnoreCase(sort) ? "e.wrong_count DESC, e.last_wrong_at DESC" : "e.last_wrong_at DESC";
         params.add((page - 1) * size);
         params.add(size);
         return normalizeErrorTypes(jdbc.queryForList(
-                "SELECT question_id, wrong_count, consecutive_wrong, error_types, status, next_review_at, "
-                        + "last_wrong_at FROM wb_entry " + where
-                        + " ORDER BY " + order + " LIMIT ?, ?",
+                "SELECT e.question_id, e.wrong_count, e.consecutive_wrong, e.error_types, e.status, "
+                        + "e.next_review_at, e.last_wrong_at, "
+                        + "COALESCE(sc.name, '未分科') AS scheme_name "
+                        + "FROM wb_entry e "
+                        + "LEFT JOIN qb_question q ON q.id = e.question_id "
+                        + "LEFT JOIN tax_exam_scheme sc ON sc.id = q.scheme_id "
+                        + where + " ORDER BY " + order + " LIMIT ?, ?",
                 params.toArray()));
     }
 

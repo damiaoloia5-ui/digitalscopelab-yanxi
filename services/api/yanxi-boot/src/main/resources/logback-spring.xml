@@ -12,7 +12,7 @@
           <level>level</level>
           <logger>logger</logger>
           <message>message</message>
-          <stackTrace>stacktrace</stacktrace>
+          <stackTrace>stacktrace</stackTrace>
         </fieldNames>
       </encoder>
     </appender>

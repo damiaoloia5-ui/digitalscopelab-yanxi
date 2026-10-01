@@ -87,7 +87,11 @@ public class SpecialTrainingController {
      * 闭包表含自身（depth=0），因此"自身或祖先中的学科"一并覆盖。
      */
     @GetMapping("/schemes/{schemeId}/disciplines")
-    public Result<List<Map<String, Object>>> disciplines(@PathVariable Long schemeId) {
+    public Result<List<Map<String, Object>>> disciplines(
+            @PathVariable Long schemeId,
+            @RequestParam(defaultValue = "1") long page,
+            @RequestParam(defaultValue = "100") long size) {
+        long safeSize = Math.min(Math.max(size, 1), 200);
         List<Map<String, Object>> roots = jdbc.queryForList(
                 "SELECT DISTINCT n.id, n.name, n.node_type FROM tax_scheme_scope s "
                         + "JOIN tax_exam_scheme es ON es.current_version_id = s.scheme_version_id "
@@ -100,9 +104,12 @@ public class SpecialTrainingController {
                         + "JOIN tax_knowledge_node n ON n.id = s.node_id AND n.node_type = 'SUBJECT' "
                         + "JOIN tax_knowledge_path ph ON ph.ancestor_id = n.id AND ph.depth = 1 "
                         + "JOIN tax_knowledge_node c ON c.id = ph.descendant_id AND c.node_type = 'DISCIPLINE' "
-                        + "WHERE es.id = ?",
+                        + "WHERE es.id = ? "
+                        + "LIMIT ?, ?",
                 schemeId,
-                schemeId);
+                schemeId,
+                (page - 1) * safeSize,
+                safeSize);
         roots.sort((a, b) -> Long.compare(((Number) a.get("id")).longValue(), ((Number) b.get("id")).longValue()));
         return Result.ok(roots);
     }

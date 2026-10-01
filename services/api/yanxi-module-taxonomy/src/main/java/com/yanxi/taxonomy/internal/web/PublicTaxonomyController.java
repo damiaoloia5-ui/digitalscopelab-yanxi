@@ -31,16 +31,26 @@ public class PublicTaxonomyController {
     }
 
     @GetMapping("/api/v1/exams")
-    public Result<List<ExamResponse>> listExams() {
+    public Result<List<ExamResponse>> listExams(
+            @RequestParam(defaultValue = "1") long page, @RequestParam(defaultValue = "100") long size) {
+        long safeSize = Math.min(Math.max(size, 1), 200);
         return Result.ok(adminService.listExams(true).stream()
+                .skip((page - 1) * safeSize)
+                .limit(safeSize)
                 .map(adminService::toExamResponse)
                 .toList());
     }
 
     @GetMapping("/api/v1/exams/{examId}/schemes")
-    public Result<List<SchemeResponse>> listSchemes(@PathVariable Long examId) {
+    public Result<List<SchemeResponse>> listSchemes(
+            @PathVariable Long examId,
+            @RequestParam(defaultValue = "1") long page,
+            @RequestParam(defaultValue = "100") long size) {
         adminService.requireExam(examId);
+        long safeSize = Math.min(Math.max(size, 1), 200);
         return Result.ok(adminService.listSchemes(examId).stream()
+                .skip((page - 1) * safeSize)
+                .limit(safeSize)
                 .map(adminService::toSchemeResponse)
                 .toList());
     }

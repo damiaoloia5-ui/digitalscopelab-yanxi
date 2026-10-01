@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
@@ -16,6 +16,7 @@ interface WrongEntry {
   status: 'UNMASTERED' | 'MASTERED';
   next_review_at: string | null;
   last_wrong_at: string;
+  scheme_name?: string;
 }
 
 interface DueEntry {
@@ -185,7 +186,21 @@ export default function WrongBookPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {entries.map((e) => (
+                  {Object.entries(
+                    entries.reduce<Record<string, WrongEntry[]>>((acc, e) => {
+                      const key = e.scheme_name ?? '未分科';
+                      (acc[key] ??= []).push(e);
+                      return acc;
+                    }, {}),
+                  ).map(([schemeName, group]) => (
+                    <React.Fragment key={schemeName}>
+                      <tr className="yx-group-header">
+                        <td colSpan={7}>
+                          <span className="yx-group-badge">{schemeName}</span>
+                          <span style={{ fontSize: 12, color: 'var(--yx-color-text-muted)', marginLeft: 8 }}>{group.length} 题</span>
+                        </td>
+                      </tr>
+                      {group.map((e) => (
                     <tr key={e.question_id}>
                       <td className="id" style={{ fontFamily: 'var(--yx-font-mono)', fontSize: 12, color: 'var(--yx-color-text-muted)' }}>#{e.question_id}</td>
                       <td className="num">{e.wrong_count}</td>
@@ -222,6 +237,8 @@ export default function WrongBookPage() {
                         </span>
                       </td>
                     </tr>
+                      ))}
+                    </React.Fragment>
                   ))}
                 </tbody>
               </table>

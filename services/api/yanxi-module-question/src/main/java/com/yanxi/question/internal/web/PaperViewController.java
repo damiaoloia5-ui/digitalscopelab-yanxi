@@ -27,10 +27,14 @@ public class PaperViewController {
     }
 
     @GetMapping
-    public Result<List<Map<String, Object>>> list(@RequestParam Long schemeId) {
+    public Result<List<Map<String, Object>>> list(
+            @RequestParam Long schemeId,
+            @RequestParam(defaultValue = "1") long page,
+            @RequestParam(defaultValue = "100") long size) {
         if (schemeId == null) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "schemeId 必填");
         }
+        long safeSize = Math.min(Math.max(size, 1), 200);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT p.id, p.year, p.name, "
                         + "COUNT(CASE WHEN q.publish_status = 'PUBLISHED' THEN 1 END) AS question_count, "
@@ -41,9 +45,12 @@ public class PaperViewController {
                         + "WHERE (p.scheme_id = ? OR q.scheme_id = ?) "
                         + "GROUP BY p.id, p.year, p.name "
                         + "HAVING question_count > 0 "
-                        + "ORDER BY p.year DESC, p.id DESC",
+                        + "ORDER BY p.year DESC, p.id DESC "
+                        + "LIMIT ?, ?",
                 schemeId,
-                schemeId);
+                schemeId,
+                (page - 1) * safeSize,
+                safeSize);
         return Result.ok(rows);
     }
 }

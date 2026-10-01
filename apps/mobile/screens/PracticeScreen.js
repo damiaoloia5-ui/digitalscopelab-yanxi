@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { http, getBase } from "../api";
 import { C, R } from "../theme";
 import { Badge, Button, Card, Chip, FadeIn, Segmented, Sheet, TouchableScale } from "../components/ui";
-import { KatexView } from "../components/KatexView";
+import { KatexView, QuestionKatexView } from "../components/KatexView";
 
 export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
   const [session, setSession] = useState(null);
@@ -238,14 +238,23 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
                       </TouchableScale>
                     ))
                   )
+                ) : q.snapshot.options ? (
+                  /* D4：题干+选项合并单个 WebView（此前 1+N 个、每个重复加载 KaTeX CDN） */
+                  <QuestionKatexView
+                    blocks={q.snapshot.contentBlocks ?? []}
+                    options={q.snapshot.options}
+                    formulaUrls={formulaUrls}
+                    answer={answer}
+                    onPick={choose}
+                  />
                 ) : (
                   <KatexView blocks={q.snapshot.contentBlocks ?? []} formulaUrls={formulaUrls} />
                 )}
               </Card>
             </FadeIn>
 
-            {/* 选项（客观题） */}
-            {q.snapshot.options && (
+            {/* 选项（客观题）——原卷模式下选项仍是 RN 原生交互（D4 合并渲染仅排版模式） */}
+            {q.snapshot.options && viewMode === "original" && (
               <FadeIn delay={70} style={{ gap: 8 }}>
                 {q.snapshot.options.map((opt) => {
                   const picked = answer === opt.key;
