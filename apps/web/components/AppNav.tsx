@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { IconLogout } from './icons';
+import { IconLogout, IconSettings } from './icons';
+import { SettingsModal } from './settings-modal';
+import { initTheme } from '../lib/theme';
 
 const LINKS = [
   { href: '/', label: '首页' },
@@ -21,15 +23,20 @@ interface Me {
 }
 
 /**
- * 顶部导航（RP+ 视觉升级）：品牌 + 主导航 + 登录态。
- * 登录后显示当前用户（/auth/me，头像优先、首字回落）；监听 yx-me-changed 事件
- * （个人中心改昵称/头像后即时刷新）。
+ * 顶部导航：品牌 + 主导航 + 登录态。
+ * 登录后显示头像+昵称——点击弹设置面板（资料/安全/外观）；
+ * 齿轮快捷入口同弹设置；退出收在设置弹层底部（导航不再平铺退出按钮）。
  */
 export function AppNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [authed, setAuthed] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    initTheme();
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -53,6 +60,7 @@ export function AppNav() {
     localStorage.removeItem('yx_access');
     setAuthed(false);
     setMe(null);
+    setSettingsOpen(false);
     router.push('/');
   }
 
@@ -77,7 +85,7 @@ export function AppNav() {
           {authed ? (
             <>
               {me && (
-                <Link href="/profile" className="yx-user" title={me.email}>
+                <button className="yx-user" title="点击设置" onClick={() => setSettingsOpen(true)}>
                   <span className="yx-user-avatar" aria-hidden>
                     {me.avatarUrl ? (
                       <img src={me.avatarUrl} alt="" />
@@ -87,11 +95,10 @@ export function AppNav() {
                   </span>
                   <span className="yx-user-name">{me.nickname || me.email.split('@')[0]}</span>
                   {me.role && me.role !== 'USER' && <span className="yx-badge is-info">{me.role}</span>}
-                </Link>
+                </button>
               )}
-              <button className="yx-btn yx-btn-ghost yx-btn-sm" onClick={logout}>
-                <IconLogout size={15} />
-                退出
+              <button className="yx-btn yx-btn-ghost yx-btn-sm yx-icon-btn" title="设置" aria-label="设置" onClick={() => setSettingsOpen(true)}>
+                <IconSettings size={16} />
               </button>
             </>
           ) : (
@@ -101,6 +108,10 @@ export function AppNav() {
           )}
         </div>
       </div>
+
+      {authed && (
+        <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      )}
     </header>
   );
 }

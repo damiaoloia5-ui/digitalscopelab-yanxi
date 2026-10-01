@@ -250,45 +250,6 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
               </div>
             )}
 
-            {prefs && (
-              <div className="yx-toolbar" role="toolbar" aria-label="阅读设置">
-                <div className="yx-seg">
-                  <button
-                    className={`yx-seg-btn${prefs.viewMode === 'modern' ? ' on' : ''}`}
-                    aria-pressed={prefs.viewMode === 'modern'}
-                    onClick={() => setPrefs(updatePrefs(prefs, { viewMode: 'modern' }))}
-                  >
-                    现代排版
-                  </button>
-                  <button
-                    className={`yx-seg-btn${prefs.viewMode === 'original' ? ' on' : ''}`}
-                    aria-pressed={prefs.viewMode === 'original'}
-                    onClick={() => setPrefs(updatePrefs(prefs, { viewMode: 'original' }))}
-                  >
-                    原题截图
-                  </button>
-                </div>
-                <label className="spacer">
-                  字号
-                  <input
-                    type="range" min={12} max={24} step={1} value={prefs.fontSize}
-                    aria-label="字号"
-                    onChange={(e) => setPrefs(updatePrefs(prefs, { fontSize: Number(e.target.value) }))}
-                  />
-                  {prefs.fontSize}px
-                </label>
-                <label>
-                  行距
-                  <input
-                    type="range" min={1.3} max={2.4} step={0.1} value={prefs.lineHeight}
-                    aria-label="行距"
-                    onChange={(e) => setPrefs(updatePrefs(prefs, { lineHeight: Number(e.target.value) }))}
-                  />
-                  {prefs.lineHeight.toFixed(1)}
-                </label>
-              </div>
-            )}
-
             {prefs?.viewMode === 'original' ? (
               <section aria-label="原题截图" className="yx-qbody">
                 {originals.length === 0 ? (
@@ -485,10 +446,4 @@ function collectFallbackIds(snapshot: QuestionView['snapshot'] | undefined): num
     walk(snapshot.options);
   }
   return [...out];
-}
-
-function updatePrefs(prev: ReadingPrefs, patch: Partial<ReadingPrefs>): ReadingPrefs {
-  const next = { ...prev, ...patch };
-  savePrefs(next);
-  return next;
 }
