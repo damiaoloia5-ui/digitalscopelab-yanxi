@@ -2002,7 +2002,7 @@ input[type='checkbox'] {
   gap: 14px;
   border: 1px solid var(--yx-color-border);
   border-radius: var(--yx-radius-md);
-  background: var(--yx-color-bg-card);
+  background: var(--yx-color-bg-elevated);
   padding: 12px 14px;
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.15s ease;
@@ -2111,7 +2111,7 @@ input[type='checkbox'] {
   color: var(--yx-color-text);
 }
 .yx-theme-toggle button.on {
-  background: var(--yx-color-bg-card);
+  background: var(--yx-color-bg-elevated);
   color: var(--yx-color-primary);
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
@@ -2129,7 +2129,7 @@ input[type='checkbox'] {
 /* yx-user 改为 button 后的样式重置 */
 button.yx-user {
   border: 1px solid var(--yx-color-border);
-  background: var(--yx-color-bg-card);
+  background: var(--yx-color-bg-elevated);
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -2150,7 +2150,7 @@ button.yx-user:hover {
 @media (max-width: 560px) { .yx-bento { grid-template-columns: 1fr; } }
 
 .yx-bento-card {
-  background: var(--yx-color-bg-card);
+  background: var(--yx-color-bg-elevated);
   border: 1px solid var(--yx-color-border);
   border-radius: var(--yx-radius-lg);
   padding: 18px;
