@@ -2313,3 +2313,24 @@ button.yx-user:hover {
   border-radius: 0 2px 2px 0;
   transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* ===================== U8 新手引导 ===================== */
+
+.yx-onboard-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,22,30,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 300;
+}
+.yx-onboard {
+  width: min(400px, 100%);
+  background: var(--yx-color-bg);
+  border-radius: var(--yx-radius-lg);
+  box-shadow: var(--yx-shadow-pop);
+  padding: 28px;
+  animation: yx-rise-in 0.25s ease;
+}

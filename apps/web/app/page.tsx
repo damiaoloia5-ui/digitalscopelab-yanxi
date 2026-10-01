@@ -109,6 +109,18 @@ export default function HomePage() {
   // W1 整卷训练：科目跟随快速开始的科目选择，套卷列表按科目拉取
   const [papers, setPapers] = useState<PaperRow[] | null>(null);
   const [paperBusy, setPaperBusy] = useState(false);
+  // U8 新手引导：首次登录（无 yx_onboarded 标记）显示
+  const [showOnboard, setShowOnboard] = useState(false);
+  const dismissOnboard = () => {
+    setShowOnboard(false);
+    localStorage.setItem('yx_onboarded', '1');
+  };
+
+  useEffect(() => {
+    if (authed && !localStorage.getItem('yx_onboarded')) {
+      setShowOnboard(true);
+    }
+  }, [authed]);
 
   useEffect(() => {
     setAuthed(Boolean(localStorage.getItem('yx_access')));
@@ -334,6 +346,36 @@ export default function HomePage() {
   return (
     <main className="yx-page">
       <div className="yx-container">
+        {/* U8 新手引导：首次登录显示 3 步浮层 */}
+        {showOnboard && (
+          <div className="yx-onboard-mask" onClick={() => dismissOnboard()}>
+            <div className="yx-onboard" role="dialog" aria-label="快速上手" onClick={(e) => e.stopPropagation()}>
+              <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>欢迎使用研析 👋</div>
+              <div style={{ fontSize: 14, color: 'var(--yx-color-text-muted)', marginBottom: 18 }}>三步开始你的真题训练：</div>
+              <div style={{ display: 'grid', gap: 12 }}>
+                {[
+                  { n: 1, t: '选科目', d: '在下方「快速开始」选择数学一/二/三或 408' },
+                  { n: 2, t: '开始训练', d: '点击「开始训练」即可做题，支持公式渲染与原题截图' },
+                  { n: 3, t: '看数据', d: '做完后在「学习数据」查看掌握度和薄弱知识点' },
+                ].map((s) => (
+                  <div key={s.n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                    <span style={{ width: 28, height: 28, borderRadius: 14, background: 'var(--yx-color-primary)', color: 'var(--yx-color-on-primary)', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>{s.n}</span>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 700 }}>{s.t}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--yx-color-text-muted)' }}>{s.d}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button className="yx-btn yx-btn-primary" style={{ width: '100%', marginTop: 18 }} onClick={dismissOnboard}>
+                开始训练
+              </button>
+              <button style={{ width: '100%', marginTop: 8, border: 0, background: 'none', font: 'inherit', fontSize: 13, color: 'var(--yx-color-text-muted)', cursor: 'pointer' }} onClick={dismissOnboard}>
+                跳过
+              </button>
+            </div>
+          </div>
+        )}
         <div className="yx-pagehead">
           <div className="yx-greet-row">
             <div>
