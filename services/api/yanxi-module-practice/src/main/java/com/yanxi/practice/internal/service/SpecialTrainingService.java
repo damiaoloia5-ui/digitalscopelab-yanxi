@@ -65,7 +65,7 @@ public class SpecialTrainingService {
                 order == null ? "ASC" : order);
         List<Long> ids = questionApi.selectByFilter(filter);
         if (ids.isEmpty()) {
-            throw new ApiException(ErrorCode.BAD_REQUEST, "筛选范围内没有可训练的已发布题目（开发数据集标注中）");
+            throw new ApiException(ErrorCode.BAD_REQUEST, "该范围暂无可练真题——换个学科或科目试试");
         }
         // 复用 P3 创建（SPECIAL 模式语义：按筛选集合直接建会话）
         return sessionService.createFromIds(

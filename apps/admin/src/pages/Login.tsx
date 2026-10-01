@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router';
 import { api } from '../api';
 import { tokenStore } from '../lib/auth-store';
 
-/** 登录页（Phase 1 v0：邮箱+密码；注册暂由后端 API/种子完成） */
+/** 后台可登录角色（与后端 SecurityConfig 的 /admin/** 门禁一致） */
+const BACKSTAGE_ROLES = ['REVIEWER', 'ADMIN', 'SUPER_ADMIN'];
+
+/** 登录页：登录成功后校验角色——普通用户不允许进入后台（边界红线） */
 export function LoginPage() {
   const navigate = useNavigate();
   const { message } = AntdApp.useApp();
@@ -11,7 +14,14 @@ export function LoginPage() {
   const onFinish = async (values: { email: string; password: string }) => {
     try {
       const tokens = await api.login(values.email, values.password);
+      // 先落令牌再查身份（me 需携带刚签发的 token）
       tokenStore.save(tokens.accessToken, tokens.refreshToken);
+      const me = await api.me();
+      if (!BACKSTAGE_ROLES.includes(me.role)) {
+        tokenStore.clear();
+        message.error('该账号没有后台管理权限，请联系管理员开通');
+        return;
+      }
       message.success('登录成功');
       navigate('/exams', { replace: true });
     } catch (e) {

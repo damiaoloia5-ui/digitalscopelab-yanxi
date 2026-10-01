@@ -402,7 +402,7 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
               </div>
             ) : (
               <p style={{ marginTop: 16, fontSize: 12, color: 'var(--yx-color-text-muted)' }}>
-                AI 功能暂未配置（可在设置中开启）
+                AI 讲解功能即将上线，敬请期待
               </p>
             )}
 

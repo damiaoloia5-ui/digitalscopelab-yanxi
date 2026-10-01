@@ -365,7 +365,7 @@ export default function HomePage() {
             <div className="yx-card">
               <div className="yx-empty">
                 <span className="glyph">卷</span>
-                <span>该科目暂无可练套卷——套卷由管理端导入真题后自动出现。</span>
+                <span>该科目暂无可练套卷——真题卷宗正在补充中，稍后再来看看。</span>
               </div>
             </div>
           ) : (

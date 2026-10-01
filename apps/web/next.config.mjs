@@ -5,6 +5,7 @@
 const apiOrigin = process.env.YANXI_API_ORIGIN || "http://localhost:80";
 
 const nextConfig = {
+  devIndicators: false, // 关闭 dev 工具浮钮（用户可见页面不露开发工具）
   reactStrictMode: true,
   // TD-015：Web 使用 @yanxi/ui 权威 ContentBlock 渲染器（workspace TS 包需转译）
   transpilePackages: ["@yanxi/ui"],

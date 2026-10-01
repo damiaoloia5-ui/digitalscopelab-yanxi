@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { CardSkeleton } from '../../components/skeleton';
 import { IconArrowRight, IconCheck } from '../../components/icons';
@@ -58,14 +59,29 @@ export default function SpecialPage() {
     }
   }, [selected]);
 
-  async function startTraining(nodeId: number) {
-    const r = await http.post<{ sessionId: number }>('/api/v1/special/sessions?nodeId=' + nodeId);
-    await http.post(`/api/v1/sessions/${r.sessionId}/start`);
-    location.href = `/practice/${r.sessionId}`;
+  const [startError, setStartError] = useState('');
+  const [startingId, setStartingId] = useState<number | null>(null);
+
+  async function startTraining(nodeId: number, questionCount: number) {
+    if (questionCount === 0) {
+      setStartError('该范围暂无可练真题——题库正在持续补充中，换个学科或科目试试。');
+      return;
+    }
+    setStartingId(nodeId);
+    setStartError('');
+    try {
+      const r = await http.post<{ sessionId: number }>('/api/v1/special/sessions?nodeId=' + nodeId);
+      await http.post(`/api/v1/sessions/${r.sessionId}/start`);
+      location.href = `/practice/${r.sessionId}`;
+    } catch (e) {
+      setStartError(e instanceof Error ? e.message : '暂时无法开始训练，请稍后再试');
+      setStartingId(null);
+    }
   }
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container yx-narrow">
         <div className="yx-pagehead">
           <div>
@@ -132,8 +148,12 @@ export default function SpecialPage() {
                             {acc}% 正确
                           </span>
                         </span>
-                        <button className="yx-btn yx-btn-primary yx-btn-sm" onClick={() => startTraining(d.id)}>
-                          开始训练
+                        <button
+                          className="yx-btn yx-btn-primary yx-btn-sm"
+                          disabled={(s?.questionCount ?? 0) === 0 || startingId === d.id}
+                          onClick={() => startTraining(d.id, s?.questionCount ?? 0)}
+                        >
+                          {startingId === d.id ? '正在进入…' : (s?.questionCount ?? 0) === 0 ? '暂无可练题' : '开始训练'}
                           <IconArrowRight size={14} />
                         </button>
                       </div>
@@ -142,10 +162,16 @@ export default function SpecialPage() {
                 })}
               </div>
             )}
+            {startError && (
+              <div className="yx-alert is-warning" role="status" style={{ marginTop: 14 }}>
+                {startError}
+              </div>
+            )}
           </section>
         )}
         <div style={{ height: 48 }} />
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }

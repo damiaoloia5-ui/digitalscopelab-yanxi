@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { IconArrowRight, IconShuffle } from '../../components/icons';
 
@@ -87,7 +88,8 @@ export default function RandomPage() {
   }
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container yx-narrow">
         <div className="yx-pagehead">
           <div>
@@ -248,5 +250,6 @@ export default function RandomPage() {
         <div style={{ height: 48 }} />
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }

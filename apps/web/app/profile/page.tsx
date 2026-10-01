@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
+import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { CardSkeleton } from '../../components/skeleton';
 
@@ -173,15 +174,18 @@ export default function ProfilePage() {
 
   if (!me) {
     return (
-      <main className="yx-page">
-        <div className="yx-container yx-narrow" style={{ paddingTop: 32 }}>
-          <CardSkeleton lines={4} />
-        </div>
-      </main>
+      <RequireAuth>
+        <main className="yx-page">
+          <div className="yx-container yx-narrow" style={{ paddingTop: 32 }}>
+            <CardSkeleton lines={4} />
+          </div>
+        </main>
+      </RequireAuth>
     );
   }
 
   return (
+    <RequireAuth>
     <main className="yx-page">
       <div className="yx-container yx-narrow">
         <div className="yx-pagehead">
@@ -380,5 +384,6 @@ export default function ProfilePage() {
         )}
       </div>
     </main>
+    </RequireAuth>
   );
 }

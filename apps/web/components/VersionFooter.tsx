@@ -1,31 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
-/** RP-6 版本信息（§二十三）：页脚展示 Product Version/Commit/Build/Env（读 API /version）。 */
-
-interface VersionInfo {
-  product: string;
-  version: string;
-  commit: string;
-  buildTime: string;
-  environment: string;
-}
-
+/**
+ * 页脚（面向用户）：品牌语 + 法律入口。技术版本细节（commit/构建时间/环境）
+ * 属于开发信息，不出现在用户页面——排查问题时经 API /version 或部署清单查看。
+ */
 export function VersionFooter() {
-  const [v, setV] = useState<VersionInfo | null>(null);
-  useEffect(() => {
-    fetch('/version')
-      .then((r) => r.json())
-      .then(setV)
-      .catch(() => setV(null));
-  }, []);
-  if (!v) return null;
   return (
     <footer className="yx-footer">
       <div className="yx-container">
-        {v.product} v{v.version} · {v.commit.slice(0, 8)} · {v.buildTime} · {v.environment} ·{' '}
-        <a href="/legal">法律信息</a>
+        研析 YanXi · 让每一道真题都有价值 · <Link href="/legal">法律信息</Link>
       </div>
     </footer>
   );

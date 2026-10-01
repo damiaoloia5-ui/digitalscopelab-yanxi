@@ -113,7 +113,6 @@ fi
 # already running" → 进程秒退 → 脚本报异常）。双击语义 = 全新启动，先清残留。
 
 cleanup_stale_dev() {
-  local pat='yanxi.*\\(apps\\)\?\\(web\\|admin\\)|研析考研真题训练平台.*(next|vite)'
   local pids
   if is_windows; then
     pids=$(powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -match '研析考研真题训练平台' -and \$_.CommandLine -match 'next|vite' -and \$_.Name -eq 'node.exe' } | Select-Object -ExpandProperty ProcessId" 2>/dev/null | tr -d '\r')
@@ -122,6 +121,13 @@ cleanup_stale_dev() {
   fi
   for pid in $pids; do
     [ -n "$pid" ] && kill_tree "$pid" && echo "[清理] 已结束残留 dev 进程 $pid"
+  done
+  # 旧脚本实例竞态防护：上一实例退出时的清理会按端口杀掉本实例刚起的服务
+  #（实测竞态：新实例 Ready 后被旧实例的 EXIT trap 误杀）。连旧脚本一起清。
+  local old_scripts
+  old_scripts=$(ps -ef 2>/dev/null | grep "[s]tart-web-all" | awk '{print $2}')
+  for pid in $old_scripts; do
+    [ -n "$pid" ] && [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null && echo "[清理] 已结束旧脚本实例 $pid"
   done
 }
 cleanup_stale_dev

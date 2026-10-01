@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { IconArrowRight, IconClock } from '../../components/icons';
 
@@ -83,7 +84,8 @@ export default function WrongBookPage() {
   }
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container">
         <div className="yx-pagehead">
           <div>
@@ -266,5 +268,6 @@ export default function WrongBookPage() {
         )}
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { CardSkeleton, RowSkeleton } from '../../components/skeleton';
 import { IconArrowRight, IconTarget } from '../../components/icons';
@@ -47,7 +48,8 @@ export default function StatsPage() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <main className="yx-page">
+    <RequireAuth>
+      <main className="yx-page">
       <div className="yx-container">
         <div className="yx-pagehead">
           <div>
@@ -237,5 +239,6 @@ export default function StatsPage() {
         )}
       </div>
     </main>
-  );
+    </RequireAuth>
+);
 }
