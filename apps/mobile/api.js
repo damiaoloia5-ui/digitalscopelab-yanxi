@@ -1,12 +1,18 @@
 /**
  * 移动端 API 客户端（P12：在线模式——同步协议 P13）。
  * - 服务端地址从 AsyncStorage 读（设置页可改；默认本机 API）；
- * - 与 Web 相同的 Result 封装与 Bearer 令牌；仅站内相对路径拼接。
+ * - 与 Web 相同的 Result 封装与 Bearer 令牌；
+ * - 令牌存 SecureStore（Android Keystore 加密——AsyncStorage 是明文 XML，不符敏感数据要求）；
+ * - 刷新令牌静默续期（同步 Web D2）：401/过期 → 单飞 refresh → 原请求重发一次；
+ *   刷新失败才回登录页（做题中途不再被 15min access TTL 打断）。
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 
 const BASE_KEY = "@yanxi/apiBase";
-const TOKEN_KEY = "@yanxi/access";
+const ACCESS_KEY = "yanxi.access";
+const REFRESH_KEY = "yanxi.refresh";
+const LEGACY_TOKEN_KEY = "@yanxi/access"; // 旧版明文存储，首读迁移后清除
 
 export const DEFAULT_BASE = "http://10.0.2.2:80"; // Android 模拟器宿主机回环（staging 单入口 Nginx :80）
 
@@ -18,16 +24,66 @@ export async function setBase(url) {
   await AsyncStorage.setItem(BASE_KEY, url.replace(/\/$/, ""));
 }
 
+/** 旧明文令牌一次性迁移进 SecureStore（迁移成功即销毁明文副本）。 */
+async function migrateLegacy() {
+  const legacy = await AsyncStorage.getItem(LEGACY_TOKEN_KEY);
+  if (legacy) {
+    await SecureStore.setItemAsync(ACCESS_KEY, legacy);
+    await AsyncStorage.removeItem(LEGACY_TOKEN_KEY);
+  }
+}
+
 export async function getToken() {
-  return AsyncStorage.getItem(TOKEN_KEY);
+  await migrateLegacy().catch(() => {});
+  return SecureStore.getItemAsync(ACCESS_KEY);
 }
 
+/** 登录/刷新后写入双令牌（refresh 可为 null=清空）。 */
+export async function setTokens(access, refresh) {
+  if (access) await SecureStore.setItemAsync(ACCESS_KEY, access);
+  else await SecureStore.deleteItemAsync(ACCESS_KEY);
+  if (refresh) await SecureStore.setItemAsync(REFRESH_KEY, refresh);
+  else await SecureStore.deleteItemAsync(REFRESH_KEY);
+}
+
+/** 兼容旧签名：只设 access（登出传 null 清全部）。 */
 export async function setToken(token) {
-  if (token) await AsyncStorage.setItem(TOKEN_KEY, token);
-  else await AsyncStorage.removeItem(TOKEN_KEY);
+  await setTokens(token, null);
 }
 
-export async function request(path, { method = "GET", body, raw, headers: extraHeaders } = {}) {
+async function getRefreshToken() {
+  return SecureStore.getItemAsync(REFRESH_KEY);
+}
+
+// 单飞刷新锁：并发请求同时 401 时只发一次 /auth/refresh
+let refreshing = null;
+async function tryRefresh() {
+  refreshing ??= (async () => {
+    try {
+      const refresh = await getRefreshToken();
+      if (!refresh) return false;
+      const base = await getBase();
+      const res = await fetch(base + "/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: refresh }),
+      });
+      if (!res.ok) return false;
+      const payload = await res.json();
+      if (payload?.code !== 0 || !payload.data?.accessToken) return false;
+      await setTokens(payload.data.accessToken, payload.data.refreshToken ?? refresh);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      // 下一个过期窗口重新允许刷新
+      setTimeout(() => (refreshing = null), 100);
+    }
+  })();
+  return refreshing;
+}
+
+export async function request(path, { method = "GET", body, raw, headers: extraHeaders, _retried } = {}) {
   const base = await getBase();
   const token = await getToken();
   const headers = {};
@@ -42,10 +98,14 @@ export async function request(path, { method = "GET", body, raw, headers: extraH
   });
   if ((res.headers.get("content-type") || "").includes("json")) {
     const payload = await res.json();
-    // 401/未认证：令牌过期——清令牌并通知 App 回登录页
+    // 401/未认证：access 过期——先尝试刷新续期重发一次；刷新失败才清令牌回登录
     const unauthorized = res.status === 401 || payload?.code === 1200;
     if (unauthorized) {
-      if (token) { await setToken(null); global.__onAuthExpired?.(); }
+      if (!_retried && (await tryRefresh())) {
+        return request(path, { method, body, raw, headers: extraHeaders, _retried: true });
+      }
+      await setTokens(null, null);
+      global.__onAuthExpired?.();
       throw new Error(payload?.message || "登录已过期，请重新登录");
     }
     if (!res.ok) throw new Error(payload?.message || `HTTP ${res.status}`);

@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { http, setToken } from "../api";
+import { http, setTokens } from "../api";
 import { C, R, SHADOW, STAGGER } from "../theme";
 import { Card, FadeIn, PrimaryButton, TouchableScale } from "../components/ui";
 
@@ -31,7 +31,7 @@ export function LoginScreen({ onDone }) {
         });
       }
       const r = await http.post("/auth/login", { email, password: pass });
-      await setToken(r.accessToken);
+      await setTokens(r.accessToken, r.refreshToken);
       onDone(r.accessToken);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "操作失败，请稍后再试");

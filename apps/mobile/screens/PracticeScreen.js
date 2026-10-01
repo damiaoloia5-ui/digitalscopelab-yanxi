@@ -5,13 +5,14 @@
  * 雪花 ID 一律字符串（禁止 Number()——精度红线）。
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, BackHandler, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { http, getBase } from "../api";
 import { C, R } from "../theme";
 import { Badge, Button, Card, Chip, FadeIn, Segmented, Sheet, TouchableScale } from "../components/ui";
 import { KatexView, QuestionKatexView } from "../components/KatexView";
+import { currentPrefs } from "../lib/prefs";
 
 export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
   const [session, setSession] = useState(null);
@@ -33,7 +34,30 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
   const dirty = useRef(false);
   const answerRef = useRef(null);
   const [error, setError] = useState("");
+  // U2 用时计时（同步 Web）：进入做题起累计，>10 分钟琥珀色提示
+  const sessionStart = useRef(Date.now());
+  const [elapsed, setElapsed] = useState(0);
   answerRef.current = answer;
+
+  useEffect(() => {
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - sessionStart.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+  const ss = String(elapsed % 60).padStart(2, "0");
+  const overtime = elapsed > 600;
+
+  // Q1 硬件返回键拦截（同步 Web beforeunload 语义：作答自动保存，确认后才离开）
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      Alert.alert("离开确认", "作答已自动保存，随时可从「最近训练」继续。", [
+        { text: "继续做题", style: "cancel" },
+        { text: "离开", onPress: onClose },
+      ]);
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
 
   useEffect(() => {
     http.get("/ai/status").then((s) => setAiOn(Boolean(s?.flags?.AI_ENABLED && s?.flags?.AI_EXPLANATION_ENABLED))).catch(() => {});
@@ -194,12 +218,22 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
         <View style={{ flex: 1, alignItems: "center" }}>
           <Text style={{ fontSize: 15, fontWeight: "800", color: C.ink }}>
             第 {q?.displayOrder ?? order} 题 <Text style={{ color: C.inkFaint, fontWeight: "400", fontSize: 12 }}>/ 共 {total} 题</Text>
+            <Text style={{ color: overtime ? "#B5482D" : C.inkFaint, fontWeight: "600", fontSize: 12, marginLeft: 8 }}>⏱ {mm}:{ss}</Text>
           </Text>
           <Text style={{ fontSize: 11, color: saveState === "saved" ? C.success : C.inkFaint, marginTop: 1 }}>
             {saveState === "saving" ? "保存中…" : saveState === "saved" ? "✓ 已保存" : `已答 ${answeredCount}/${total}`}
           </Text>
         </View>
         <Button title="答题卡" variant="soft" size="sm" onPress={() => setCardOpen(true)} />
+      </View>
+
+      {/* U3 进度条（同步 Web：4px 渐变轨道，已答/总数） */}
+      <View style={{ height: 4, backgroundColor: C.line, flexDirection: "row" }}>
+        <View style={{
+          flex: Math.max(answeredCount, 0.001),
+          backgroundColor: C.primary,
+        }} />
+        <View style={{ flex: Math.max(total - answeredCount, 0.001) }} />
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
@@ -246,9 +280,11 @@ export function PracticeScreen({ sessionId, onClose, onSubmitted }) {
                     formulaUrls={formulaUrls}
                     answer={answer}
                     onPick={choose}
+                    fontSize={currentPrefs().fontSize}
+                    lineHeight={currentPrefs().lineHeight}
                   />
                 ) : (
-                  <KatexView blocks={q.snapshot.contentBlocks ?? []} formulaUrls={formulaUrls} />
+                  <KatexView blocks={q.snapshot.contentBlocks ?? []} formulaUrls={formulaUrls} fontSize={currentPrefs().fontSize} lineHeight={currentPrefs().lineHeight} />
                 )}
               </Card>
             </FadeIn>

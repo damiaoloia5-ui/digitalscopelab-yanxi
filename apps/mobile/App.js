@@ -9,6 +9,7 @@ import { ScrollView, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { http, getToken, getBase } from "./api";
+import { loadPrefs } from "./lib/prefs";
 import { C } from "./theme";
 import { Screen } from "./components/nav";
 import { TabBar } from "./components/TabBar";
@@ -45,6 +46,7 @@ function AppShell() {
   useEffect(() => {
     getToken().then(setTok);
     getBase().then((b) => { global.__base = b; });
+    loadPrefs(); // 阅读偏好（字号/行距）——做题页 currentPrefs() 直接读缓存
   }, []);
   useEffect(() => {
     global.__nav = (t) => { setRoute(null); setTab(t); };

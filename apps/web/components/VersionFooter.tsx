@@ -10,7 +10,7 @@ export function VersionFooter() {
   return (
     <footer className="yx-footer">
       <div className="yx-container">
-        研析 YanXi · 让每一道真题都有价值 · <Link href="/legal">法律信息</Link>
+        研析 YanXi · 让每一道真题都有价值 · <Link href="/app">手机端 App</Link> · <Link href="/legal">法律信息</Link>
       </div>
     </footer>
   );

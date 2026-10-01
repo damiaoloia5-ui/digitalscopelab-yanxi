@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { http } from "../api";
-import { C } from "../theme";
+import { C, R } from "../theme";
 import { Badge, Button, Card, CardSkeleton, Chip, EmptyState, FadeIn, SectionTitle, Sheet } from "../components/ui";
 
 const ERROR_TYPES = ["概念错误", "计算错误", "审题错误", "记忆错误", "方法错误", "步骤遗漏", "粗心", "时间不足"];
@@ -114,25 +114,41 @@ export function WrongBookScreen({ onStartSession }) {
           <Card deep><EmptyState glyph="赞" text="暂无错题记录——保持全对也不错" /></Card>
         ) : (
           <View style={{ gap: 8 }}>
-            {rows.map((e, i) => (
-              <FadeIn key={e.question_id} delay={Math.min(i, 8) * 40}>
-                <Card style={{ gap: 8, padding: 12 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                    <Text style={{ fontSize: 12, color: C.inkFaint, fontFamily: "monospace" }}>#{String(e.question_id).slice(-6)}</Text>
-                    <Badge text={`错 ${e.wrong_count} 次`} tone="danger" />
-                    {e.consecutive_wrong >= 2 ? <Badge text="连错" tone="seal" /> : null}
-                    <View style={{ flex: 1 }} />
-                    <Badge text={e.status === "MASTERED" ? "已掌握" : "未掌握"} tone={e.status === "MASTERED" ? "success" : "warning"} />
+            {Object.entries(
+              rows.reduce((acc, e) => {
+                const key = e.scheme_name ?? "未分科";
+                (acc[key] ??= []).push(e);
+                return acc;
+              }, {}),
+            ).map(([schemeName, group]) => (
+              <View key={schemeName} style={{ gap: 8 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 2 }}>
+                  <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: R.pill, backgroundColor: C.primarySoft }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: C.primary }}>{schemeName}</Text>
                   </View>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Text style={{ fontSize: 11, color: C.inkSoft, flex: 1 }} numberOfLines={1}>
-                      {normTypes(e.error_types).length ? normTypes(e.error_types).join("、") : e.status === "MASTERED" ? "已掌握" : e.next_review_at ? `下次复习 ${new Date(e.next_review_at).toLocaleDateString()}` : "等待复习安排"}
-                    </Text>
-                    <Button title="重练" variant="soft" size="sm" onPress={() => startReview([e.question_id])} />
-                    <Button title="标错因" variant="ghost" size="sm" onPress={() => { setAnnotating(e.question_id); setPicked(normTypes(e.error_types)); }} />
-                  </View>
-                </Card>
-              </FadeIn>
+                  <Text style={{ fontSize: 11, color: C.inkFaint }}>{group.length} 题</Text>
+                </View>
+                {group.map((e) => (
+                  <FadeIn key={e.question_id} delay={20}>
+                    <Card style={{ gap: 8, padding: 12 }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <Text style={{ fontSize: 12, color: C.inkFaint, fontFamily: "monospace" }}>#{String(e.question_id).slice(-6)}</Text>
+                        <Badge text={`错 ${e.wrong_count} 次`} tone="danger" />
+                        {e.consecutive_wrong >= 2 ? <Badge text="连错" tone="seal" /> : null}
+                        <View style={{ flex: 1 }} />
+                        <Badge text={e.status === "MASTERED" ? "已掌握" : "未掌握"} tone={e.status === "MASTERED" ? "success" : "warning"} />
+                      </View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                        <Text style={{ fontSize: 11, color: C.inkSoft, flex: 1 }} numberOfLines={1}>
+                          {normTypes(e.error_types).length ? normTypes(e.error_types).join("、") : e.status === "MASTERED" ? "已掌握" : e.next_review_at ? `下次复习 ${new Date(e.next_review_at).toLocaleDateString()}` : "等待复习安排"}
+                        </Text>
+                        <Button title="重练" variant="soft" size="sm" onPress={() => startReview([e.question_id])} />
+                        <Button title="标错因" variant="ghost" size="sm" onPress={() => { setAnnotating(e.question_id); setPicked(normTypes(e.error_types)); }} />
+                      </View>
+                    </Card>
+                  </FadeIn>
+                ))}
+              </View>
             ))}
           </View>
         )}

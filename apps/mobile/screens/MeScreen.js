@@ -9,6 +9,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { http, setToken, getBase } from "../api";
+import { loadPrefs, savePrefs } from "../lib/prefs";
 import { C, R } from "../theme";
 import { Badge, Button, Card, Chip, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
@@ -26,10 +27,13 @@ export function MeScreen({ onLogout, onOpenLegal }) {
   // 备考科目（选科）：方案按考试分组（数据驱动，未来加科目自动出现）
   const [schemeGroups, setSchemeGroups] = useState([]);
   const [picked, setPicked] = useState([]);
+  // 阅读偏好（同步 Web 外观设置）：字号/行距，做题与解析即时生效
+  const [prefs, setPrefsState] = useState({ fontSize: 15.5, lineHeight: 1.75 });
 
   const loadMe = () => http.get("/auth/me").then((m) => { setMe(m); setNick(m.nickname); setPicked((m.targetSchemeIds ?? []).map(Number)); }).catch(() => setMe(null));
   useEffect(() => {
     loadMe();
+    loadPrefs().then(setPrefsState);
     getBase().then((b) => {
       global.__base = b;
       setBase(b);
@@ -64,6 +68,11 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "保存失败，请重试");
     }
+  }
+
+  async function applyPrefs(patch) {
+    const next = await savePrefs(patch);
+    setPrefsState(next);
   }
 
   async function pickAvatar() {
@@ -217,7 +226,7 @@ export function MeScreen({ onLogout, onOpenLegal }) {
         </Card>
       </FadeIn>
 
-      {/* 学习偏好：备考科目（选科，数据驱动） */}
+      {/* 学习偏好：备考科目（选科，数据驱动）+ 阅读字号/行距 */}
       <FadeIn delay={90}>
         <SectionTitle title="学习偏好" />
         <Card style={st.group}>
@@ -227,6 +236,33 @@ export function MeScreen({ onLogout, onOpenLegal }) {
             sub={pickedNames.length ? pickedNames.join(" · ") : "未选择——首页与训练展示全部科目"}
             onPress={() => setSheet("schemes")}
           />
+          <Divider />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 13 }}>
+            <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" }}>
+              <Ionicons name="text-outline" size={16} color={C.primary} />
+            </View>
+            <View style={{ flex: 1, gap: 10, paddingVertical: 2 }}>
+              <Stepper
+                label="阅读字号"
+                value={prefs.fontSize}
+                fmt={(v) => `${v.toFixed(1)}px`}
+                onStep={(dir) => applyPrefs({ fontSize: Math.round((prefs.fontSize + dir * 0.5) * 10) / 10 })}
+                min={14}
+                max={20}
+              />
+              <Stepper
+                label="阅读行距"
+                value={prefs.lineHeight}
+                fmt={(v) => v.toFixed(1)}
+                onStep={(dir) => applyPrefs({ lineHeight: Math.round((prefs.lineHeight + dir * 0.1) * 10) / 10 })}
+                min={1.4}
+                max={2.4}
+              />
+              <Text style={{ fontSize: 11.5, color: C.inkSoft, lineHeight: (prefs.lineHeight ?? 1.75) * 14 }}>
+                预览：设函数 f(x) 在区间上连续，则 ∫f(x)dx 的几何意义为曲边梯形的面积。
+              </Text>
+            </View>
+          </View>
         </Card>
       </FadeIn>
 
@@ -315,6 +351,26 @@ function Row({ icon, title, sub, onPress, danger, disabled }) {
 
 function Divider() {
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: C.hairline, marginLeft: 46 }} />;
+}
+
+/** 阅读偏好步进器：−/+ 微调（移动端不用滑条，步进更适合粗手指）。 */
+function Stepper({ label, value, fmt, onStep, min, max }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <Text style={{ fontSize: 13, fontWeight: "600", color: C.ink, flex: 1 }}>{label}</Text>
+      <TouchableScale onPress={() => value > min && onStep(-1)} disabled={value <= min}>
+        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", opacity: value <= min ? 0.4 : 1 }}>
+          <Ionicons name="remove" size={15} color={C.primary} />
+        </View>
+      </TouchableScale>
+      <Text style={{ fontSize: 13, color: C.inkSoft, minWidth: 46, textAlign: "center" }}>{fmt(value)}</Text>
+      <TouchableScale onPress={() => value < max && onStep(1)} disabled={value >= max}>
+        <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", opacity: value >= max ? 0.4 : 1 }}>
+          <Ionicons name="add" size={15} color={C.primary} />
+        </View>
+      </TouchableScale>
+    </View>
+  );
 }
 
 const st = StyleSheet.create({
