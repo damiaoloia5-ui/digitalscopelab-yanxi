@@ -107,6 +107,25 @@ else
   API_ORIGIN="http://localhost:80"
 fi
 
+# ---------- 0.5 清理本项目残留 dev 实例 ----------
+# Next.js dev 有单实例锁（.next/dev）：旧实例还在跑时新实例直接拒绝启动退出
+#（实测：上次双击的服务没关干净 → 本次换端口起 → "Another next dev server is
+# already running" → 进程秒退 → 脚本报异常）。双击语义 = 全新启动，先清残留。
+
+cleanup_stale_dev() {
+  local pat='yanxi.*\\(apps\\)\?\\(web\\|admin\\)|研析考研真题训练平台.*(next|vite)'
+  local pids
+  if is_windows; then
+    pids=$(powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -match '研析考研真题训练平台' -and \$_.CommandLine -match 'next|vite' -and \$_.Name -eq 'node.exe' } | Select-Object -ExpandProperty ProcessId" 2>/dev/null | tr -d '\r')
+  else
+    pids=$(pgrep -f "研析考研真题训练平台.*(next dev|vite)" 2>/dev/null)
+  fi
+  for pid in $pids; do
+    [ -n "$pid" ] && kill_tree "$pid" && echo "[清理] 已结束残留 dev 进程 $pid"
+  done
+}
+cleanup_stale_dev
+
 # ---------- 1. 找端口 ----------
 
 echo "[端口] 前台从 $WEB_WANT、后台从 $ADMIN_WANT 开始探测空闲端口 …"

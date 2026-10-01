@@ -373,6 +373,13 @@ p {
   background: var(--yx-color-primary);
   color: var(--yx-color-on-primary);
 }
+/* 修复：a:hover 全局把链接文字染成 primary-hover，与按钮 hover 背景同色
+   → 「登录/注册」悬浮时字完全消失。显式钉住按钮明暗两态文字色。 */
+.yx-btn-primary,
+.yx-btn-primary:link,
+.yx-btn-primary:hover {
+  color: var(--yx-color-on-primary);
+}
 
 .yx-btn-primary:not(:disabled):hover {
   background: var(--yx-color-primary-hover);
