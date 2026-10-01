@@ -138,8 +138,25 @@ public class AuthService {
                 user.getNickname(),
                 user.getRole(),
                 user.getStatus(),
-                avatarUrlOf(user.getUuid(), user.getAvatarObjectKey()));
+                avatarUrlOf(user.getUuid(), user.getAvatarObjectKey()),
+                parseSchemeIds(user.getTargetSchemeIds()));
     }
+
+    /** 备考科目 JSON 列 → ID 列表（空/坏数据=空数组，不炸 /me）。 */
+    public static java.util.List<Long> parseSchemeIds(String json) {
+        if (json == null || json.isBlank()) {
+            return java.util.List.of();
+        }
+        try {
+            return JSON_MAPPER.readValue(
+                    json, new com.fasterxml.jackson.core.type.TypeReference<java.util.List<Long>>() {});
+        } catch (Exception e) {
+            return java.util.List.of();
+        }
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON_MAPPER =
+            new com.fasterxml.jackson.databind.ObjectMapper();
 
     /**
      * 头像展示路径（相对路径 /api/v1/avatar/{uuid}?v=内容散列）：

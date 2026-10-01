@@ -32,6 +32,9 @@ public class SysUser {
     /** 头像对象键（MinIO；空=未设置，客户端回落首字圆标）。 */
     private String avatarObjectKey;
 
+    /** 备考科目（tax_exam_scheme.id 数组的 JSON 文本；空=未选科，双端回退全部科目）。 */
+    private String targetSchemeIds;
+
     private String role;
 
     private String status;

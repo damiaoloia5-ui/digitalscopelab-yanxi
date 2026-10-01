@@ -12,6 +12,7 @@ import {
   IconShuffle,
   IconWrongBook,
 } from '../components/icons';
+import { SchemePicker } from '../components/scheme-picker';
 
 /** 交错入场延迟工具（配合 .yx-rise） */
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
@@ -105,6 +106,8 @@ export default function HomePage() {
   const [mode, setMode] = useState<'SPECIAL' | 'CUSTOM'>('SPECIAL');
   const [schemes, setSchemes] = useState<{ id: number; name: string }[]>([]);
   const [schemeId, setSchemeId] = useState<number | null>(null);
+  // 备考科目（选科）：用户在引导/设置里多选的方案 ID；空=未选科（全部科目）
+  const [mySchemes, setMySchemes] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   // W1 整卷训练：科目跟随快速开始的科目选择，套卷列表按科目拉取
   const [papers, setPapers] = useState<PaperRow[] | null>(null);
@@ -136,7 +139,11 @@ export default function HomePage() {
         .get<Overview>('/api/v1/stats/overview')
         .then(setOverview)
         .catch(() => setOverview(null));
-      // 科目下拉（按卷隔离 V763）：考试→方案；默认数学一
+      http
+        .get<{ targetSchemeIds?: string[] }>('/api/v1/auth/me')
+        .then((m) => setMySchemes((m.targetSchemeIds ?? []).map(Number)))
+        .catch(() => setMySchemes([]));
+      // 科目体系（按卷隔离 V763）：考试→方案；默认取用户备考科目第一项，未选科回退第一项
       http
         .get<{ id: number; name: string }[]>('/api/v1/exams')
         .then(async (exams) => {
@@ -147,14 +154,30 @@ export default function HomePage() {
                 .catch(() => [] as { id: number; name: string }[]),
             ),
           );
-          const flat = all.flat();
-          setSchemes(flat);
-          const math1 = flat.find((s) => s.name.includes('数学一'));
-          setSchemeId(math1?.id ?? flat[0]?.id ?? null);
+          setSchemes(all.flat());
         })
         .catch(() => setSchemes([]));
     }
   }, [authed]);
+
+  // 备考科目（选科）变化（设置弹层/引导保存）→ 重取并重排默认科目
+  useEffect(() => {
+    const reload = () => {
+      http
+        .get<{ targetSchemeIds?: string[] }>('/api/v1/auth/me')
+        .then((m) => setMySchemes((m.targetSchemeIds ?? []).map(Number)))
+        .catch(() => {});
+    };
+    window.addEventListener('yx-schemes-changed', reload);
+    return () => window.removeEventListener('yx-schemes-changed', reload);
+  }, []);
+
+  // 默认科目：用户备考科目第一项（存在于科目体系时）> 科目体系第一项
+  useEffect(() => {
+    if (schemes.length === 0) return;
+    const pick = mySchemes.map((id) => schemes.find((s) => Number(s.id) === id)).find(Boolean);
+    setSchemeId((prev) => prev ?? pick?.id ?? schemes[0]?.id ?? null);
+  }, [schemes, mySchemes]);
 
   // 整卷训练：科目变化即拉套卷列表（年份倒序，仅含可做题）
   useEffect(() => {
@@ -354,7 +377,7 @@ export default function HomePage() {
               <div style={{ fontSize: 14, color: 'var(--yx-color-text-muted)', marginBottom: 18 }}>三步开始你的真题训练：</div>
               <div style={{ display: 'grid', gap: 12 }}>
                 {[
-                  { n: 1, t: '选科目', d: '在下方「快速开始」选择数学一/二/三或 408' },
+                  { n: 1, t: '选科目', d: '在下方点选你备考的科目（可多选，随时可改）' },
                   { n: 2, t: '开始训练', d: '点击「开始训练」即可做题，支持公式渲染与原题截图' },
                   { n: 3, t: '看数据', d: '做完后在「学习数据」查看掌握度和薄弱知识点' },
                 ].map((s) => (
@@ -366,6 +389,13 @@ export default function HomePage() {
                     </div>
                   </div>
                 ))}
+              </div>
+              {/* 选科（数据驱动：考试/方案来自科目体系，未来新增科目自动出现） */}
+              <div style={{ marginTop: 14, padding: '12px 14px', background: 'var(--yx-color-bg-subtle)', borderRadius: 12 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8 }}>我的备考科目</div>
+                <div style={{ maxHeight: 180, overflowY: 'auto', paddingRight: 4 }}>
+                  <SchemePicker value={mySchemes} onChange={setMySchemes} />
+                </div>
               </div>
               <button className="yx-btn yx-btn-primary" style={{ width: '100%', marginTop: 18 }} onClick={dismissOnboard}>
                 开始训练
@@ -535,11 +565,18 @@ export default function HomePage() {
               onChange={(e) => setSchemeId(Number(e.target.value))}
               aria-label="科目（按卷隔离）"
             >
-              {schemes.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
+              {/* 备考科目排前（数据驱动，无硬编码科目表） */}
+              {[...schemes]
+                .sort(
+                  (a, b) =>
+                    Number(mySchemes.includes(Number(b.id))) - Number(mySchemes.includes(Number(a.id))),
+                )
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {mySchemes.includes(Number(s.id)) ? '★ ' : ''}
+                    {s.name}
+                  </option>
+                ))}
             </select>
           </label>
           <button className="yx-btn yx-btn-primary" onClick={startTraining} disabled={busy || !schemeId}>
@@ -547,7 +584,7 @@ export default function HomePage() {
             <IconArrowRight size={15} />
           </button>
           <span style={{ fontSize: 13, color: 'var(--yx-color-text-muted)' }}>
-            只练所选科目的已发布真题——数一/数二/数三/408 互不混卷。
+            只练所选科目的已发布真题——不同科目互不混卷。
           </span>
         </section>
 

@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { http } from '../lib/api';
 import { loadPrefs, savePrefs, type ReadingPrefs } from '../lib/prefs';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
+import { SchemePicker } from './scheme-picker';
 
 interface Me {
   id: string;
   nickname: string;
   email: string;
   avatarUrl: string | null;
+  targetSchemeIds?: string[];
 }
 
 /**
@@ -29,6 +31,8 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
   const [pwMsg, setPwMsg] = useState('');
   const [theme, setThemeState] = useState<Theme>('light');
   const [prefs, setPrefsState] = useState<ReadingPrefs | null>(null);
+  // 备考科目（选科）：chip 点击即存（SchemePicker 内部 PATCH），此处只镜像状态
+  const [mySchemes, setMySchemes] = useState<number[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,6 +40,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
     http.get<Me>('/api/v1/auth/me').then((m) => {
       setMe(m);
       setNickname(m.nickname);
+      setMySchemes((m.targetSchemeIds ?? []).map(Number));
     }).catch(() => setMe(null));
     setThemeState(getTheme());
     setPrefsState(loadPrefs());
@@ -130,6 +135,11 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose: () =>
               </div>
             </div>
             {nickMsg && <div className={`yx-alert ${nickMsg.includes('失败') || nickMsg.includes('不能') || nickMsg.includes('请') ? 'is-error' : 'is-success'}`}>{nickMsg}</div>}
+
+            <div style={{ borderTop: '1px solid var(--yx-color-border)', marginTop: 16, paddingTop: 14 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>备考科目</div>
+              <SchemePicker value={mySchemes} onChange={setMySchemes} compact />
+            </div>
           </div>
         )}
 

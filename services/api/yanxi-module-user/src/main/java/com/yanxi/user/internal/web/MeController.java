@@ -59,17 +59,21 @@ public class MeController {
 
     private final TokenRevocationService tokenRevocationService;
 
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     public MeController(
             UserMapper userMapper,
             AuthService authService,
             AvatarStorage avatarStorage,
             PasswordEncoder passwordEncoder,
-            TokenRevocationService tokenRevocationService) {
+            TokenRevocationService tokenRevocationService,
+            org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.userMapper = userMapper;
         this.authService = authService;
         this.avatarStorage = avatarStorage;
         this.passwordEncoder = passwordEncoder;
         this.tokenRevocationService = tokenRevocationService;
+        this.jdbc = jdbc;
     }
 
     public record NicknameRequest(
@@ -81,6 +85,48 @@ public class MeController {
 
             @NotBlank @Size(min = 8, max = 72, message = "新密码长度 8-72")
             String newPassword) {}
+
+    /** 选科请求：科目方案 ID（可多选，去重；传空数组=清空选科）。 */
+    public record TargetSchemesRequest(java.util.List<Long> schemeIds) {}
+
+    /**
+     * 设置备考科目（选科）：写入 sys_user.target_scheme_ids（JSON 数组）。
+     * 校验：ID 必须存在于 tax_exam_scheme 且 ACTIVE（跨模块直查同库——practice 模块
+     * WrongBookService JOIN taxonomy 表同款惯例）；上限 10 个防止恶意大 payload。
+     */
+    @PatchMapping("/schemes")
+    public Result<UserSummary> updateTargetSchemes(Authentication auth, @RequestBody TargetSchemesRequest req) {
+        SysUser user = requireUser(auth);
+        java.util.List<Long> requested = req.schemeIds() == null
+                ? java.util.List.of()
+                : req.schemeIds().stream()
+                        .filter(java.util.Objects::nonNull)
+                        .distinct()
+                        .toList();
+        if (requested.size() > 10) {
+            throw new ApiException(ErrorCode.BAD_REQUEST, "备考科目最多选择 10 个");
+        }
+        java.util.List<Long> valid = requested.isEmpty()
+                ? java.util.List.of()
+                : jdbc.queryForList(
+                        "SELECT id FROM tax_exam_scheme WHERE id IN ("
+                                + String.join(",", java.util.Collections.nCopies(requested.size(), "?"))
+                                + ") AND status = 'ACTIVE' ORDER BY id",
+                        Long.class,
+                        requested.toArray());
+        user.setTargetSchemeIds(valid.isEmpty() ? null : toJson(valid));
+        user.setUpdatedAt(LocalDateTime.now());
+        userMapper.updateById(user);
+        return Result.ok(authService.summaryOf(user.getId()));
+    }
+
+    private String toJson(Object value) {
+        try {
+            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(value);
+        } catch (Exception e) {
+            throw new ApiException(ErrorCode.INTERNAL_ERROR, "选科保存失败");
+        }
+    }
 
     @PatchMapping
     public Result<UserSummary> updateNickname(Authentication auth, @Valid @RequestBody NicknameRequest req) {

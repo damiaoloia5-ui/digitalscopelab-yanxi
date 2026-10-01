@@ -10,21 +10,24 @@ import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { http, setToken, getBase } from "../api";
 import { C, R } from "../theme";
-import { Badge, Button, Card, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
+import { Badge, Button, Card, Chip, FadeIn, PrimaryButton, SectionTitle, Sheet, TouchableScale } from "../components/ui";
 
 export function MeScreen({ onLogout, onOpenLegal }) {
   const [me, setMe] = useState(null);
   const [base, setBase] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  // 弹层：null | nick | password
+  // 弹层：null | nick | password | schemes
   const [sheet, setSheet] = useState(null);
   const [nick, setNick] = useState("");
   const [oldPw, setOldPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [newPw2, setNewPw2] = useState("");
+  // 备考科目（选科）：方案按考试分组（数据驱动，未来加科目自动出现）
+  const [schemeGroups, setSchemeGroups] = useState([]);
+  const [picked, setPicked] = useState([]);
 
-  const loadMe = () => http.get("/auth/me").then((m) => { setMe(m); setNick(m.nickname); }).catch(() => setMe(null));
+  const loadMe = () => http.get("/auth/me").then((m) => { setMe(m); setNick(m.nickname); setPicked((m.targetSchemeIds ?? []).map(Number)); }).catch(() => setMe(null));
   useEffect(() => {
     loadMe();
     getBase().then((b) => {
@@ -33,6 +36,35 @@ export function MeScreen({ onLogout, onOpenLegal }) {
     });
   }, []);
   const avatarUri = me?.avatarUrl && base ? base + me.avatarUrl : null;
+
+  // 科目体系：挂载即拉（行内 sub 要解析所选科目名；弹层复用缓存）
+  useEffect(() => {
+    if (schemeGroups.length) return;
+    http.get("/exams").then(async (exams) => {
+      const groups = await Promise.all(
+        exams.map(async (e) => ({
+          exam: e.name,
+          schemes: (await http.get(`/exams/${e.id}/schemes`).catch(() => [])).map((s) => ({ id: Number(s.id), name: s.name })),
+        })),
+      );
+      setSchemeGroups(groups.filter((g) => g.schemes.length));
+    }).catch(() => setSchemeGroups([]));
+  }, [schemeGroups.length]);
+
+  const pickedNames = schemeGroups.flatMap((g) => g.schemes).filter((s) => picked.includes(s.id)).map((s) => s.name);
+
+  async function toggleScheme(id) {
+    const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
+    setPicked(next);
+    setMsg("");
+    try {
+      const saved = await http.patch("/me/schemes", { schemeIds: next });
+      setPicked((saved.targetSchemeIds ?? []).map(Number));
+      setMsg("备考科目已更新");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "保存失败，请重试");
+    }
+  }
 
   async function pickAvatar() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -185,6 +217,19 @@ export function MeScreen({ onLogout, onOpenLegal }) {
         </Card>
       </FadeIn>
 
+      {/* 学习偏好：备考科目（选科，数据驱动） */}
+      <FadeIn delay={90}>
+        <SectionTitle title="学习偏好" />
+        <Card style={st.group}>
+          <Row
+            icon="library-outline"
+            title="备考科目"
+            sub={pickedNames.length ? pickedNames.join(" · ") : "未选择——首页与训练展示全部科目"}
+            onPress={() => setSheet("schemes")}
+          />
+        </Card>
+      </FadeIn>
+
       {/* 数据与服务 */}
       <FadeIn delay={120}>
         <SectionTitle title="数据与服务" />
@@ -211,6 +256,27 @@ export function MeScreen({ onLogout, onOpenLegal }) {
         <View style={{ gap: 12 }}>
           <TextInput style={st.input} value={nick} onChangeText={setNick} maxLength={32} placeholder="输入新昵称" placeholderTextColor={C.inkFaint} />
           <PrimaryButton title={busy ? "保存中…" : "保存"} loading={busy} onPress={saveNick} disabled={busy || !nick.trim() || nick.trim() === me?.nickname} />
+        </View>
+      </Sheet>
+
+      {/* 备考科目（选科） */}
+      <Sheet visible={sheet === "schemes"} onClose={() => setSheet(null)} title="备考科目">
+        <View style={{ gap: 14 }}>
+          {schemeGroups.length === 0 ? (
+            <Text style={{ fontSize: 13, color: C.inkFaint, textAlign: "center", paddingVertical: 12 }}>科目加载中…</Text>
+          ) : (
+            schemeGroups.map((g) => (
+              <View key={g.exam} style={{ gap: 8 }}>
+                <Text style={{ fontSize: 11.5, fontWeight: "700", color: C.inkFaint, letterSpacing: 0.4 }}>{g.exam}</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {g.schemes.map((s) => (
+                    <Chip key={s.id} label={s.name} on={picked.includes(s.id)} onPress={() => toggleScheme(s.id)} />
+                  ))}
+                </View>
+              </View>
+            ))
+          )}
+          <Text style={{ fontSize: 11.5, color: C.inkFaint, textAlign: "center" }}>可多选（如 数学二 + 408）；点击即保存，首页与训练默认聚焦所选科目</Text>
         </View>
       </Sheet>
 

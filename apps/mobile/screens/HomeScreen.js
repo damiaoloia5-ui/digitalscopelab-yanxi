@@ -28,11 +28,17 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
     http.get("/sessions?page=1").then((s) => setSessions(Array.isArray(s) ? s : [])).catch(() => setSessions([]));
     http.get("/exams").then(async (exams) => {
       const all = await Promise.all(exams.map((e) => http.get(`/exams/${e.id}/schemes`).catch(() => [])));
-      const flat = all.flat();
-      setSchemes(flat);
-      setSchemeId((prev) => prev ?? flat.find((s) => s.name.includes("数学一"))?.id ?? flat[0]?.id ?? null);
+      setSchemes(all.flat());
     }).catch(() => setSchemes([]));
   }, [refreshKey]);
+
+  // 默认科目：用户备考科目（/me targetSchemeIds）第一项 > 科目体系第一项——数据驱动无硬编码
+  useEffect(() => {
+    if (!schemes.length || schemeId != null) return;
+    const tids = (me?.targetSchemeIds ?? []).map(Number);
+    const pick = tids.map((id) => schemes.find((s) => Number(s.id) === id)).find(Boolean);
+    setSchemeId(pick?.id ?? schemes[0]?.id ?? null);
+  }, [schemes, me, schemeId]);
 
   async function startTraining() {
     setBusy(true);
@@ -48,6 +54,12 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
   }
 
   const acc = data ? Math.round((data.accuracy ?? 0) * 100) : 0;
+  // 备考科目（选科）：名称展示 + chips 排前（数据驱动，科目体系扩展零改动）
+  const myTids = (me?.targetSchemeIds ?? []).map(Number);
+  const mySchemeNames = schemes.filter((s) => myTids.includes(Number(s.id))).map((s) => s.name);
+  const orderedSchemes = [...schemes].sort(
+    (a, b) => Number(myTids.includes(Number(b.id))) - Number(myTids.includes(Number(a.id))),
+  );
   const hour = new Date().getHours();
   const greet = hour < 6 ? "夜深了" : hour < 12 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
   const now = new Date();
@@ -95,7 +107,7 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
         <SectionTitle title="今日要务" />
         <View style={{ flexDirection: "row", gap: 10 }}>
           <TodoCard icon="repeat" tone="seal" title={`待复习 ${data?.todayReviewCount ?? 0} 题`} sub="SM-2 间隔到期" onPress={() => onNav("wrong")} />
-          <TodoCard icon="flash" tone="primary" title="来一组真题" sub="数一/二/三·408" onPress={() => onNav("train")} />
+          <TodoCard icon="flash" tone="primary" title="来一组真题" sub={mySchemeNames.length ? mySchemeNames.join(" · ") : "全科目可选"} onPress={() => onNav("train")} />
         </View>
       </FadeIn>
 
@@ -109,12 +121,12 @@ export function HomeScreen({ refreshKey, onStartSession, onOpenSessionResult, on
             onChange={setMode}
           />
           <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-            {schemes.map((s) => (
+            {orderedSchemes.map((s) => (
               <SchemeChip key={s.id} s={s} on={schemeId === s.id} onPress={() => setSchemeId(s.id)} />
             ))}
           </View>
           <PrimaryButton title={busy ? "创建中…" : "开始训练"} loading={busy} onPress={startTraining} disabled={busy || !schemeId} />
-          <Text style={{ fontSize: 11, color: C.inkFaint, textAlign: "center" }}>只练所选科目的已发布真题——数一/数二/数三/408 互不混卷</Text>
+          <Text style={{ fontSize: 11, color: C.inkFaint, textAlign: "center" }}>只练所选科目的已发布真题——不同科目互不混卷</Text>
         </Card>
         )}
       </FadeIn>

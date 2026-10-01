@@ -29,5 +29,7 @@ public final class AuthDtos {
             String role,
             String status,
             /** 头像签名 URL（短时效；未设置=null，客户端回落首字圆标）。 */
-            String avatarUrl) {}
+            String avatarUrl,
+            /** 备考科目方案 ID（未选科=空数组；科目体系数据驱动，未来加科目零改动）。 */
+            java.util.List<Long> targetSchemeIds) {}
 }

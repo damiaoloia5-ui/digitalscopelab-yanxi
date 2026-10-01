@@ -14,15 +14,23 @@ export function TrainScreen({ onOpenRoute }) {
   const [schemes, setSchemes] = useState([]);
   const [schemeId, setSchemeId] = useState(null);
   const [papers, setPapers] = useState(null);
+  const [me, setMe] = useState(null);
 
   useEffect(() => {
+    http.get("/auth/me").then(setMe).catch(() => setMe(null));
     http.get("/exams").then(async (exams) => {
       const all = await Promise.all(exams.map((e) => http.get(`/exams/${e.id}/schemes`).catch(() => [])));
-      const flat = all.flat();
-      setSchemes(flat);
-      setSchemeId((prev) => prev ?? flat.find((s) => s.name.includes("数学一"))?.id ?? flat[0]?.id ?? null);
+      setSchemes(all.flat());
     }).catch(() => setSchemes([]));
   }, []);
+
+  // 默认科目：备考科目第一项 > 科目体系第一项（数据驱动）
+  useEffect(() => {
+    if (!schemes.length || schemeId != null) return;
+    const tids = (me?.targetSchemeIds ?? []).map(Number);
+    const pick = tids.map((id) => schemes.find((s) => Number(s.id) === id)).find(Boolean);
+    setSchemeId(pick?.id ?? schemes[0]?.id ?? null);
+  }, [schemes, me, schemeId]);
 
   useEffect(() => {
     if (schemeId == null) return;
