@@ -56,6 +56,23 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
   const [hintText, setHintText] = useState('');
   const enterAt = useRef<number>(Date.now());
   const dirty = useRef(false);
+  // U2 计时器：进入做题页起计，交卷时停（每秒刷新显示）
+  const [elapsed, setElapsed] = useState(0);
+  const sessionStart = useRef<number>(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - sessionStart.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const timeLabel = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+
+  // Q1 离开确认：有未保存作答时弹浏览器提示
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (dirty.current) { e.preventDefault(); e.returnValue = ''; }
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, []);
 
   useEffect(() => {
     setPrefs(loadPrefs());
@@ -188,8 +205,14 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
     }
   }
 
+  const total = session?.questions?.length ?? 0;
+  const answered = (session?.questions ?? []).filter((x) => x.status === 'ANSWERED').length;
+
   async function submitPaper() {
     if (sessionId == null) return;
+    const unanswered = total - answered;
+    const timeUsed = timeLabel;
+    if (!confirm(`确定交卷吗？\n\n已答 ${answered}/${total} 题${unanswered > 0 ? `（${unanswered} 题未答）` : ''}\n用时 ${timeUsed}`)) return;
     if (dirty.current && q != null && answer != null) await save(sessionId, q.instanceId, answer);
     await http.post(`/api/v1/sessions/${sessionId}/submit`);
     location.href = `/practice/${sessionId}/result`;
@@ -222,14 +245,28 @@ export default function PracticePage({ params }: { params: Promise<{ sessionId: 
       <div className="yx-container">
         <div className="yx-practice">
           <section className="yx-card yx-qcard">
+            {/* U3 进度条：已答/总题 */}
+            <div className="yx-progress-track" aria-hidden>
+              <div
+                className="yx-progress-fill"
+                style={{ width: `${total > 0 ? (answered / total) * 100 : 0}%` }}
+              />
+            </div>
             <div className="yx-qhead">
               <span className="yx-qnum">第 {q.displayOrder} 题</span>
               <span className="yx-badge">{q.scoreWeight} 分</span>
               {session.questions.length > 0 && (
                 <span style={{ fontSize: 13, color: 'var(--yx-color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                  共 {session.questions.length} 题
+                  {answered}/{total} 已答
                 </span>
               )}
+              {/* U2 计时器 */}
+              <span
+                style={{ fontSize: 14, fontVariantNumeric: 'tabular-nums', fontWeight: 700, color: elapsed > 600 ? 'var(--yx-color-warning)' : 'var(--yx-color-text-muted)' }}
+                aria-label={`已用时 ${timeLabel}`}
+              >
+                ⏱ {timeLabel}
+              </span>
               <span className="save-state" role="status">
                 {saveState === 'saving' && (
                   <>

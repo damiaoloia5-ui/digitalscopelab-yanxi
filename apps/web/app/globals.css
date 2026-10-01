@@ -2296,3 +2296,20 @@ button.yx-user:hover {
   border-radius: 999px;
   padding: 4px 12px;
 }
+
+/* ===================== U3 做题页进度条 ===================== */
+
+.yx-progress-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--yx-color-bg-subtle);
+  overflow: hidden;
+  margin: -8px -20px 12px;
+  border-radius: var(--yx-radius-lg) var(--yx-radius-lg) 0 0;
+}
+.yx-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--yx-color-primary), var(--yx-color-primary-hover));
+  border-radius: 0 2px 2px 0;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
