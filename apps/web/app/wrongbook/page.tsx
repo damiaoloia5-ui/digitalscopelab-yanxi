@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { IconArrowRight, IconClock } from '../../components/icons';
@@ -168,6 +169,7 @@ export default function WrongBookPage() {
               <div className="yx-empty">
                 <span className="glyph">赞</span>
                 <span>暂无错题记录——保持全对也不错。</span>
+                <Link href="/random" className="yx-btn yx-btn-subtle yx-btn-sm" style={{ marginTop: 10 }}>去做一组题</Link>
               </div>
             ) : (
               <table className="yx-datatable">

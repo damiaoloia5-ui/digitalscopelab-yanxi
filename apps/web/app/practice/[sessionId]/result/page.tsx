@@ -2,7 +2,7 @@
 
 import { RequireAuth } from '../../../../components/require-auth';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { http } from '../../../../lib/api';
 import { BlockRenderer, type ContentBlock } from '@yanxi/ui/content-blocks';
@@ -52,6 +52,30 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
     explanationBlocks: ContentBlock[];
   } | null>(null);
   const [selfBusy, setSelfBusy] = useState(false);
+  const [explainOpen, setExplainOpen] = useState<string | null>(null);
+  const [explainData, setExplainData] = useState<{
+    stemBlocks: ContentBlock[];
+    userAnswer: unknown;
+    correctAnswer: unknown;
+    explanationBlocks: ContentBlock[];
+  } | null>(null);
+
+  /** U4 展开某题完整解析（reveal 拿题干快照+答案+解析）。 */
+  async function openExplain(sid: string, index: number, instanceId: string) {
+    if (explainOpen === instanceId) { setExplainOpen(null); return; }
+    setExplainOpen(instanceId);
+    setExplainData(null);
+    try {
+      const r = await http.get<{
+        correctAnswer: unknown;
+        userAnswer: unknown;
+        explanationBlocks: ContentBlock[];
+      }>(`/api/v1/sessions/${sid}/questions/${index + 1}/reveal`);
+      setExplainData({ stemBlocks: [], userAnswer: r.userAnswer, correctAnswer: r.correctAnswer, explanationBlocks: r.explanationBlocks ?? [] });
+    } catch {
+      setExplainData({ stemBlocks: [], userAnswer: null, correctAnswer: null, explanationBlocks: [] });
+    }
+  }
 
   useEffect(() => {
     params.then(async (p) => {
@@ -193,9 +217,10 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
               <tbody>
                 {result.items.map((it, i) => {
                   const badge = RESULT_BADGE[it.result] ?? { label: it.result, cls: '' };
-                  const selfable = SELFABLE.has(it.result)
+                  const selfable = SELFABLE.has(it.result);
                   return (
-                    <tr key={it.instanceId}>
+                    <React.Fragment key={it.instanceId}>
+                    <tr>
                       <td>第 {i + 1} 题</td>
                       <td className="num">
                         <span className={`yx-badge ${badge.cls}`}>{badge.label}</span>
@@ -205,15 +230,47 @@ export default function ResultPage({ params }: { params: Promise<{ sessionId: st
                       </td>
                       <td className="num">{it.timeSpentMs ? `${(it.timeSpentMs / 1000).toFixed(1)}s` : '—'}</td>
                       <td className="num">
-                        {selfable ? (
+                        <button
+                          className="yx-btn yx-btn-ghost yx-btn-sm"
+                          style={{ marginRight: 6 }}
+                          onClick={() => openExplain(sid, i, it.instanceId)}
+                        >
+                          {explainOpen === it.instanceId ? '收起解析' : '解析'}
+                        </button>
+                        {selfable && (
                           <button className="yx-btn yx-btn-subtle yx-btn-sm" onClick={() => openSelf(sid, i, it.instanceId)}>
                             {selfOpen === it.instanceId ? '收起' : '对照自评'}
                           </button>
-                        ) : (
-                          <span style={{ color: 'var(--yx-color-text-muted)', fontSize: 12 }}>—</span>
                         )}
                       </td>
                     </tr>
+                    {explainOpen === it.instanceId && (
+                      <tr>
+                        <td colSpan={5} style={{ padding: '0 12px 16px' }}>
+                          <div style={{ background: 'var(--yx-color-bg-subtle)', borderRadius: 'var(--yx-radius-md)', padding: 16, display: 'grid', gap: 12 }}>
+                            <div>
+                              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--yx-color-text-muted)', marginBottom: 4 }}>我的答案</div>
+                              <div style={{ fontSize: 14, color: 'var(--yx-color-text)' }}>
+                                {explainData == null ? '加载中…' : explainData.userAnswer == null ? '（未作答）' : typeof explainData.userAnswer === 'string' ? explainData.userAnswer : JSON.stringify(explainData.userAnswer)}
+                              </div>
+                            </div>
+                            <div>
+                              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--yx-color-text-muted)', marginBottom: 4 }}>正确答案</div>
+                              <div style={{ fontSize: 14, color: 'var(--yx-color-success)', fontWeight: 600 }}>
+                                {explainData == null ? '加载中…' : explainData.correctAnswer == null ? '（暂无登记）' : typeof explainData.correctAnswer === 'string' ? explainData.correctAnswer : JSON.stringify(explainData.correctAnswer)}
+                              </div>
+                            </div>
+                            {explainData != null && explainData.explanationBlocks != null && explainData.explanationBlocks.length > 0 && (
+                              <div>
+                                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--yx-color-text-muted)', marginBottom: 4 }}>解析</div>
+                                <BlockRenderer blocks={explainData.explanationBlocks} />
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </tbody>

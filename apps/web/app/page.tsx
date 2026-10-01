@@ -521,7 +521,8 @@ export default function HomePage() {
             <div className="yx-card">
               <div className="yx-empty">
                 <span className="glyph">卷</span>
-                <span>该科目暂无可练套卷——真题卷宗正在补充中，稍后再来看看。</span>
+                <span>该科目暂无可练套卷——真题卷宗正在补充中。</span>
+                <Link href="/random" className="yx-btn yx-btn-subtle yx-btn-sm" style={{ marginTop: 10 }}>去随机训练试试</Link>
               </div>
             </div>
           ) : (
