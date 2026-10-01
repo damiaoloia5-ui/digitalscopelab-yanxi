@@ -26,8 +26,9 @@ export default function LoginPage() {
           nickname: nickname || email.split('@')[0],
         });
       }
-      const data = await http.post<{ accessToken: string }>('/api/v1/auth/login', { email, password });
+      const data = await http.post<{ accessToken: string; refreshToken: string }>('/api/v1/auth/login', { email, password });
       localStorage.setItem('yx_access', data.accessToken);
+      localStorage.setItem('yx_refresh', data.refreshToken);
       // 回跳：401/未登录被引来的场景登录后回原页（站内路径校验，防开放跳转）
       const next = new URLSearchParams(window.location.search).get('next') ?? '';
       const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
