@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { RequireAuth } from '../../components/require-auth';
 import { http } from '../../lib/api';
 import { CardSkeleton, RowSkeleton } from '../../components/skeleton';
@@ -43,7 +43,25 @@ export default function StatsPage() {
     return ms > 0 ? `${Math.round(ms / 60000)}` : '—';
   }
 
-  const daily = overview ? overview.recentDaily.slice().reverse() : [];
+  // 固定 30 个柱形：从 29 天前到今天，无数据的天填 0（真实时间间隔，不做等分压缩）
+  const daily = useMemo(() => {
+    if (!overview) return [];
+    const map = new Map(overview.recentDaily.map((d) => [d.stat_date.slice(0, 10), d]));
+    const cells: { stat_date: string; questions_count: number; correct_count: number; study_ms: number }[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const hit = map.get(key);
+      cells.push({
+        stat_date: key,
+        questions_count: hit?.questions_count ?? 0,
+        correct_count: hit?.correct_count ?? 0,
+        study_ms: hit?.study_ms ?? 0,
+      });
+    }
+    return cells;
+  }, [overview]);
   const maxCount = Math.max(1, ...daily.map((d) => d.questions_count));
   const today = new Date().toISOString().slice(0, 10);
 
