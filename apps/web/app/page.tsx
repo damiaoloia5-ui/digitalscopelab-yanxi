@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { http } from '../lib/api';
 import { CardSkeleton, RowSkeleton } from '../components/skeleton';
@@ -23,10 +23,26 @@ interface SessionSummary {
   questionCount: number;
 }
 
+interface DailyStat {
+  stat_date: string;
+  questions_count: number;
+  correct_count: number;
+  study_ms: number;
+}
+
+interface MasteryItem {
+  kp_node_id: number;
+  mastery_display: number;
+  sample_count: number;
+  name?: string;
+}
+
 interface Overview {
   totalQuestions: number;
   accuracy: number;
   todayReviewCount: number;
+  recentDaily?: DailyStat[];
+  masteryTop?: MasteryItem[];
 }
 
 interface PaperRow {
@@ -157,6 +173,33 @@ export default function HomePage() {
   const greet =
     now.getHours() < 6 ? '夜深了' : now.getHours() < 12 ? '早上好' : now.getHours() < 18 ? '下午好' : '晚上好';
   const dateLine = `${now.getMonth() + 1}月${now.getDate()}日 ${['周日', '周一', '周二', '周三', '周四', '周五', '周六'][now.getDay()]}`;
+
+  // 热力图数据（近 14 天，从 overview.recentDaily 构建）
+  const heatmapData = useMemo(() => {
+    const daily = overview?.recentDaily ?? [];
+    const map = new Map(daily.map((d) => [d.stat_date.slice(0, 10), d.questions_count]));
+    const cells: { date: string; count: number; level: number; today: boolean }[] = [];
+    const todayStr = now.toISOString().slice(0, 10);
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const count = map.get(key) ?? 0;
+      const level = count === 0 ? 0 : count < 5 ? 1 : count < 10 ? 2 : count < 20 ? 3 : 4;
+      cells.push({ date: `${d.getMonth() + 1}/${d.getDate()}`, count, level, today: key === todayStr });
+    }
+    return cells;
+  }, [overview, now]);
+
+  // 连续学习天数（从热力图倒推）
+  const streakDays = useMemo(() => {
+    let streak = 0;
+    for (let i = heatmapData.length - 1; i >= 0; i--) {
+      if (heatmapData[i].count > 0) streak++;
+      else break;
+    }
+    return streak;
+  }, [heatmapData]);
 
   if (authed === null) {
     return (
@@ -308,6 +351,119 @@ export default function HomePage() {
                 <b>{overview?.todayReviewCount ?? '—'}</b>今日待复习
               </span>
             </div>
+          </div>
+        </div>
+
+        {/* 今日学习 Bento 网格：目标进度 + 热力图 + 科目掌握度 + 考试倒计时 */}
+        <div className="yx-bento" aria-label="今日学习概览">
+          {/* 每日目标 + 进度环 */}
+          <div className="yx-bento-card" style={d(0)}>
+            <span className="yx-bento-label">今日目标</span>
+            <div className="yx-bento-ring">
+              <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden>
+                <circle cx="28" cy="28" r="24" fill="none" stroke="var(--yx-color-bg-subtle)" strokeWidth="6" />
+                <circle
+                  cx="28" cy="28" r="24" fill="none"
+                  stroke="var(--yx-color-primary)" strokeWidth="6" strokeLinecap="round"
+                  strokeDasharray={`${(Math.min(1, (overview?.totalQuestions ?? 0) / 10)) * 150.8} 150.8`}
+                  transform="rotate(-90 28 28)"
+                />
+              </svg>
+              <div>
+                <div className="yx-bento-value" style={{ fontSize: 20 }}>{overview?.totalQuestions ?? 0}</div>
+                <div className="yx-bento-sub">/ 10 题</div>
+              </div>
+            </div>
+            <div className="yx-bento-sub">
+              {overview && overview.totalQuestions >= 10
+                ? '🎉 今日目标已达成'
+                : overview && overview.totalQuestions > 0
+                  ? `再做 ${10 - (overview.totalQuestions ?? 0)} 题达成今日目标`
+                  : '开始今天的第一次训练吧'}
+            </div>
+          </div>
+
+          {/* 连续学习 */}
+          <div className="yx-bento-card" style={d(60)}>
+            <span className="yx-bento-label">学习热力</span>
+            <div>
+              <span className="yx-streak-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+                {streakDays} 天
+              </span>
+            </div>
+            <div className="yx-bento-sub">连续学习{streakDays > 0 ? `，坚持就是胜利` : '——今天开始第一课'}</div>
+          </div>
+
+          {/* 近 14 天热力图 */}
+          <div className="yx-bento-card" style={{ ...d(120), gridColumn: 'span 2' }}>
+            <span className="yx-bento-label">最近 14 天</span>
+            <div className="yx-heatmap" aria-label="学习热力图">
+              <div className="yx-heatmap-row">
+                {heatmapData.slice(0, 7).map((c, i) => (
+                  <div key={i} className={`yx-heatmap-cell${c.today ? ' today' : ''}`} data-lv={c.level} title={`${c.date}：${c.count} 题`} />
+                ))}
+              </div>
+              <div className="yx-heatmap-row">
+                {heatmapData.slice(7, 14).map((c, i) => (
+                  <div key={i} className={`yx-heatmap-cell${c.today ? ' today' : ''}`} data-lv={c.level} title={`${c.date}：${c.count} 题`} />
+                ))}
+              </div>
+            </div>
+            <div className="yx-bento-sub">
+              {heatmapData.filter(c => c.count > 0).length > 0
+                ? `近两周有 ${heatmapData.filter(c => c.count > 0).length} 天在练习`
+                : '最近两周暂无记录'}
+            </div>
+          </div>
+        </div>
+
+        {/* 科目掌握度速览 + 考试倒计时 */}
+        <div className="yx-bento" style={{ marginBottom: 20 }} aria-label="掌握度与倒计时">
+          {/* 科目掌握度 */}
+          <div className="yx-bento-card" style={{ ...d(180), gridColumn: 'span 2' }}>
+            <span className="yx-bento-label">科目掌握度</span>
+            <div className="yx-subject-bars">
+              {overview && overview.masteryTop && overview.masteryTop.length > 0 ? (
+                overview.masteryTop.slice(0, 3).map((m, i) => (
+                  <div key={m.kp_node_id} className="yx-subject-bar">
+                    <span className="name">{m.name || `知识点 ${String(m.kp_node_id).slice(-4)}`}</span>
+                    <span className="yx-bar">
+                      <span
+                        className="yx-bar-fill"
+                        style={{
+                          width: `${Math.min(100, m.mastery_display)}%`,
+                          background: i === 0 ? 'var(--yx-color-success)' : i === 1 ? 'var(--yx-color-primary)' : 'var(--yx-color-warning)',
+                        }}
+                      />
+                    </span>
+                    <span className="pct">{Math.round(m.mastery_display)}%</span>
+                  </div>
+                ))
+              ) : (
+                <div className="yx-bento-sub">做多几组题后这里会出现你的知识点画像</div>
+              )}
+            </div>
+          </div>
+
+          {/* 考试倒计时 */}
+          <div className="yx-bento-card" style={{ ...d(240), gridColumn: 'span 2', background: 'linear-gradient(135deg, color-mix(in srgb, var(--yx-color-primary) 6%, var(--yx-color-bg-card)), var(--yx-color-bg-card))' }}>
+            <span className="yx-bento-label">距 2027 考研</span>
+            <div className="yx-countdown-nums">
+              {(() => {
+                const exam = new Date('2026-12-26');
+                const now = new Date();
+                const diff = Math.max(0, Math.floor((exam.getTime() - now.getTime()) / 86400000));
+                return (
+                  <>
+                    <div className="yx-countdown-num"><b>{Math.floor(diff / 100)}</b><span>百</span></div>
+                    <div className="yx-countdown-num"><b>{Math.floor((diff % 100) / 10)}</b><span>十</span></div>
+                    <div className="yx-countdown-num"><b>{diff % 10}</b><span>天</span></div>
+                  </>
+                );
+              })()}
+            </div>
+            <div className="yx-bento-sub">每天一组真题，考场从容不迫。</div>
           </div>
         </div>
 

@@ -2137,3 +2137,162 @@ button.yx-user:hover {
   border-color: var(--yx-color-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--yx-color-primary) 10%, transparent);
 }
+
+/* ===================== 首页 Bento 网格 ===================== */
+
+.yx-bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+@media (max-width: 960px) { .yx-bento { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .yx-bento { grid-template-columns: 1fr; } }
+
+.yx-bento-card {
+  background: var(--yx-color-bg-card);
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.yx-bento-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--yx-shadow-card);
+}
+
+.yx-bento-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--yx-color-text-muted);
+  text-transform: uppercase;
+}
+
+.yx-bento-value {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--yx-color-text);
+  line-height: 1.15;
+}
+
+.yx-bento-sub {
+  font-size: 12px;
+  color: var(--yx-color-text-muted);
+  line-height: 1.5;
+}
+
+/* 进度环容器 */
+.yx-bento-ring {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 热力图格子 */
+.yx-heatmap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.yx-heatmap-row {
+  display: flex;
+  gap: 3px;
+}
+.yx-heatmap-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--yx-color-bg-subtle);
+  transition: background 0.2s ease;
+}
+.yx-heatmap-cell[data-lv="1"] { background: color-mix(in srgb, var(--yx-color-primary) 25%, var(--yx-color-bg-subtle)); }
+.yx-heatmap-cell[data-lv="2"] { background: color-mix(in srgb, var(--yx-color-primary) 50%, var(--yx-color-bg-subtle)); }
+.yx-heatmap-cell[data-lv="3"] { background: color-mix(in srgb, var(--yx-color-primary) 75%, var(--yx-color-bg-subtle)); }
+.yx-heatmap-cell[data-lv="4"] { background: var(--yx-color-primary); }
+.yx-heatmap-cell.today {
+  outline: 2px solid var(--yx-color-primary);
+  outline-offset: 1px;
+}
+
+/* 掌握度速览 */
+.yx-subject-bars {
+  display: grid;
+  gap: 14px;
+  padding: 4px 0;
+}
+.yx-subject-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.yx-subject-bar .name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--yx-color-text);
+  width: 80px;
+  flex-shrink: 0;
+}
+.yx-subject-bar .yx-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--yx-color-bg-subtle);
+  overflow: hidden;
+}
+.yx-subject-bar .yx-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.yx-subject-bar .pct {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--yx-color-text);
+  width: 44px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* 倒计时数字 */
+.yx-countdown-nums {
+  display: flex;
+  gap: 8px;
+}
+.yx-countdown-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 44px;
+}
+.yx-countdown-num b {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--yx-color-text);
+  font-family: var(--yx-font-display, inherit);
+}
+.yx-countdown-num span {
+  font-size: 10px;
+  color: var(--yx-color-text-muted);
+}
+
+/* 连续天数徽章 */
+.yx-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--yx-color-seal, #b5482d) 10%, transparent);
+  color: var(--yx-color-seal, #b5482d);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
