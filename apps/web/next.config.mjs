@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
-const apiOrigin = process.env.YANXI_API_ORIGIN || "http://localhost:8080";
+// 默认指向 staging 单入口（Nginx :80）——8080 常被本机其它服务占用（实测被无关
+// Python 服务占用过：任何 HTTP 响应都会被误当后端），dev 裸 API 场景显式设
+// YANXI_API_ORIGIN=http://localhost:8080 覆盖。
+const apiOrigin = process.env.YANXI_API_ORIGIN || "http://localhost:80";
 
 const nextConfig = {
   reactStrictMode: true,

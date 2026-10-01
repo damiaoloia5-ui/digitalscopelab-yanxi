@@ -82,19 +82,28 @@ open_url() {
 }
 
 # ---------- 0. API 后端探活（页面数据来源；不自动拉起 Docker 栈） ----------
+# 探测必须校验响应体是研析 API（healthz 返回 {"status":"UP","service":"yanxi-api"}）：
+# 只看"端口有 HTTP 响应"会把无关服务误当后端（实测：本机 8080 被 python range_server
+# 占用，任何 HTTP 响应都算命中 → API 转发到它 → 页面全报错）。
+
+is_yanxi_api() {
+  local body
+  body="$(curl -s --max-time 3 "$1/healthz" 2>/dev/null)"
+  echo "$body" | grep -q '"service":"yanxi-api"'
+}
 
 API_ORIGIN=""
 for cand in "http://localhost:80" "http://localhost:8080"; do
-  if curl -s -o /dev/null --max-time 3 "$cand/healthz" || \
-     curl -s -o /dev/null --max-time 3 "$cand/api/v1/version"; then
+  if is_yanxi_api "$cand"; then
     API_ORIGIN="$cand"; break
   fi
 done
 if [ -n "$API_ORIGIN" ]; then
   echo "[API] 检测到后端：$API_ORIGIN"
 else
-  echo "[API] ⚠ 未检测到本地后端（:80/:8080 都不通）——页面能打开但登录/数据会报错。"
+  echo "[API] ⚠ 未检测到研析后端（:80/:8080 无 yanxi-api 响应）——页面能打开但登录/数据会报错。"
   echo "[API]   可先启动后端：docker compose -f infra/docker/docker-compose.staging.yml --env-file infra/docker/staging.env up -d"
+  echo "[API]   （重开本脚本即可自动接上；已开的页面需刷新）"
   API_ORIGIN="http://localhost:80"
 fi
 
