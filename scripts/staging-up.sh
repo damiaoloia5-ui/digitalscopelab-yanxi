@@ -26,8 +26,8 @@ if [ "${1:-}" = "--build" ]; then
   echo "[build] api image（版本信息经 build-arg 注入镜像 ENV）"
   docker build -t yanxi/api:latest -f infra/docker/api.Dockerfile services/docker \
     --build-arg BUILD_COMMIT="${COMMIT}" --build-arg BUILD_TIME="${BTIME}" --build-arg BUILD_ENV=staging
-  echo "[build] worker image"
-  docker build -t yanxi/ai-worker:latest -f infra/docker/worker.Dockerfile services
+  echo "[build] worker image（本机 GPU 口味；生产服务器构建去掉 --build-arg 用默认 cpu）"
+  docker build -t yanxi/ai-worker:latest --build-arg YANXI_WORKER_FLAVOR=gpu -f infra/docker/worker.Dockerfile services
 fi
 
 echo "[up] staging stack"

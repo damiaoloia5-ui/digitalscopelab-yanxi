@@ -128,7 +128,8 @@ def _is_formula_line(text: str) -> bool:
         return True
     # 平铺公式特征：单字符 token（变量/数字）占比高且无中文——如 "0 1 lim ln ln(1 ) x x"
     tokens = s.split()
-    if len(tokens) >= 4 and sum(1 for t in tokens if len(t) == 1) / len(tokens) >= 0.6 and not re.search(r"[\u4e00-\u9fff]", s):
+    single_ratio = sum(1 for t in tokens if len(t) == 1) / len(tokens) if tokens else 0.0
+    if len(tokens) >= 4 and single_ratio >= 0.6 and not re.search(r"[\u4e00-\u9fff]", s):
         return True
     return bool(_MATH_HINT.search(s))
 
@@ -159,7 +160,7 @@ def _upload(key: str, data: bytes, content_type: str, upload: bool) -> str:
     try:
         put_bytes(key, data, content_type)
         return key
-    except Exception as e:  # noqa: BLE001（对象存储不可用不阻断提取）
+    except Exception as e:  # noqa: BLE001  # 对象存储不可用不阻断提取
         _UPLOAD_WARNINGS.append(f"{key}: {e}")
         return key
 

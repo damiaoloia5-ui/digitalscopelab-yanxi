@@ -24,13 +24,14 @@ pnpm test
 pnpm build
 
 echo "========== [3/5] OpenAPI 契约静态校验 =========="
-(cd services/ai-worker && uv run --frozen python ../../scripts/validate-openapi.py)
+# 本机 GPU 口味（CPU 基线 + gpu 可选组互斥；CI 走默认 CPU，见 ci.yml）
+(cd services/ai-worker && uv run --frozen --extra gpu python ../../scripts/validate-openapi.py)
 
 echo "========== [4/5] Java mvn verify =========="
 (cd services/api && ./mvnw -B -ntp verify)
 
 echo "========== [5/5] Python ruff / pytest =========="
-(cd services/ai-worker && uv run --frozen ruff check . && uv run --frozen pytest)
+(cd services/ai-worker && uv run --frozen --extra gpu ruff check . && uv run --frozen --extra gpu pytest)
 
 echo "=========================================="
 echo "ALL GREEN：全量检查通过。"

@@ -48,14 +48,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.12'
-      - name: Sync（frozen）
+      - name: Sync（frozen，CPU 口味——paddle 轮按可选组安装，见 pyproject）
         working-directory: services/ai-worker
-        run: uv sync --frozen
+        run: uv sync --frozen --extra cpu
       - name: Lint & Test
         working-directory: services/ai-worker
         run: |
-          uv run --frozen ruff check .
-          uv run --frozen pytest
+          uv run --frozen --extra cpu ruff check .
+          uv run --frozen --extra cpu pytest
       - name: OpenAPI 契约静态校验
         working-directory: services/ai-worker
-        run: uv run --frozen python ../../scripts/validate-openapi.py
+        run: uv run --frozen --extra cpu python ../../scripts/validate-openapi.py
