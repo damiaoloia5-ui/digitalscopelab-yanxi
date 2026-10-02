@@ -33,8 +33,8 @@ export function LoginPage() {
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
       <Card title="研析 YanXi · 管理后台登录" style={{ width: 380 }}>
         <Form layout="vertical" onFinish={onFinish}>
-          <Form.Item name="email" label="邮箱" rules={[{ required: true, type: 'email' }]}>
-            <Input placeholder="admin@example.com" />
+          <Form.Item name="email" label="账号" rules={[{ required: true }]}>
+            <Input placeholder="admin" />
           </Form.Item>
           <Form.Item name="password" label="密码" rules={[{ required: true, min: 8 }]}>
             <Input.Password />

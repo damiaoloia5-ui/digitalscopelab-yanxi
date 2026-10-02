@@ -80,7 +80,7 @@ public class AuthService {
     public TokenPairResponse login(String email, String password) {
         SysUser user = userMapper.findByEmail(email);
         if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            throw new ApiException(ErrorCode.UNAUTHORIZED, "邮箱或密码错误");
+            throw new ApiException(ErrorCode.UNAUTHORIZED, "账号或密码错误");
         }
         if (!"ACTIVE".equals(user.getStatus())) {
             throw new ApiException(ErrorCode.UNAUTHORIZED, "账号不可用");

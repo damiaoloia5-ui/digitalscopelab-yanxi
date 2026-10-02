@@ -2,6 +2,7 @@ package com.yanxi.user.internal.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /** 认证相关请求/响应 DTO（Phase 1）。 */
@@ -14,8 +15,13 @@ public final class AuthDtos {
             @NotBlank @Size(min = 8, max = 72) String password,
             @NotBlank @Size(min = 1, max = 64) String nickname) {}
 
+    /** 登录标识：注册学生的真实邮箱，或本地管理员账号（如 admin，无 @）。
+     *  注册仍强制真实邮箱；此处放宽仅为管理员短账号可登录。 */
     public record LoginRequest(
-            @NotBlank @Email String email, @NotBlank String password) {}
+            @NotBlank @Size(max = 254) @Pattern(regexp = "^[A-Za-z0-9._%+\\-]+(@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,})?$")
+            String email,
+
+            @NotBlank String password) {}
 
     public record RefreshRequest(@NotBlank String refreshToken) {}
 
