@@ -8,7 +8,8 @@ FROM node:24-slim AS builder
 WORKDIR /build
 
 # 先拷贝依赖清单（缓存层：源码改动不重装依赖）
-COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml 必须同拷——否则 workspace 协议依赖（@yanxi/tokens 等）无法解析
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/tokens/package.json packages/tokens/
 COPY packages/ui/package.json packages/ui/
@@ -22,17 +23,14 @@ COPY packages packages
 WORKDIR /build/apps/web
 RUN pnpm exec next build
 
-# ---- 阶段 2：运行（standalone） ----
+# ---- 阶段 2：运行（standalone，保留 monorepo 目录树——server.js 相对 require 依赖该结构） ----
 FROM node:24-slim AS runner
-WORKDIR /app
+WORKDIR /srv
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 
-# monorepo standalone：server.js 在 .next/standalone/apps/web/ 下
-COPY --from=builder /build/apps/web/.next/standalone/apps/web/server.js ./
-COPY --from=builder /build/apps/web/.next/standalone/apps/web/node_modules ./node_modules
-COPY --from=builder /build/apps/web/.next/standalone/node_modules ./standalone_root_modules
-COPY --from=builder /build/apps/web/.next/static ./.next/static
-COPY --from=builder /build/apps/web/public ./public
+COPY --from=builder /build/apps/web/.next/standalone ./
+COPY --from=builder /build/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder /build/apps/web/public ./apps/web/public
 
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "apps/web/server.js"]

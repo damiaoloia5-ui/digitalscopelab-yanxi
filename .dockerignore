@@ -1,0 +1,18 @@
+# Docker 构建上下文裁剪（web/api 镜像上下文 = 仓库根）
+# 红线：本机 node_modules 含 Windows junction，进镜像会覆盖容器内正确安装——一律排除
+**/node_modules
+**/.next
+**/dist
+**/dist-check
+.git
+.github
+.mimosa
+backups
+benchmarks
+docs
+services
+tools
+apps/admin
+apps/mobile
+apps/desktop
+*.log
