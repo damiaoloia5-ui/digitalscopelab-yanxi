@@ -8,7 +8,8 @@
       "android"
     ],
     "android": {
-      "package": "app.yanxi.mobile"
+      "package": "app.yanxi.mobile",
+      "usesCleartextTraffic": true
     },
     "plugins": [
       "expo-secure-store"

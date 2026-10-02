@@ -18,6 +18,8 @@
 | 3 | 中文路径在 cmake/ninja 工具链编码错乱（manifest dirty 死循环） | **ASCII 全量副本**：`robocopy D:\… C:\yx2 /E /XD node_modules .git .next dist .mimosa target .cxx build .gradle /XF *.jar`（记得补拷 `android/gradle/wrapper/gradle-wrapper.jar`，被 /XF 误伤） |
 | 4 | pnpm `.pnpm/<pkg>@<hash>` 长 hash 目录使 CMake 对象路径（源绝对路径编码进 obj 目录名）超 Windows 260 | 副本里 `pnpm-workspace.yaml` 加 `nodeLinker: hoisted`（**pnpm 11 不再读 .npmrc 的 node-linker**）+ `rm -rf node_modules && pnpm install`；expo-modules-core 的 `android/build.gradle` cmake arguments 追加 `-DCMAKE_SUPPRESS_REGENERATION=TRUE -DCMAKE_OBJECT_PATH_MAX=200` |
 | 5 | Kotlin daemon 对中文路径 unicode 转义丢文件 | `android/gradle.properties` 加 `kotlin.compiler.execution.strategy=in-process` |
+| 6 | **hoisted 双 React 实例**：root react 19.x（web 用）与 apps/mobile react 19.1 并存，库从 root 解析到第二个 React → 启动即崩 `useContext of null` | `metro.config.js` 的 `resolver.resolveRequest` 拦截 `react`/`react/*` 强制单例（**extraNodeModules 会被 react 19 的 exports 解析绕过，必须 resolveRequest 级**）；其余请求透传 expo 原解析器 |
+| 7 | **release 禁明文 HTTP**（targetSdk≥28 默认），连 `http://10.0.2.2` 报 Network request failed | `app.json` 的 `expo.android.usesCleartextTraffic: true`（HTTPS 上线后应移除）；直接改副本 manifest 时注意 `<application …>` 是**单行带属性**（按 `android:name` 前缀注入）；**验证 APK manifest 要按 UTF-16 解码再搜**（binary XML 字符串池非 ASCII） |
 
 ## 构建步骤（每次出包）
 

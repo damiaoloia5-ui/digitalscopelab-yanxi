@@ -17,4 +17,27 @@ if (process.env.YANXI_GRADLE_BUNDLE === "1") {
 // ignorePattern 取自 resolver.blockList）， watcher 与解析双双忽略。
 config.resolver.blockList = [/[/\\]\.mimosa[/\\].*/];
 
+// hoisted 构建副本（C:\yx2，见 docs/ops/本地APK构建指南.md）：monorepo 里 web 与
+// mobile 的 react 版本并存（root 19.x 高版 vs apps/mobile 19.1），hoisted 平铺后
+// 库从 root 解析到第二个 react → 双 React 实例 → "useContext of null" 启动崩溃。
+// react 19 的 package.json 带 exports 字段，extraNodeModules 会被 exports 解析
+// 绕过——必须 resolveRequest 级拦截强制单例；其余请求透传 expo 原解析器。
+const REACT_DIR = path.dirname(require.resolve("react/package.json"));
+const baseResolveRequest = config.resolver.resolveRequest;
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === "react" || moduleName.startsWith("react/")) {
+    const target = moduleName === "react"
+      ? path.join(REACT_DIR, "index.js")
+      : path.join(REACT_DIR, moduleName.slice("react/".length));
+    return require("metro-resolver").resolve(
+      { ...context, resolveRequest: null },
+      target,
+      platform,
+    );
+  }
+  return baseResolveRequest
+    ? baseResolveRequest(context, moduleName, platform)
+    : context.resolveRequest(context, moduleName, platform);
+};
+
 module.exports = config;
