@@ -145,6 +145,8 @@ export default function LoginPage() {
             <p className="yx-auth-agreement">
               登录即代表同意
               <Link href="/legal">《用户协议》与《隐私政策》</Link>
+              <span style={{ margin: '0 4px' }}>·</span>
+              <Link href="/app">手机版 App</Link>
             </p>
           </div>
         </div>

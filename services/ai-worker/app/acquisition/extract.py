@@ -50,17 +50,85 @@ _SECTION_TYPE: list[tuple[str, str]] = [
 _UPLOAD_WARNINGS: list[str] = []
 
 
+def _pua_count(text: str) -> int:
+    """私有使用区（PUA）数学字符计数：Adobe Symbol/Cambria Math 等嵌入字体把
+    ∑≤→∈ 等符号映射到 U+F020-U+F0FF（实测 2025 数一 PDF：lim 行全为 F02B/F03D/
+    F070…）。这些字符不在标准 Unicode 数学区，密度判定漏判 → 公式以乱码平铺
+    文本直出（识题审查发现的头号缺陷）。"""
+    return sum(1 for ch in text if "\uf020" <= ch <= "\uf0ff" or "\ue000" <= ch <= "\uf8ff")
+
+
+# PUA → 可读替换（text 行净化兜底：即使判为文本行，残留 PUA 在前端也是方块）
+_PUA_MAP = {
+    "\uf020": " ", "\uf021": "!", "\uf022": "\u2220", "\uf023": "#", "\uf024": "\u2200",
+    "\uf025": "%", "\uf026": "&", "\uf027": "\u2203", "\uf028": "(", "\uf029": ")",
+    "\uf02a": "*", "\uf02b": "+", "\uf02c": ",", "\uf02d": "\u2212", "\uf02e": ".",
+    "\uf02f": "/", "\uf030": "0", "\uf031": "1", "\uf032": "2", "\uf033": "3",
+    "\uf034": "4", "\uf035": "5", "\uf036": "6", "\uf037": "7", "\uf038": "8",
+    "\uf039": "9", "\uf03a": ":", "\uf03b": ";", "\uf03c": "<", "\uf03d": "=",
+    "\uf03e": ">", "\uf03f": "?", "\uf040": "\u2245", "\uf041": "\u03b1", "\uf042": "\u03b2",
+    "\uf043": "\u03c7", "\uf044": "\u03b4", "\uf045": "\u03b5", "\uf046": "\u03c6",
+    "\uf047": "\u03b3", "\uf048": "\u03b7", "\uf049": "\u03b9", "\uf04a": "\u03c6",
+    "\uf04b": "\u03ba", "\uf04c": "\u03bb", "\uf04d": "\u03bc", "\uf04e": "\u03bd",
+    "\uf04f": "o", "\uf050": "\u03c0", "\uf051": "\u03b8", "\uf052": "\u03c1",
+    "\uf053": "\u03c3", "\uf054": "\u03c4", "\uf055": "\u03c5", "\uf056": "\u03c9",
+    "\uf057": "\u03be", "\uf058": "\u03c8", "\uf059": "\u03b6", "\uf05a": "[",
+    "\uf05b": "\u2234", "\uf05c": "]", "\uf05d": "\u22a5", "\uf05e": "_",
+    "\uf05f": "\u203e", "\uf060": "\u20ac", "\uf061": "\u2135", "\uf062": "\u2118",
+    "\uf065": "\u2229", "\uf066": "\u222a", "\uf067": "\u222b", "\uf068": "\u222c",
+    "\uf069": "\u222d", "\uf06a": "\u210f", "\uf06b": "k", "\uf06c": "\u2113",
+    "\uf06d": "\u211c", "\uf06e": "\u213c", "\uf06f": "\u22c5",
+    "\uf070": "\u2202", "\uf071": "\u2205", "\uf072": "\u2204", "\uf073": "\u03d5",
+    "\uf074": "\u222b", "\uf076": "\u221d", "\uf077": "\u221e",
+    "\uf078": "\u2220", "\uf079": "\u2127", "\uf07a": "\u2260", "\uf07b": "\u2261",
+    "\uf07c": "\u2248", "\uf07d": "\u2264", "\uf07e": "\u2265", "\uf07f": "\u2190",
+    "\uf0a2": "\u2022", "\uf0a5": "\u221e", "\uf0a8": "\u2295", "\uf0a9": "\u2299",
+    "\uf0aa": "\u22a0", "\uf0ab": "\u2298", "\uf0ac": "\u2297", "\uf0ad": "\u2296",
+    "\uf0ae": "\u2212", "\uf0af": "\u2217", "\uf0b1": "\u2264", "\uf0b3": "\u2265",
+    "\uf0b4": "\u226a", "\uf0b5": "\u226b", "\uf0b7": "\u2248", "\uf0bc": "\u2192",
+    "\uf0bd": "\u2192", "\uf0be": "\u2190", "\uf0bf": "\u2194",
+    "\uf0c0": "\u2191", "\uf0c1": "\u2193", "\uf0c2": "\u00ba", "\uf0c3": "\u221d",
+    "\uf0c5": "\u2211", "\uf0d1": "\u25b3", "\uf0d7": "\u00b1",
+    "\uf0db": "\u2282", "\uf0dc": "\u2283", "\uf0dd": "\u2286", "\uf0de": "\u2287",
+    "\uf0e5": "\u2229", "\uf0e9": "\u222a",
+    "\uf0ee": "\u29bf", "\uf0ef": "\u222e", "\uf0f4": "\u2022", "\uf0f6": "\u2215",
+    "\uf0f7": "\u2264",
+}
+
+
+def _sanitize_pua(text: str) -> str:
+    """PUA 字符替换为标准数学符号；未知 PUA 剔除（宁少勿乱码）。"""
+    out = []
+    for ch in text:
+        if ch in _PUA_MAP:
+            out.append(_PUA_MAP[ch])
+        elif "\ue000" <= ch <= "\uf8ff":
+            continue
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _is_formula_line(text: str) -> bool:
-    """数学符号密度判定：密度 ≥10% 或符号数 ≥3 或带 LaTeX 形态 → 公式行。"""
+    """数学符号密度判定：密度 ≥10% 或符号数 ≥3 或带 LaTeX 形态 → 公式行。
+
+    PUA 数学字符（嵌入字体 Symbol 映射）与"数字字母孤岛密度"（公式平铺特征：
+    'x x x x x' 型短 token 多）也计入——2025 数一实测 PUA 行原判定全漏。
+    """
     s = text.strip()
     if not s:
         return False
     math_count = sum(1 for ch in s if ch in _MATH_CHARS)
-    if len(s) <= 6 and math_count >= 2:
+    pua = _pua_count(s)
+    if len(s) <= 6 and (math_count >= 2 or pua >= 2):
         return True
-    if math_count >= 3:
+    if math_count >= 3 or pua >= 2:
         return True
-    if math_count / max(len(s), 1) >= 0.10:
+    if (math_count + pua) / max(len(s), 1) >= 0.10:
+        return True
+    # 平铺公式特征：单字符 token（变量/数字）占比高且无中文——如 "0 1 lim ln ln(1 ) x x"
+    tokens = s.split()
+    if len(tokens) >= 4 and sum(1 for t in tokens if len(t) == 1) / len(tokens) >= 0.6 and not re.search(r"[\u4e00-\u9fff]", s):
         return True
     return bool(_MATH_HINT.search(s))
 
@@ -251,7 +319,7 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
             if _is_formula_line(ln["text"]):
                 formula_lines += 1
                 if pending:
-                    stem_blocks.append({"type": "text", "text": _join(pending)})
+                    stem_blocks.append({"type": "text", "text": _sanitize_pua(_join(pending))})
                     pending = []
                 key = f"content/acq/{run_id}/q{q['no']}-f{formula_lines}.png"
                 data = _crop_png(doc[ln["page"]], ln["bbox"], dpi)
@@ -262,7 +330,7 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 conf_lines += 1
                 pending.append(ln["text"])
         if pending:
-            stem_blocks.append({"type": "text", "text": _join(pending)})
+            stem_blocks.append({"type": "text", "text": _sanitize_pua(_join(pending))})
 
         options_out = []
         for o in q["options"]:
@@ -305,7 +373,7 @@ def extract_pdf(pdf_bytes: bytes, upload: bool = True, dpi: int = 200) -> dict:
                 "no": q["no"],
                 "questionTypeCode": q["typeCode"],
                 "stemBlocks": stem_blocks,
-                "stemText": _join(q["rawLines"])[:2000],
+                "stemText": _sanitize_pua(_join(q["rawLines"]))[:2000],
                 "options": options_out,
                 "answer": answer,
                 "answerFound": bool(answer),
