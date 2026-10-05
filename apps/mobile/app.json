@@ -2,14 +2,19 @@
   "expo": {
     "name": "研析",
     "slug": "yanxi",
-    "version": "1.0.0",
+    "version": "1.0.1",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "platforms": [
       "android"
     ],
     "android": {
       "package": "app.yanxi.mobile",
-      "usesCleartextTraffic": true
+      "usesCleartextTraffic": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon-foreground.png",
+        "backgroundImage": "./assets/adaptive-icon-background.png"
+      }
     },
     "plugins": [
       "expo-secure-store"

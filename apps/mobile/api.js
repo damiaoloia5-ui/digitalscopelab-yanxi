@@ -1,10 +1,12 @@
 /**
  * 移动端 API 客户端（P12：在线模式——同步协议 P13）。
- * - 服务端地址从 AsyncStorage 读（设置页可改；默认本机 API）；
+ * - 服务端地址从 AsyncStorage 读（默认生产站；本机联调时 adb 侧改 storage 或临时改 DEFAULT_BASE）；
  * - 与 Web 相同的 Result 封装与 Bearer 令牌；
  * - 令牌存 SecureStore（Android Keystore 加密——AsyncStorage 是明文 XML，不符敏感数据要求）；
  * - 刷新令牌静默续期（同步 Web D2）：401/过期 → 单飞 refresh → 原请求重发一次；
- *   刷新失败才回登录页（做题中途不再被 15min access TTL 打断）。
+ *   刷新失败才回登录页（做题中途不再被 15min access TTL 打断）；
+ * - fetch 原生无超时：统一 AbortController 20s 兜底，网络层错误映射中文提示
+ *   （真机连不上服务器时不再"点登录无反应"）。
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
@@ -13,8 +15,9 @@ const BASE_KEY = "@yanxi/apiBase";
 const ACCESS_KEY = "yanxi.access";
 const REFRESH_KEY = "yanxi.refresh";
 const LEGACY_TOKEN_KEY = "@yanxi/access"; // 旧版明文存储，首读迁移后清除
+const TIMEOUT_MS = 20000;
 
-export const DEFAULT_BASE = "http://10.0.2.2:80"; // Android 模拟器宿主机回环（staging 单入口 Nginx :80）
+export const DEFAULT_BASE = "https://yanxi.digitalscopelab.com"; // 生产站（真机/模拟器通用）
 
 export async function getBase() {
   return (await AsyncStorage.getItem(BASE_KEY)) || DEFAULT_BASE;
@@ -63,7 +66,7 @@ async function tryRefresh() {
       const refresh = await getRefreshToken();
       if (!refresh) return false;
       const base = await getBase();
-      const res = await fetch(base + "/api/v1/auth/refresh", {
+      const res = await fetchWithTimeout(base + "/api/v1/auth/refresh", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken: refresh }),
@@ -83,6 +86,21 @@ async function tryRefresh() {
   return refreshing;
 }
 
+/** 网络层 fetch + 20s 超时 + 中文错误映射（RN fetch 无超时，真机不可达会挂到系统 TCP 超时）。 */
+async function fetchWithTimeout(url, options) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } catch (e) {
+    if (e?.name === "AbortError") throw new Error("连接服务器超时，请检查网络后重试");
+    // RN 网络失败统一是 TypeError: Network request failed（无更多细节）
+    throw new Error("无法连接服务器，请检查网络连接后重试");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function request(path, { method = "GET", body, raw, headers: extraHeaders, _retried } = {}) {
   const base = await getBase();
   const token = await getToken();
@@ -91,7 +109,7 @@ export async function request(path, { method = "GET", body, raw, headers: extraH
   if (!raw) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
   Object.assign(headers, extraHeaders);
-  const res = await fetch(base + "/api/v1" + path, {
+  const res = await fetchWithTimeout(base + "/api/v1" + path, {
     method,
     headers,
     body: body === undefined ? undefined : raw ? body : JSON.stringify(body),

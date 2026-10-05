@@ -20,13 +20,18 @@
 | 5 | Kotlin daemon 对中文路径 unicode 转义丢文件 | `android/gradle.properties` 加 `kotlin.compiler.execution.strategy=in-process` |
 | 6 | **hoisted 双 React 实例**：root react 19.x（web 用）与 apps/mobile react 19.1 并存，库从 root 解析到第二个 React → 启动即崩 `useContext of null` | `metro.config.js` 的 `resolver.resolveRequest` 拦截 `react`/`react/*` 强制单例（**extraNodeModules 会被 react 19 的 exports 解析绕过，必须 resolveRequest 级**）；其余请求透传 expo 原解析器 |
 | 7 | **release 禁明文 HTTP**（targetSdk≥28 默认），连 `http://10.0.2.2` 报 Network request failed | `app.json` 的 `expo.android.usesCleartextTraffic: true`（HTTPS 上线后应移除）；直接改副本 manifest 时注意 `<application …>` 是**单行带属性**（按 `android:name` 前缀注入）；**验证 APK manifest 要按 UTF-16 解码再搜**（binary XML 字符串池非 ASCII） |
+| 8 | **robocopy /E 只增不删**：副本内被源侧删除的文件会残留（2026-10-06 图标 webp→png 置换即触发，残留同名 webp 会 duplicate resource 编译错） | 同步后手动清理副本侧已废弃文件（如 `rm C:/yx2/.../res/mipmap-*/ic_launcher*.webp`） |
+| 9 | **robocopy 覆盖副本专属 pnpm-workspace.yaml**（nodeLinker: hoisted 丢失 → 下次重装 node_modules 变回 symlink 形态） | 每次同步后检查/补回 `nodeLinker: hoisted` |
+| 10 | **真机默认 API 地址**：api.js `DEFAULT_BASE` 必须是生产站（10.0.2.2 仅模拟器可达——2026-10-06 真机"点登录无反应"事故根因） | 默认 `https://yanxi.digitalscopelab.com`；模拟器联调临时改回或 adb 写 AsyncStorage `@yanxi/apiBase`。另：fetch 无原生超时，api.js 已带 20s AbortController + 中文错误映射 |
 
 ## 构建步骤（每次出包）
 
 ```bash
-# 1) 同步源码到副本（增量）
-powershell -Command "robocopy 'D:\AIProjects\研析考研真题训练平台' 'C:\yx2' /E /XD node_modules .git .next dist .mimosa target .cxx build .gradle /XF *.jar *.apk *.bundle; exit 0"
-cp "D:\…\apps\mobile\android\gradle\wrapper\gradle-wrapper.jar" "C:\yx2\apps\mobile\android\gradle\wrapper\"
+# 1) 同步源码到副本（增量；源路径=生态仓内位置，2026-10-06 起）
+powershell -Command "robocopy 'D:\AIProjects\DigitalScopeLab\apps\digitalscopelab-yanxi' 'C:\yx2' /E /XD node_modules .git .next dist .mimosa target .cxx build .gradle /XF *.jar *.apk *.bundle; exit 0"
+cp "D:\AIProjects\DigitalScopeLab\apps\digitalscopelab-yanxi\apps\mobile\android\gradle\wrapper\gradle-wrapper.jar" "C:\yx2\apps\mobile\android\gradle\wrapper\"
+# 1b) 同步后两件必做（墙 8/9）：补回 hoisted + 清理副本侧废弃资源
+grep -q nodeLinker C:/yx2/pnpm-workspace.yaml || printf '\nnodeLinker: hoisted\n' >> C:/yx2/pnpm-workspace.yaml
 
 # 2) 签名密钥（首次已生成；密码在 ~/.yanxi-keystore-pass.txt，keystore 在
 #    apps/mobile/android/app/yanxi-release.keystore——不入库，丢失即无法续签升级）
@@ -34,10 +39,14 @@ cd C:\yx2\apps\mobile\android
 PASS=$(cat ~/.yanxi-keystore-pass.txt)
 cmd //c "set YANXI_STORE_PASSWORD=$PASS&& set YANXI_KEY_PASSWORD=$PASS&& gradlew.bat assembleRelease --no-daemon -x lint"
 
-# 3) 取产物 → 网页下载目录 → 重建生产 Web
+# 3) 取产物 → 网页下载目录（version.json 同步改：versionName/versionCode/sizeBytes/sha256 前 16 位/updatedAt/notes）
 cp C:\yx2\apps\mobile\android\app\build\outputs\apk\release\app-release.apk \
-   D:\…\apps\web\public\download\yanxi-latest.apk
-cd D:\… && bash scripts/start-web-prod.sh --rebuild
+   D:\AIProjects\DigitalScopeLab\apps\digitalscopelab-yanxi\apps\web\public\download\yanxi-latest.apk
+# 4) 生产分发 = web 镜像内含 APK（dockerignore 根级 yanxi-latest.apk 不匹配嵌套路径，public/download 会进镜像）：
+cd D:\AIProjects\DigitalScopeLab\apps\digitalscopelab-yanxi
+docker build -f infra/docker/web.Dockerfile -t yanxi/web:latest .
+docker save yanxi/web:latest | gzip > /tmp/yanxi-web.tar.gz && scp /tmp/yanxi-web.tar.gz ubuntu@43.134.49.80:~/
+# B 机：docker load + 红线 up -d web（--env-file 必带，见 生产部署清单 B-3 的 proxy_cache 验收红线——打无参裸路径）
 ```
 
 ## 关键文件（android/ 被 gitignore，改动会丢——以本文为准）
@@ -56,8 +65,22 @@ cd D:\… && bash scripts/start-web-prod.sh --rebuild
 
 - 下载页 `/app`（apps/web/app/app/page.tsx）：QR 码（qrcode.react，指向当前站点
   `/download/yanxi-latest.apk`）+ 直下按钮（HEAD 探测缺包时降级提示）
-- APK 在 `apps/web/public/download/`（gitignore——部署时放置，不入库）
-- 页脚「手机端 App」入口常驻
+- APK 在 `apps/web/public/download/`（apk 本体 gitignore；version.json 入库）
+- 入口：导航常驻「App 下载」按钮（悬停二维码）+ 落地页英雄区/推广卡 + 仪表盘横幅/入口卡（2026-10-06）
+
+## 应用图标（2026-10-06 起，原创设计零侵权）
+
+- 构图：靛蓝对角渐变底（gradHero #4463D6→#2D47AD）+ 暖纸白「研」（思源宋体
+  SemiBold，**SIL OFL 1.1 授权，可安全商用**——勿换系统字体，宋黑雅黑均非自由授权）
+  + 朱砂印章方 #B5482D 旋转 45°（与 Web/App 品牌 seal 同源）。整体为原创组合。
+- 产物：legacy 圆角方/圆（五密度 PNG）+ adaptive 前景/背景双层（108dp）+
+  `mipmap-anydpi-v26/*.xml` + `apps/mobile/assets/`（app.json 的
+  icon/adaptiveIcon 指向，供 expo prebuild 重生成）。
+- 重制方法：字体 Noto Serif SC SemiBold（noto-cjk SubsetOTF，经 ghfast 代理下载）；
+  生成脚本口径见 2026-10-06 会话（PIL 4× 超采样绘制）。**旧 webp 已删**——同名
+  webp 与 png 并存会 duplicate resource（墙 8 的来由）。
+- android/ 被 gitignore：res 下图标实体不入库，重建副本靠 robocopy 同步工作树；
+  源头真相 = 工作树 res/ + assets/（assets 入库）+ 本节说明。
 
 ## CI（.github/workflows/android-release.yml）
 
