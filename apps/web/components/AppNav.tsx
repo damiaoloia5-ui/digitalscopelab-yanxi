@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { IconLogout, IconSettings } from './icons';
 import { SettingsModal } from './settings-modal';
+import { AppDownloadNavButton } from './app-entry';
 import { initTheme } from '../lib/theme';
 
 const LINKS = [
@@ -82,6 +83,7 @@ export function AppNav() {
           })}
         </nav>
         <div className="yx-nav-user">
+          <AppDownloadNavButton />
           {authed ? (
             <>
               {me && (

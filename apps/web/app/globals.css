@@ -2351,3 +2351,206 @@ button.yx-user:hover {
   color: var(--yx-color-primary);
   background: var(--yx-color-primary-subtle);
 }
+
+/* ===================== 手机端 App 下载入口（可发现性提升） ===================== */
+
+/* 导航常驻按钮：桌面悬停出二维码引导（触屏/窄屏不弹，点击直达 /app） */
+.yx-app-nav {
+  position: relative;
+  display: inline-flex;
+}
+
+.yx-app-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: var(--yx-z-sticky);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 156px;
+  padding: 13px;
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-lg);
+  background: var(--yx-color-bg-elevated);
+  box-shadow: var(--yx-shadow-pop);
+  font-size: 12.5px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--yx-motion-base) ease,
+    transform var(--yx-motion-base) ease,
+    visibility var(--yx-motion-base);
+}
+
+.yx-app-pop b {
+  font-size: 13px;
+}
+
+.yx-app-pop .tip {
+  color: var(--yx-color-text-muted);
+}
+
+.yx-app-pop .qr {
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-md);
+  background: #fff;
+}
+
+@media (hover: hover) and (min-width: 701px) {
+  .yx-app-nav:hover .yx-app-pop,
+  .yx-app-nav:focus-within .yx-app-pop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .yx-app-nav .lbl {
+    display: none;
+  }
+}
+
+/* 落地页下载推广卡：二维码 + 卖点 + CTA */
+.yx-app-promo {
+  display: flex;
+  gap: var(--yx-spacing-6);
+  align-items: center;
+  padding: var(--yx-spacing-6);
+}
+
+.yx-app-promo .qr-side {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.yx-app-promo .qr {
+  width: 148px;
+  height: 148px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--yx-color-border);
+  border-radius: var(--yx-radius-lg);
+  background: #fff;
+}
+
+.yx-app-promo .qr-tip {
+  font-size: 12px;
+  color: var(--yx-color-text-muted);
+}
+
+.yx-app-promo h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.yx-app-promo .desc {
+  max-width: 560px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--yx-color-text-muted);
+}
+
+.yx-app-promo .cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.yx-app-promo .cta .note {
+  font-size: 12.5px;
+  color: var(--yx-color-text-muted);
+}
+
+@media (max-width: 700px) {
+  .yx-app-promo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* 仪表盘一次性引导横幅（可关闭） */
+.yx-app-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--yx-spacing-5);
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--yx-color-primary) 28%, var(--yx-color-border));
+  border-radius: var(--yx-radius-lg);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--yx-color-primary) 8%, var(--yx-color-bg-card)),
+    var(--yx-color-bg-card)
+  );
+  font-size: 13.5px;
+}
+
+.yx-app-banner-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--yx-color-primary-subtle);
+  color: var(--yx-color-primary);
+}
+
+.yx-app-banner .txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.yx-app-banner .sep {
+  margin: 0 6px;
+  color: var(--yx-color-text-muted);
+}
+
+.yx-app-banner-close {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--yx-color-text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.yx-app-banner-close:hover {
+  background: var(--yx-color-bg-subtle);
+  color: var(--yx-color-text);
+}
+
+@media (max-width: 560px) {
+  .yx-app-banner .txt {
+    font-size: 12.5px;
+  }
+}
+
+/* 功能入口里的 App 卡片：轻微主色渐变以示区分 */
+.yx-tile-app {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--yx-color-primary) 6%, var(--yx-color-bg-elevated)),
+    var(--yx-color-bg-elevated)
+  );
+}

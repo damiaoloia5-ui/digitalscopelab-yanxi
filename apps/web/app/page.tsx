@@ -9,10 +9,12 @@ import {
   IconChart,
   IconClock,
   IconLayers,
+  IconPhone,
   IconShuffle,
   IconWrongBook,
 } from '../components/icons';
 import { SchemePicker } from '../components/scheme-picker';
+import { AppPromoCard } from '../components/app-entry';
 
 /** 交错入场延迟工具（配合 .yx-rise） */
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
@@ -118,10 +120,23 @@ export default function HomePage() {
     setShowOnboard(false);
     localStorage.setItem('yx_onboarded', '1');
   };
+  // 手机端 App 引导横幅：新手引导之后再出现（避免两层引导叠加），可关闭
+  const [showAppHint, setShowAppHint] = useState(false);
+  const dismissAppHint = () => {
+    setShowAppHint(false);
+    localStorage.setItem('yx_app_hint_dismissed', '1');
+  };
 
   useEffect(() => {
     if (authed && !localStorage.getItem('yx_onboarded')) {
       setShowOnboard(true);
+    }
+    if (
+      authed &&
+      localStorage.getItem('yx_onboarded') &&
+      !localStorage.getItem('yx_app_hint_dismissed')
+    ) {
+      setShowAppHint(true);
     }
   }, [authed]);
 
@@ -263,6 +278,10 @@ export default function HomePage() {
                 登录 / 注册
                 <IconArrowRight size={16} />
               </Link>
+              <Link href="/app" className="yx-btn yx-btn-ghost yx-btn-lg">
+                <IconPhone size={16} />
+                下载手机 App
+              </Link>
               <Link href="/legal" className="yx-btn yx-btn-ghost yx-btn-lg">
                 法律信息
               </Link>
@@ -338,6 +357,15 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* 手机端 App 下载（可发现性：落地页独立区块 + 二维码引导） */}
+          <section className="yx-section" aria-label="手机端 App">
+            <div className="yx-section-title">
+              <h2>手机端 App</h2>
+              <span className="sub">真题训练装进口袋——通勤、排队、睡前都能刷</span>
+            </div>
+            <AppPromoCard />
           </section>
 
           <section className="yx-section" style={{ paddingBottom: '48px' }}>
@@ -425,6 +453,26 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* 手机端 App 引导横幅（可关闭）：提示已登录用户下载手机版 */}
+        {showAppHint && (
+          <div className="yx-app-banner" role="status">
+            <span className="yx-app-banner-icon">
+              <IconPhone size={15} />
+            </span>
+            <span className="txt">
+              <b>手机端 App 已上线</b>
+              <span className="sep">·</span>
+              同账号同数据——错题本、间隔复习装进口袋，碎片时间也能刷
+            </span>
+            <Link href="/app" className="yx-btn yx-btn-subtle yx-btn-sm">
+              去下载
+            </Link>
+            <button className="yx-app-banner-close" aria-label="关闭引导" onClick={dismissAppHint}>
+              ×
+            </button>
+          </div>
+        )}
 
         {/* 今日学习 Bento 网格：目标进度 + 热力图 + 科目掌握度 + 考试倒计时 */}
         <div className="yx-bento" aria-label="今日学习概览">
@@ -646,6 +694,23 @@ export default function HomePage() {
                 </span>
               </Link>
             ))}
+            {/* 手机端 App 入口（可发现性：与功能入口同级展示） */}
+            <Link
+              href="/app"
+              className="yx-tile yx-tile-app"
+              style={d(80 + ENTRIES.length * 70)}
+            >
+              <span className="tile-icon">
+                <IconPhone size={19} />
+              </span>
+              <span>
+                <span className="tile-name">手机端 App</span>
+                <div className="tile-desc">同账号数据同步——通勤、排队、睡前随时刷</div>
+              </span>
+              <span className="tile-arrow">
+                <IconArrowRight size={16} />
+              </span>
+            </Link>
           </div>
         </section>
 
