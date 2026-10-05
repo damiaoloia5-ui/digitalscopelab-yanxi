@@ -39,6 +39,33 @@ export function AppNav() {
     initTheme();
   }, []);
 
+  /**
+   * W1-C10：主导航容器可横滑但滚动条被隐藏（scrollbar-width:none）——
+   * 无渐隐暗示用户不知道能滑。按溢出状态挂右缘渐隐（滚到尽头消失），
+   * 并把激活项滚入视口（页面直达 /stats 等深层时可见当前位）。
+   */
+  useEffect(() => {
+    const nav = document.querySelector('.yx-nav-links');
+    if (nav === null) return;
+    const sync = () => {
+      const scrollable = nav.scrollWidth > nav.clientWidth + 1;
+      nav.classList.toggle('is-scrollable', scrollable);
+      nav.classList.toggle(
+        'is-at-end',
+        scrollable && nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2,
+      );
+    };
+    sync();
+    nav.addEventListener('scroll', sync, { passive: true });
+    return () => nav.removeEventListener('scroll', sync);
+  }, [pathname]);
+
+  useEffect(() => {
+    document
+      .querySelector('.yx-nav-links .yx-nav-link.active')
+      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [pathname]);
+
   useEffect(() => {
     const refresh = () => {
       const token = localStorage.getItem('yx_access');
