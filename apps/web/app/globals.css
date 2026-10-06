@@ -1405,6 +1405,33 @@ input[type='checkbox'] {
   color: var(--yx-color-primary);
 }
 
+/* W1.1/Task B：统一生态 Footer 分组行（行内换行） */
+.yx-footer__eco {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin-bottom: var(--yx-spacing-3);
+  padding-bottom: var(--yx-spacing-3);
+  border-bottom: 1px dashed var(--yx-color-border);
+  font-size: 12px;
+}
+
+.yx-footer__eco-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.yx-footer__eco-label {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.yx-footer__line {
+  text-align: center;
+}
+
 /* ===================== 404 ===================== */
 
 .yx-404 {
