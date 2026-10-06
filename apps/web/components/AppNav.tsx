@@ -57,7 +57,13 @@ export function AppNav() {
     };
     sync();
     nav.addEventListener('scroll', sync, { passive: true });
-    return () => nav.removeEventListener('scroll', sync);
+    // Final Plan Phase 4f：字体加载后 nav 宽度变化不重判——补 ResizeObserver
+    const observer = new ResizeObserver(sync);
+    observer.observe(nav);
+    return () => {
+      nav.removeEventListener('scroll', sync);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   useEffect(() => {
