@@ -76,12 +76,19 @@ services:
       YANXI_MINIO_SECRET_KEY: ${YANXI_MINIO_SECRET_KEY}
       YANXI_AI_ALLOW_MOCK: "0"
 
-  # Web 在宿主机运行（pnpm --filter @yanxi/web dev :3000）——
-  # workspace 依赖无法容器化（RP 实测）；Nginx 经 host.docker.internal 反代
+  # W1.1/C17：web 容器化（对齐 prod compose 行 90-93；镜像经
+  # `docker build -f infra/docker/web.Dockerfile -t yanxi/web:latest .` 构建，
+  # 构建上下文=仓库根）。此前 staging 缺 web 服务导致 nginx upstream
+  # `web:3000` 解析失败→nginx 永久崩溃循环（产品评审 P1-1 发现）。
+  web:
+    image: yanxi/web:latest
+    restart: unless-stopped
+    depends_on: [api]
+
   nginx:
     image: nginx:1.29-alpine
     restart: unless-stopped
-    depends_on: [api]
+    depends_on: [api, web]
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
