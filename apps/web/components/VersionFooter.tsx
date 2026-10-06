@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 import { ecoFooterGroups, ecoFooterHref, ecoFooterLabel } from '../lib/eco-footer';
@@ -10,9 +11,13 @@ import { ecoFooterGroups, ecoFooterHref, ecoFooterLabel } from '../lib/eco-foote
  * API /version 或部署清单查看。
  *
  * W1.1/Task B：生态导航为契约镜像渲染（ADR-029 边界内——纯内容链接，
- * 零生态共享包）。
+ * 零生态共享包）。localhost 重写需挂载后生效（SSR 输出生产登记值，
+ * 与 intel EcoLinks 同一「客户端快照」语义）。
  */
 export function VersionFooter() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   return (
     <footer className="yx-footer">
       <div className="yx-container">
@@ -23,7 +28,7 @@ export function VersionFooter() {
               {group.links.map((link) => (
                 <a
                   key={link.id}
-                  href={ecoFooterHref(link.url)}
+                  href={mounted ? ecoFooterHref(link.url) : link.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
