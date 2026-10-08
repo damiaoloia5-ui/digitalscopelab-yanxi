@@ -1,9 +1,11 @@
 # 研析 YanXi · 考研真题智能训练平台
 
-> 以历年真实考研真题为核心资产的智能训练平台。规划文档：[`docs/PROJECT_MASTER_PLAN.md`](docs/PROJECT_MASTER_PLAN.md)（开发唯一最高规划），进度：[`docs/PROGRESS.md`](docs/PROGRESS.md)。
-> 当前阶段：**Phase 0 · 工程地基与规范落地**（已完成，待确认进入 Phase 1）。
+> 生态当前状态与本轮验收边界：[工作区当前状态](../../docs/ECOSYSTEM_CURRENT_STATE.md)（2026-10-08）；历史记录不代表今天的生产状态。
 
-## 仓库结构
+> 以历年真实考研真题为核心资产的智能训练平台。规划文档：[`docs/PROJECT_MASTER_PLAN.md`](docs/PROJECT_MASTER_PLAN.md)（开发唯一最高规划），进度：[`docs/PROGRESS.md`](docs/PROGRESS.md)。
+> 产品阶段记录见 `docs/PROGRESS.md`；该历史记录的顶部与阶段表仍需逐项对账，不能用旧 Phase 0 标签代表当前实现。生态接入状态见工作区 `docs/ECOSYSTEM_CURRENT_STATE.md`，生产题库覆盖本轮未核验。
+
+## 初始目录规划（历史示例，当前实现以源码为准）
 
 ```
 apps/
